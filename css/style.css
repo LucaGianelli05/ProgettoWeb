@@ -1,0 +1,136 @@
+/* =========================================
+   UNITRIP - STILI GENERALI
+   ========================================= */
+
+/* Font */
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+
+/* Import dei fogli di stile */
+@import url('./navbar.css');
+@import url('./bottom-nav.css');
+
+@import url('./pages/home.css');
+@import url('./pages/login.css');
+@import url('./pages/esplora.css');
+@import url('./pages/dettaglio-viaggio.css');
+@import url('./pages/crea-viaggio.css');
+@import url('./pages/i-miei-viaggi.css');
+@import url('./pages/profilo.css');
+
+
+/* =========================================
+   VARIABILI GLOBALI
+   ========================================= */
+
+:root {
+    --color-black: #171717;
+    --color-dark: #252525;
+    --color-gray: #777777;
+    --color-light-gray: #e8e8e8;
+    --color-background: #f8f8f7;
+    --color-white: #ffffff;
+
+    --font-main: 'DM Sans', sans-serif;
+    --font-heading: 'Manrope', sans-serif;
+
+    --radius-small: 8px;
+    --radius-medium: 14px;
+    --radius-large: 22px;
+
+    --shadow-light: 0 4px 20px rgba(0, 0, 0, 0.05);
+
+    --transition: all 0.25s ease;
+}
+
+
+/* =========================================
+   RESET GENERALE
+   ========================================= */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: var(--font-main);
+    background-color: var(--color-background);
+    color: var(--color-black);
+    line-height: 1.6;
+    min-height: 100vh;
+}
+
+button,
+input,
+textarea,
+select {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+img {
+    display: block;
+    max-width: 100%;
+}
+
+
+/* =========================================
+   STRUTTURA PRINCIPALE
+   ========================================= */
+
+#app {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+main {
+    flex: 1;
+    width: 100%;
+}
+
+
+/* =========================================
+   ELEMENTI COMUNI
+   ========================================= */
+
+h1,
+h2,
+h3,
+h4 {
+    font-family: var(--font-heading);
+    line-height: 1.2;
+    font-weight: 700;
+}
+
+p {
+    color: var(--color-gray);
+}
+
+button,
+a {
+    transition: var(--transition);
+}
+
+
+/* =========================================
+   SELEZIONE DEL TESTO
+   ========================================= */
+
+::selection {
+    background-color: var(--color-black);
+    color: var(--color-white);
+}
