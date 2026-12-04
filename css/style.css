@@ -2,46 +2,55 @@
    UNITRIP - STILI GENERALI
    ========================================= */
 
-/* Font */
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
-
-/* Import dei fogli di stile */
 @import url('./navbar.css');
 @import url('./bottom-nav.css');
 @import url('./Login.css');
 @import url('./Esplora.css');
 
-
-/* =========================================
-   VARIABILI GLOBALI
-   ========================================= */
-
 :root {
-    --color-black: #171717;
-    --color-dark: #252525;
-    --color-gray: #777777;
-    --color-light-gray: #e8e8e8;
-    --color-background: #f8f8f7;
-    --color-white: #ffffff;
+    /* BRAND */
+    --color-primary: #244E52;
+    --color-primary-hover: #1B3D40;
+    --color-primary-light: #DCE8DF;
 
+    /* TESTI */
+    --color-black: #282D2B;
+    --color-dark: #39433E;
+    --color-gray: #626B66;
+    --color-light-gray: #E5E1D8;
+
+    /* SFONDI */
+    --color-background: #F7F5EF;
+    --color-white: #FFFFFF;
+    --color-surface-soft: #F1F0E9;
+
+    /* ACCENTI */
+    --color-accent: #C88D61;
+
+    /* FEEDBACK */
+    --color-error: #A83232;
+    --color-success: #356B4B;
+
+    /* FONT */
     --font-main: 'DM Sans', sans-serif;
     --font-heading: 'Manrope', sans-serif;
 
+    /* RAGGI */
     --radius-small: 8px;
     --radius-medium: 14px;
     --radius-large: 22px;
 
-    --shadow-light: 0 4px 20px rgba(0, 0, 0, 0.05);
+    /* OMBRE */
+    --shadow-light: 0 4px 20px rgba(40, 45, 43, 0.06);
 
+    /* TRANSIZIONI */
     --transition: all 0.25s ease;
 }
 
-
-/* =========================================
-   RESET GENERALE
-   ========================================= */
-
-* {
+*,
+*::before,
+*::after {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
@@ -80,11 +89,6 @@ img {
     max-width: 100%;
 }
 
-
-/* =========================================
-   STRUTTURA PRINCIPALE
-   ========================================= */
-
 #app {
     min-height: 100vh;
     display: flex;
@@ -95,11 +99,6 @@ main {
     flex: 1;
     width: 100%;
 }
-
-
-/* =========================================
-   ELEMENTI COMUNI
-   ========================================= */
 
 h1,
 h2,
@@ -119,12 +118,16 @@ a {
     transition: var(--transition);
 }
 
-
-/* =========================================
-   SELEZIONE DEL TESTO
-   ========================================= */
-
 ::selection {
-    background-color: var(--color-black);
+    background-color: var(--color-primary);
     color: var(--color-white);
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+    outline: 3px solid var(--color-primary);
+    outline-offset: 3px;
 }

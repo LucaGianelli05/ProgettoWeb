@@ -1,77 +1,43 @@
-
-/* =====================================================
-   UNITRIP - LOGIN PAGE
-   File: css/Login.css
-   ===================================================== */
-
-
-/* =====================================================
-   1. PAGINA PRINCIPALE
-   ===================================================== */
-
 .auth-page {
     width: 100%;
     min-height: 100vh;
-
-    background-color: #ffffff;
-    color: #222222;
+    background-color: var(--color-background);
+    color: var(--color-black);
 }
-
-
-/* =====================================================
-   2. HEADER
-   ===================================================== */
 
 .auth-header {
     width: 100%;
     min-height: 66px;
-
     display: flex;
     align-items: center;
     justify-content: space-between;
-
     padding: 0 5%;
-
-    background-color: #ffffff;
-    border-bottom: 1px solid #eeeeee;
+    background-color: var(--color-white);
+    border-bottom: 1px solid var(--color-light-gray);
 }
-
-
-/* LOGO */
 
 .auth-logo {
     display: flex;
     align-items: center;
     gap: 9px;
-
-    color: #222222;
-    text-decoration: none;
+    color: var(--color-primary);
 }
-
-
-/* ICONA LOGO */
 
 .auth-logo-icon {
     width: 29px;
     height: 29px;
-
     display: flex;
     align-items: center;
     justify-content: center;
-
-    background-color: #222222;
-    color: #ffffff;
-
-    border-radius: 8px;
+    background-color: var(--color-primary);
+    color: var(--color-white);
+    border-radius: var(--radius-small);
 }
 
 .auth-logo-icon svg {
     width: 19px;
     height: 19px;
 }
-
-
-/* TESTO LOGO */
 
 .auth-logo-text {
     font-family: var(--font-heading);
@@ -80,366 +46,193 @@
     letter-spacing: -0.8px;
 }
 
-
-/* BADGE STUDENTI */
-
 .auth-badge {
     padding: 7px 13px;
-
-    background-color: #f5f5f4;
+    background-color: var(--color-primary-light);
     border-radius: 30px;
-
-    color: #666666;
-
+    color: var(--color-primary);
     font-size: 11px;
-    font-weight: 500;
+    font-weight: 600;
 }
-
-
-/* =====================================================
-   3. CONTENITORE PRINCIPALE
-   ===================================================== */
 
 .auth-container {
     width: 100%;
     max-width: 470px;
-
     margin: 0 auto;
-    padding: 31px 20px 60px;
+    padding: 32px 20px 60px;
 }
-
-
-/* =====================================================
-   4. INTRODUZIONE
-   ===================================================== */
 
 .auth-heading {
-    width: 100%;
-    margin-bottom: 25px;
+    margin-bottom: 26px;
 }
-
-
-/* TESTO INTRODUTTIVO */
 
 .auth-heading .eyebrow {
     display: block;
-
-    margin-bottom: 11px;
-
-    font-size: 10px;
+    margin-bottom: 10px;
+    font-size: 11px;
     font-weight: 700;
     letter-spacing: 2px;
-
-    color: #777777;
+    text-transform: uppercase;
+    color: var(--color-accent);
 }
-
-
-/* TITOLO PRINCIPALE */
 
 .auth-heading h1 {
     margin-bottom: 12px;
-
-    font-family: var(--font-heading);
-    font-size: 30px;
+    font-size: 29px;
     font-weight: 800;
-
-    line-height: 1.12;
-    letter-spacing: -1.2px;
-
-    color: #222222;
+    line-height: 1.15;
+    letter-spacing: -1.1px;
+    color: var(--color-primary);
 }
-
-
-/* DESCRIZIONE */
 
 .auth-heading p {
     max-width: 410px;
-
-    font-family: var(--font-main);
     font-size: 13px;
-    font-weight: 400;
-
     line-height: 1.65;
-
-    color: #777777;
 }
-
-
-/* =====================================================
-   5. TAB ACCEDI / REGISTRATI
-   ===================================================== */
 
 .auth-tabs {
-    width: 100%;
-
     display: flex;
-    align-items: center;
-
     padding: 4px;
-    margin-bottom: 23px;
-
-    background-color: #f3f3f3;
-    border-radius: 11px;
+    margin-bottom: 22px;
+    background-color: var(--color-surface-soft);
+    border: 1px solid var(--color-light-gray);
+    border-radius: var(--radius-medium);
 }
-
-
-/* PULSANTI TAB */
 
 .auth-tabs button {
     flex: 1;
-    min-height: 39px;
-
+    min-height: 40px;
     border: none;
     border-radius: 9px;
-
     background-color: transparent;
-
-    color: #666666;
-
-    font-family: var(--font-main);
-    font-size: 12px;
+    color: var(--color-gray);
+    font-size: 13px;
     font-weight: 600;
-
-    cursor: pointer;
-
-    transition: all 0.2s ease;
 }
-
-
-/* TAB ATTIVO */
 
 .auth-tabs button.active {
-    background-color: #ffffff;
-
-    color: #222222;
-
-    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.09);
+    background-color: var(--color-primary);
+    color: var(--color-white);
+    box-shadow: var(--shadow-light);
 }
-
-
-/* HOVER TAB */
 
 .auth-tabs button:hover:not(.active) {
-    color: #222222;
+    color: var(--color-primary);
+    background-color: var(--color-primary-light);
 }
-
-
-/* =====================================================
-   6. FORM
-   ===================================================== */
-
-.auth-container form {
-    width: 100%;
-}
-
-
-/* GRUPPO CAMPI */
 
 .form-group {
-    width: 100%;
-
     display: flex;
     flex-direction: column;
-    gap: 7px;
-
-    margin-bottom: 19px;
+    gap: 6px;
+    margin-bottom: 18px;
 }
-
-
-/* ETICHETTE */
 
 .form-group label {
-    font-family: var(--font-main);
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 600;
-
-    color: #333333;
+    color: var(--color-dark);
 }
 
-
-/* INPUT */
-
-.form-group input {
+.form-group input[type="text"],
+.form-group input[type="email"],
+.form-group input[type="password"] {
     width: 100%;
-    height: 42px;
-
+    height: 44px;
     padding: 0 12px;
-
-    border: 1px solid #dddddd;
+    border: 1px solid var(--color-light-gray);
     border-radius: 10px;
-
-    outline: none;
-
-    background-color: #ffffff;
-
-    color: #222222;
-
-    font-family: var(--font-main);
-    font-size: 12px;
-
-    transition: all 0.2s ease;
+    background-color: var(--color-white);
+    color: var(--color-black);
+    font-size: 13px;
 }
-
-
-/* PLACEHOLDER */
-
-.form-group input::placeholder {
-    color: #aaaaaa;
-    opacity: 1;
-}
-
-
-/* INPUT FOCUS */
 
 .form-group input:focus {
-    border-color: #777777;
-
-    box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.04);
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px var(--color-primary-light);
 }
-
-
-/* TESTO DI SUPPORTO */
 
 .form-group small {
-    font-family: var(--font-main);
-    font-size: 10px;
-
+    font-size: 11px;
     line-height: 1.5;
-
-    color: #888888;
+    color: var(--color-gray);
 }
 
+.checkbox-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 500;
+    cursor: pointer;
+}
 
-/* =====================================================
-   7. CAMPO PASSWORD
-   ===================================================== */
+.checkbox-label input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--color-primary);
+}
+
+.errore {
+    color: var(--color-error);
+    font-size: 12px;
+    font-weight: 500;
+}
 
 .password-container {
     position: relative;
-
-    width: 100%;
-
     display: flex;
     align-items: center;
 }
 
-
-/* INPUT PASSWORD */
-
 .password-container input {
-    padding-right: 43px;
+    padding-right: 44px;
 }
-
-
-/* PULSANTE OCCHIO */
 
 .password-toggle {
     position: absolute;
     right: 0;
-
-    width: 42px;
+    width: 44px;
     height: 100%;
-
     display: flex;
     align-items: center;
     justify-content: center;
-
     border: none;
     background: transparent;
-
-    color: #555555;
-
-    cursor: pointer;
-
-    transition: color 0.2s ease;
+    color: var(--color-gray);
 }
-
-
-/* DIMENSIONI ICONA */
 
 .password-toggle svg {
     width: 18px;
     height: 18px;
 }
 
-
-/* HOVER ICONA */
-
 .password-toggle:hover {
-    color: #111111;
+    color: var(--color-primary);
 }
-
-
-/* =====================================================
-   8. PULSANTE ACCEDI / REGISTRATI
-   ===================================================== */
 
 .auth-submit {
     width: 100%;
-    height: 42px;
-
-    margin-top: 0;
-
-    border: 1px solid #222222;
+    min-height: 46px;
+    border: 1px solid var(--color-primary);
     border-radius: 10px;
-
-    background-color: #222222;
-
-    color: #ffffff;
-
-    font-family: var(--font-main);
-    font-size: 12px;
+    background-color: var(--color-primary);
+    color: var(--color-white);
+    font-size: 13px;
     font-weight: 700;
-
-    cursor: pointer;
-
-    transition: all 0.2s ease;
 }
-
-
-/* HOVER PULSANTE */
 
 .auth-submit:hover {
-    background-color: #ffffff;
-    color: #222222;
+    border-color: var(--color-primary-hover);
+    background-color: var(--color-primary-hover);
+    box-shadow: var(--shadow-light);
 }
-
-
-/* CLICK */
 
 .auth-submit:active {
     transform: scale(0.99);
 }
 
-
-/* =====================================================
-   9. ANIMAZIONI
-   ===================================================== */
-
-.auth-container {
-    animation: authEntrance 0.45s ease both;
-}
-
-
-@keyframes authEntrance {
-    from {
-        opacity: 0;
-        transform: translateY(10px);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-
-/* =====================================================
-   10. TABLET E DESKTOP
-   ===================================================== */
-
 @media (min-width: 768px) {
-
     .auth-header {
         min-height: 76px;
         padding: 0 6%;
@@ -455,7 +248,6 @@
     }
 
     .auth-container {
-        max-width: 470px;
         padding: 55px 25px 70px;
     }
 
@@ -464,8 +256,8 @@
     }
 
     .auth-heading h1 {
-        font-size: 39px;
-        letter-spacing: -1.8px;
+        font-size: 38px;
+        letter-spacing: -1.6px;
     }
 
     .auth-heading p {
@@ -474,106 +266,11 @@
 
     .auth-tabs button {
         min-height: 43px;
-        font-size: 13px;
     }
 
-    .form-group input {
+    .form-group input[type="text"],
+    .form-group input[type="email"],
+    .form-group input[type="password"] {
         height: 47px;
-        font-size: 13px;
     }
-
-    .auth-submit {
-        height: 47px;
-        font-size: 13px;
-    }
-
-}
-
-
-/* =====================================================
-   11. SMARTPHONE
-   ===================================================== */
-
-@media (max-width: 480px) {
-
-    .auth-header {
-        min-height: 65px;
-        padding: 0 17px;
-    }
-
-    .auth-logo-icon {
-        width: 28px;
-        height: 28px;
-    }
-
-    .auth-logo-text {
-        font-size: 16px;
-    }
-
-    .auth-badge {
-        padding: 6px 11px;
-        font-size: 10px;
-    }
-
-    .auth-container {
-        padding: 30px 20px 45px;
-    }
-
-    .auth-heading h1 {
-        font-size: 28px;
-        letter-spacing: -1.1px;
-    }
-
-    .auth-heading p {
-        font-size: 12px;
-    }
-
-    .auth-tabs {
-        margin-bottom: 22px;
-    }
-
-}
-
-
-/* =====================================================
-   12. SMARTPHONE PICCOLI
-   ===================================================== */
-
-@media (max-width: 360px) {
-
-    .auth-header {
-        padding: 0 14px;
-    }
-
-    .auth-container {
-        padding-right: 18px;
-        padding-left: 18px;
-    }
-
-    .auth-heading h1 {
-        font-size: 26px;
-    }
-
-    .auth-badge {
-        font-size: 9px;
-        padding: 6px 9px;
-    }
-
-}
-
-
-/* =====================================================
-   13. ACCESSIBILITÀ
-   ===================================================== */
-
-@media (prefers-reduced-motion: reduce) {
-
-    .auth-container {
-        animation: none;
-    }
-
-    .auth-page * {
-        transition: none !important;
-    }
-
 }
