@@ -1,0 +1,781 @@
+/* =========================================
+   UNITRIP - PAGINA ESPLORA
+   ========================================= */
+
+
+/* =========================================
+   1. STRUTTURA GENERALE
+   ========================================= */
+
+.explore-page {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 38px 48px 60px;
+    color: var(--color-black);
+}
+
+
+/* =========================================
+   2. INTRODUZIONE
+   ========================================= */
+
+.explore-heading {
+    margin-bottom: 30px;
+}
+
+.explore-heading .eyebrow {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--color-gray);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.8px;
+    text-transform: uppercase;
+}
+
+.explore-heading h1 {
+    margin-bottom: 8px;
+    font-family: var(--font-heading);
+    font-size: 36px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -1.2px;
+}
+
+.explore-heading p {
+    color: var(--color-gray);
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+
+/* =========================================
+   3. RICERCA
+   ========================================= */
+
+.explore-search-section {
+    position: relative;
+    margin-bottom: 34px;
+}
+
+.explore-search-section > label {
+    display: block;
+    margin-bottom: 9px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.explore-search-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.search-container {
+    display: flex;
+    align-items: center;
+    flex: 1;
+    min-width: 0;
+    height: 48px;
+    padding: 0 14px;
+    border: 1px solid #dedede;
+    border-radius: 12px;
+    background-color: var(--color-white);
+    transition: var(--transition);
+}
+
+.search-container:focus-within {
+    border-color: var(--color-black);
+    box-shadow: 0 0 0 3px rgba(23, 23, 23, 0.05);
+}
+
+.search-container svg {
+    flex-shrink: 0;
+    width: 19px;
+    height: 19px;
+    margin-right: 10px;
+    color: #777777;
+}
+
+.search-container input {
+    width: 100%;
+    min-width: 0;
+    height: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: var(--color-black);
+    font-size: 14px;
+}
+
+.search-container input::placeholder {
+    color: #a3a3a3;
+}
+
+
+/* =========================================
+   4. PULSANTE FILTRI
+   ========================================= */
+
+.filter-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex-shrink: 0;
+    height: 48px;
+    padding: 0 16px;
+    border: 1px solid #dedede;
+    border-radius: 12px;
+    background-color: var(--color-white);
+    color: var(--color-black);
+    font-size: 13px;
+    font-weight: 600;
+    transition: var(--transition);
+}
+
+.filter-button svg {
+    width: 17px;
+    height: 17px;
+}
+
+.filter-button:hover,
+.filter-button.active {
+    border-color: var(--color-black);
+    background-color: var(--color-black);
+    color: var(--color-white);
+}
+
+
+/* =========================================
+   5. PANNELLO FILTRI
+   ========================================= */
+
+.filter-panel {
+    position: relative;
+    z-index: 5;
+    margin-top: 12px;
+    padding: 18px;
+    border: 1px solid var(--color-light-gray);
+    border-radius: 14px;
+    background-color: var(--color-white);
+    box-shadow: var(--shadow-light);
+    animation: filterAppear 0.2s ease;
+}
+
+.filter-panel-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.filter-panel-heading strong {
+    font-size: 13px;
+}
+
+.filter-panel-heading button {
+    border: none;
+    background: transparent;
+    color: var(--color-gray);
+    font-size: 12px;
+    text-decoration: underline;
+}
+
+.filter-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.filter-options button {
+    padding: 8px 14px;
+    border: 1px solid #e3e3e3;
+    border-radius: 30px;
+    background-color: var(--color-white);
+    color: var(--color-dark);
+    font-size: 12px;
+    transition: var(--transition);
+}
+
+.filter-options button:hover,
+.filter-options button.active {
+    border-color: var(--color-black);
+    background-color: var(--color-black);
+    color: var(--color-white);
+}
+
+@keyframes filterAppear {
+    from {
+        opacity: 0;
+        transform: translateY(-5px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+
+/* =========================================
+   6. INTESTAZIONE RISULTATI
+   ========================================= */
+
+.trips-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 16px;
+}
+
+.trips-heading h2 {
+    font-family: var(--font-heading);
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+}
+
+.trips-heading > span {
+    flex-shrink: 0;
+    color: var(--color-gray);
+    font-size: 12px;
+}
+
+
+/* =========================================
+   7. ELENCO VIAGGI
+   ========================================= */
+
+.trips-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+}
+
+
+/* =========================================
+   8. CARD VIAGGIO
+   ========================================= */
+
+.trip-card {
+    overflow: hidden;
+    border: 1px solid #e8e8e8;
+    border-radius: 18px;
+    background-color: var(--color-white);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.trip-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.07);
+}
+
+
+/* =========================================
+   9. IMMAGINE / ILLUSTRAZIONE
+   ========================================= */
+
+.trip-image {
+    position: relative;
+    width: 100%;
+    height: 220px;
+    overflow: hidden;
+    background-color: #ededed;
+}
+
+.trip-image svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/* Sole */
+
+.illustration-sun {
+    fill: #d1d1d1;
+}
+
+/* Edifici */
+
+.illustration-buildings {
+    fill: #bcbcbc;
+}
+
+/* Finestre */
+
+.illustration-windows {
+    fill: none;
+    stroke: #f7f7f7;
+    stroke-width: 6;
+    stroke-linecap: round;
+}
+
+/* Collina */
+
+.illustration-hill {
+    fill: #d6d6d6;
+}
+
+/* Strada */
+
+.illustration-road {
+    fill: none;
+    stroke: #a8a8a8;
+    stroke-width: 3;
+}
+
+/* Varianti delle illustrazioni */
+
+.trip-image--borghi {
+    background-color: #f1f1f1;
+}
+
+.trip-image--citta {
+    background-color: #e8e8e8;
+}
+
+.trip-image--natura {
+    background-color: #dedede;
+}
+
+.trip-image--natura .illustration-buildings {
+    fill: #a9a9a9;
+}
+
+.trip-image--natura .illustration-hill {
+    fill: #c5c5c5;
+}
+
+
+/* =========================================
+   10. CONTENUTO CARD
+   ========================================= */
+
+.trip-content {
+    padding: 15px 16px 16px;
+}
+
+
+/* Località */
+
+.trip-location-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 11px;
+}
+
+.trip-location {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    color: #666666;
+    font-size: 12px;
+}
+
+.trip-location svg {
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+}
+
+.trip-status {
+    flex-shrink: 0;
+    color: #777777;
+    font-size: 11px;
+}
+
+
+/* Titolo */
+
+.trip-title {
+    margin-bottom: 14px;
+    color: var(--color-black);
+    font-family: var(--font-heading);
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.35;
+}
+
+
+/* =========================================
+   11. DETTAGLI VIAGGIO
+   ========================================= */
+
+.trip-details {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin-bottom: 15px;
+}
+
+.trip-detail {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #666666;
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.trip-detail svg {
+    flex-shrink: 0;
+    width: 17px;
+    height: 17px;
+    color: #666666;
+}
+
+.detail-separator {
+    margin: 0 3px;
+    color: #a0a0a0;
+}
+
+.trip-detail span {
+    min-width: 0;
+}
+
+.trip-detail .detail-separator {
+    display: inline;
+}
+
+.trip-detail {
+    flex-wrap: wrap;
+}
+
+.trip-detail .detail-separator {
+    white-space: nowrap;
+}
+
+
+/* =========================================
+   12. PREZZO E PULSANTE
+   ========================================= */
+
+.trip-card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 14px;
+    border-top: 1px solid #eeeeee;
+}
+
+.trip-price {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 4px;
+    min-width: 0;
+}
+
+.trip-price strong {
+    color: var(--color-black);
+    font-family: var(--font-heading);
+    font-size: 19px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.trip-price span {
+    color: #777777;
+    font-size: 10px;
+}
+
+.trip-discover-button {
+    flex-shrink: 0;
+    padding: 7px 12px;
+    border: none;
+    border-radius: 8px;
+    background-color: transparent;
+    color: var(--color-black);
+    font-size: 12px;
+    font-weight: 700;
+    transition: var(--transition);
+}
+
+.trip-discover-button:hover {
+    background-color: var(--color-black);
+    color: var(--color-white);
+}
+
+
+/* =========================================
+   13. NESSUN RISULTATO
+   ========================================= */
+
+.no-trips {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 55px 20px;
+    border: 1px solid #e8e8e8;
+    border-radius: 16px;
+    background-color: var(--color-white);
+    text-align: center;
+}
+
+.no-trips h3 {
+    margin-bottom: 8px;
+    font-family: var(--font-heading);
+    font-size: 17px;
+}
+
+.no-trips p {
+    margin-bottom: 18px;
+    color: var(--color-gray);
+    font-size: 13px;
+}
+
+.no-trips button {
+    padding: 9px 16px;
+    border: none;
+    border-radius: 8px;
+    background-color: var(--color-black);
+    color: var(--color-white);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+
+/* =========================================
+   14. TABLET
+   ========================================= */
+
+@media (max-width: 900px) {
+
+    .explore-page {
+        padding: 32px 28px 50px;
+    }
+
+    .trips-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+    }
+
+    .trip-image {
+        height: 190px;
+    }
+
+    .trip-content {
+        padding: 14px;
+    }
+
+}
+
+
+/* =========================================
+   15. SMARTPHONE
+   ========================================= */
+
+@media (max-width: 600px) {
+
+    .explore-page {
+        max-width: 100%;
+        padding: 24px 15px 100px;
+    }
+
+    /* Introduzione */
+
+    .explore-heading {
+        margin-bottom: 24px;
+    }
+
+    .explore-heading .eyebrow {
+        margin-bottom: 7px;
+        font-size: 10px;
+        letter-spacing: 1.5px;
+    }
+
+    .explore-heading h1 {
+        margin-bottom: 7px;
+        font-size: 26px;
+        letter-spacing: -0.7px;
+    }
+
+    .explore-heading p {
+        font-size: 13px;
+    }
+
+
+    /* Ricerca */
+
+    .explore-search-section {
+        margin-bottom: 27px;
+    }
+
+    .explore-search-section > label {
+        margin-bottom: 8px;
+        font-size: 12px;
+    }
+
+    .explore-search-row {
+        gap: 7px;
+    }
+
+    .search-container {
+        height: 42px;
+        padding: 0 11px;
+        border-radius: 11px;
+    }
+
+    .search-container svg {
+        width: 17px;
+        height: 17px;
+        margin-right: 7px;
+    }
+
+    .search-container input {
+        font-size: 12px;
+    }
+
+    .filter-button {
+        height: 42px;
+        gap: 6px;
+        padding: 0 11px;
+        border-radius: 11px;
+        font-size: 12px;
+    }
+
+    .filter-button svg {
+        width: 15px;
+        height: 15px;
+    }
+
+
+    /* Filtri */
+
+    .filter-panel {
+        padding: 14px;
+        border-radius: 12px;
+    }
+
+
+    /* Risultati */
+
+    .trips-heading {
+        margin-bottom: 13px;
+    }
+
+    .trips-heading h2 {
+        font-size: 14px;
+    }
+
+    .trips-heading > span {
+        font-size: 11px;
+    }
+
+
+    /* Lista card */
+
+    .trips-list {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 17px;
+    }
+
+
+    /* Immagine */
+
+    .trip-image {
+        height: 155px;
+    }
+
+
+    /* Contenuto */
+
+    .trip-content {
+        padding: 12px 13px 13px;
+    }
+
+    .trip-location-row {
+        margin-bottom: 9px;
+    }
+
+    .trip-location {
+        font-size: 11px;
+    }
+
+    .trip-status {
+        font-size: 10px;
+    }
+
+    .trip-title {
+        margin-bottom: 12px;
+        font-size: 15px;
+    }
+
+
+    /* Dettagli */
+
+    .trip-details {
+        gap: 8px;
+        margin-bottom: 13px;
+    }
+
+    .trip-detail {
+        gap: 7px;
+        font-size: 11px;
+    }
+
+    .trip-detail svg {
+        width: 16px;
+        height: 16px;
+    }
+
+
+    /* Prezzo */
+
+    .trip-card-footer {
+        padding-top: 12px;
+    }
+
+    .trip-price {
+        gap: 3px;
+    }
+
+    .trip-price strong {
+        font-size: 17px;
+    }
+
+    .trip-price span {
+        font-size: 9px;
+    }
+
+    .trip-discover-button {
+        padding: 7px 9px;
+        font-size: 11px;
+    }
+
+}
+
+
+/* =========================================
+   16. SMARTPHONE PICCOLI
+   ========================================= */
+
+@media (max-width: 360px) {
+
+    .explore-page {
+        padding-right: 12px;
+        padding-left: 12px;
+    }
+
+    .explore-heading h1 {
+        font-size: 24px;
+    }
+
+    .trip-price strong {
+        font-size: 16px;
+    }
+
+    .trip-price span {
+        font-size: 8px;
+    }
+
+}

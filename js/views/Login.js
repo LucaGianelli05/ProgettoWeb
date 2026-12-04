@@ -19,18 +19,20 @@ export default {
 
         gestisciAccesso() {
             console.log('Email:', this.email);
-            console.log('Password:', this.password);
-
-            alert('Accesso di prova effettuato!');
+            alert('Accesso di prova effettuato con successo!');
+            this.$router.push('/esplora');
         },
 
         gestisciRegistrazione() {
+
             console.log('Nome:', this.nome);
             console.log('Cognome:', this.cognome);
             console.log('Email:', this.email);
-            console.log('Password:', this.password);
 
-            alert('Registrazione di prova effettuata!');
+            alert('Registrazione di prova effettuata con successo!');
+
+            this.$router.push('/esplora');
+
         }
     },
 

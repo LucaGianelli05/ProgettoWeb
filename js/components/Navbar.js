@@ -1,3 +1,4 @@
+
 export default {
     template: `
         <header class="navbar">
@@ -8,6 +9,7 @@ export default {
             </router-link>
 
             <nav class="navbar-links">
+
                 <router-link to="/esplora">
                     Esplora viaggi
                 </router-link>
@@ -19,10 +21,28 @@ export default {
                 <router-link to="/i-miei-viaggi">
                     I miei viaggi
                 </router-link>
+
             </nav>
 
-            <router-link to="/login" class="login-link">
+            <!-- PROFILO: VISIBILE IN ESPLORA -->
+            <router-link
+                v-if="$route.path === '/esplora'"
+                to="/profilo"
+                class="profile-link"
+                aria-label="Il mio profilo">
+
+                S
+
+            </router-link>
+
+            <!-- ACCESSO: NASCOSTO IN LOGIN ED ESPLORA -->
+            <router-link
+                v-else-if="$route.name !== 'login'"
+                to="/login"
+                class="login-link">
+
                 Accedi / Registrati
+
             </router-link>
 
         </header>

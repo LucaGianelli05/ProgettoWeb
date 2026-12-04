@@ -1,4 +1,3 @@
-
 import router from './router.js';
 
 import Navbar from './components/Navbar.js';
