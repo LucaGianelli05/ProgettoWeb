@@ -1,4 +1,3 @@
-
 export default {
     template: `
         <header class="navbar">
@@ -37,7 +36,11 @@ export default {
 
             <!-- ACCESSO: NASCOSTO IN LOGIN ED ESPLORA -->
             <router-link
-                v-else-if="$route.name !== 'login'"
+                v-else-if="
+                $route.name !== 'login' &&
+                $route.name !== 'dettaglio-viaggio' &&
+                $route.path !== '/esplora'
+                "
                 to="/login"
                 class="login-link">
 

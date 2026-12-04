@@ -1,0 +1,508 @@
+/* PAGINA GENERALE */
+
+.trip-detail-page {
+    width: 100%;
+    min-height: 100vh;
+    padding-bottom: 105px;
+    background-color: var(--color-background);
+}
+
+
+/* =========================================
+   PULSANTE INDIETRO
+   ========================================= */
+
+.back-button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    padding: 18px 16px;
+
+    border: none;
+    background: transparent;
+
+    color: var(--color-dark);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.back-button:hover {
+    color: var(--color-primary);
+}
+
+
+/* =========================================
+   CONTENITORE PRINCIPALE
+   ========================================= */
+
+.trip-detail-container {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+}
+
+.trip-detail-main {
+    width: 100%;
+}
+
+
+/* =========================================
+   IMMAGINE DEL VIAGGIO
+   ========================================= */
+
+.trip-detail-image-container {
+    width: 100%;
+    height: 245px;
+    overflow: hidden;
+    background-color: var(--color-surface-soft);
+}
+
+.trip-detail-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+
+/* =========================================
+   INTESTAZIONE VIAGGIO
+   ========================================= */
+
+.trip-detail-heading {
+    padding: 22px 16px 18px;
+}
+
+.trip-detail-heading .trip-category {
+    display: inline-flex;
+    align-items: center;
+
+    padding: 5px 12px;
+    margin-bottom: 12px;
+
+    border-radius: 30px;
+    background-color: var(--color-primary-light);
+
+    color: var(--color-primary);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.trip-detail-heading h1 {
+    margin-bottom: 9px;
+
+    color: var(--color-black);
+    font-size: 27px;
+    font-weight: 700;
+    letter-spacing: -0.8px;
+}
+
+.trip-detail-heading p {
+    font-size: 14px;
+    color: var(--color-gray);
+}
+
+
+/* =========================================
+   SEZIONI INFORMATIVE
+   ========================================= */
+
+.trip-description-section,
+.trip-program-section,
+.trip-organizer-section {
+    padding: 20px 16px;
+
+    border-top: 1px solid var(--color-light-gray);
+}
+
+.trip-description-section h2,
+.trip-program-section h2,
+.trip-organizer-section h2 {
+    margin-bottom: 12px;
+
+    font-size: 18px;
+    color: var(--color-black);
+}
+
+.trip-description-section p {
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+
+/* =========================================
+   PROGRAMMA DEL VIAGGIO
+   ========================================= */
+
+.trip-program-section ul {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+
+    padding-left: 20px;
+}
+
+.trip-program-section li {
+    padding-left: 4px;
+
+    color: var(--color-gray);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.trip-program-section li::marker {
+    color: var(--color-primary);
+}
+
+
+/* =========================================
+   ORGANIZZATORE
+   ========================================= */
+
+.organizer-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.organizer-avatar {
+    width: 43px;
+    height: 43px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 50%;
+    background-color: var(--color-primary-light);
+
+    color: var(--color-primary);
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.organizer-info strong {
+    display: block;
+
+    color: var(--color-black);
+    font-size: 14px;
+}
+
+.organizer-info p {
+    margin-top: 2px;
+    font-size: 12px;
+}
+
+
+/* =========================================
+   RIEPILOGO E PARTECIPAZIONE
+   MOBILE
+   ========================================= */
+
+.trip-detail-sidebar {
+    position: fixed;
+    left: 0;
+    bottom: 0;
+
+    width: 100%;
+    padding: 12px 16px;
+
+    background-color: var(--color-white);
+    border-top: 1px solid var(--color-light-gray);
+
+    z-index: 150;
+}
+
+.trip-booking-card {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 12px;
+}
+
+
+/* PREZZO */
+
+.booking-price {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.booking-price strong {
+    color: var(--color-black);
+    font-family: var(--font-heading);
+    font-size: 21px;
+    font-weight: 700;
+}
+
+.booking-price span {
+    color: var(--color-gray);
+    font-size: 11px;
+}
+
+
+/* DATE E PARTECIPANTI */
+
+.booking-dates,
+.booking-participants {
+    display: none;
+}
+
+
+/* PULSANTE PARTECIPAZIONE */
+
+.join-trip-button {
+    width: 100%;
+    min-height: 48px;
+
+    border: none;
+    border-radius: var(--radius-medium);
+
+    background-color: var(--color-primary);
+    color: var(--color-white);
+
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.join-trip-button:hover {
+    background-color: var(--color-primary-hover);
+}
+
+
+/* CONFERMA RICHIESTA */
+
+.request-confirmation {
+    padding: 12px;
+
+    border-radius: var(--radius-medium);
+    background-color: var(--color-primary-light);
+
+    color: var(--color-success);
+    font-size: 13px;
+    font-weight: 600;
+    text-align: center;
+}
+
+.request-confirmation p {
+    margin-top: 3px;
+    font-size: 11px;
+}
+
+
+/* VIAGGIO COMPLETO */
+
+.trip-full-message {
+    padding: 12px;
+
+    border-radius: var(--radius-medium);
+    background-color: var(--color-surface-soft);
+
+    color: var(--color-gray);
+    font-size: 13px;
+    font-weight: 600;
+    text-align: center;
+}
+
+
+/* NOTA INFERIORE */
+
+.booking-note {
+    grid-column: 1 / -1;
+
+    text-align: center;
+    font-size: 10px;
+}
+
+
+/* =========================================
+   VIAGGIO NON TROVATO
+   ========================================= */
+
+.trip-not-found {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 55vh;
+    padding: 30px 20px;
+
+    text-align: center;
+}
+
+.trip-not-found h2 {
+    margin-bottom: 10px;
+    font-size: 23px;
+}
+
+.trip-not-found p {
+    margin-bottom: 20px;
+    font-size: 14px;
+}
+
+.trip-not-found button {
+    padding: 12px 22px;
+
+    border: none;
+    border-radius: var(--radius-medium);
+
+    background-color: var(--color-primary);
+    color: var(--color-white);
+    font-weight: 600;
+}
+
+
+/* =========================================
+   TABLET
+   ========================================= */
+
+@media (min-width: 600px) {
+
+    .trip-detail-image-container {
+        height: 340px;
+    }
+
+    .trip-detail-heading,
+    .trip-description-section,
+    .trip-program-section,
+    .trip-organizer-section {
+        padding-left: 28px;
+        padding-right: 28px;
+    }
+
+    .trip-detail-heading h1 {
+        font-size: 32px;
+    }
+
+}
+
+
+/* =========================================
+   DESKTOP
+   ========================================= */
+
+@media (min-width: 900px) {
+
+    .trip-detail-page {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 30px 40px 60px;
+    }
+
+    .back-button {
+        padding: 10px 0 22px;
+    }
+
+    .trip-detail-container {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 340px;
+        align-items: start;
+        gap: 35px;
+    }
+
+    .trip-detail-image-container {
+        height: 390px;
+        border-radius: var(--radius-large);
+    }
+
+    .trip-detail-heading,
+    .trip-description-section,
+    .trip-program-section,
+    .trip-organizer-section {
+        padding-left: 0;
+        padding-right: 0;
+    }
+
+    .trip-detail-heading {
+        padding-top: 25px;
+    }
+
+    .trip-detail-heading h1 {
+        font-size: 36px;
+    }
+
+    .trip-description-section,
+    .trip-program-section,
+    .trip-organizer-section {
+        padding-top: 25px;
+        padding-bottom: 25px;
+    }
+
+    /* RIEPILOGO LATERALE */
+
+    .trip-detail-sidebar {
+        position: sticky;
+        top: 25px;
+
+        width: 100%;
+        padding: 0;
+
+        border: none;
+        background: transparent;
+    }
+
+    .trip-booking-card {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 22px;
+
+        padding: 25px;
+
+        border: 1px solid var(--color-light-gray);
+        border-radius: var(--radius-large);
+
+        background-color: var(--color-white);
+        box-shadow: var(--shadow-light);
+    }
+
+    .booking-price {
+        padding-bottom: 18px;
+        border-bottom: 1px solid var(--color-light-gray);
+    }
+
+    .booking-price strong {
+        font-size: 30px;
+    }
+
+    .booking-price span {
+        font-size: 13px;
+    }
+
+    .booking-dates,
+    .booking-participants {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+    }
+
+    .booking-dates div,
+    .booking-participants div {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+    }
+
+    .booking-dates span,
+    .booking-participants span {
+        color: var(--color-gray);
+        font-size: 12px;
+    }
+
+    .booking-dates strong,
+    .booking-participants strong {
+        color: var(--color-black);
+        font-size: 14px;
+    }
+
+    .join-trip-button {
+        min-height: 50px;
+    }
+
+    .booking-note {
+        font-size: 11px;
+    }
+
+}
