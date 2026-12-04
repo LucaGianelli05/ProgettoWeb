@@ -8,14 +8,7 @@
 /* Import dei fogli di stile */
 @import url('./navbar.css');
 @import url('./bottom-nav.css');
-
-@import url('./pages/home.css');
-@import url('./pages/login.css');
-@import url('./pages/esplora.css');
-@import url('./pages/dettaglio-viaggio.css');
-@import url('./pages/crea-viaggio.css');
-@import url('./pages/i-miei-viaggi.css');
-@import url('./pages/profilo.css');
+@import url('./Login.css');
 
 
 /* =========================================

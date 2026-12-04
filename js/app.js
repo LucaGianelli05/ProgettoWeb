@@ -1,3 +1,4 @@
+
 import router from './router.js';
 
 import Navbar from './components/Navbar.js';
@@ -12,15 +13,18 @@ const App = {
     },
 
     template: `
-        <div>
+        <div class="app-container">
 
-            <Navbar />
+            <!-- NAVBAR DELLE PAGINE PRINCIPALI -->
+            <Navbar v-if="$route.name !== 'login'" />
 
-            <main>
+            <!-- CONTENUTO DELLA PAGINA -->
+            <main class="app-main">
                 <router-view></router-view>
             </main>
 
-            <BottomNav />
+            <!-- NAVIGAZIONE INFERIORE -->
+            <BottomNav v-if="$route.name !== 'login'" />
 
         </div>
     `
