@@ -23,30 +23,21 @@ export default {
 
             </nav>
 
-            <!-- PROFILO: VISIBILE IN ESPLORA -->
+            <!-- PROFILO -->
             <router-link
                 v-if="$route.path === '/esplora' || $route.name === 'profilo'"
                 to="/profilo"
                 class="profile-link"
                 aria-label="Il mio profilo">
-
                 S
-
             </router-link>
 
-            <!-- ACCESSO: NASCOSTO IN LOGIN ED ESPLORA -->
+            <!-- ACCEDI / REGISTRATI SOLO NELLA HOME -->
             <router-link
-                v-else-if="
-                $route.name !== 'login' &&
-                $route.name !== 'dettaglio-viaggio' &&
-                $route.name !== 'profilo' &&
-                $route.path !== '/esplora'
-                "
+                v-if="$route.path === '/'"
                 to="/login"
                 class="login-link">
-
                 Accedi / Registrati
-
             </router-link>
 
         </header>

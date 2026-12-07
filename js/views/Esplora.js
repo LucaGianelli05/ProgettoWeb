@@ -1,9 +1,12 @@
+import { getViaggiCreati } from './Viaggi.js';
+
 export default {
     data() {
         return {
             ricerca: '',
             categoriaSelezionata: 'Tutti',
             filtriAperti: false,
+            viaggiCreati: getViaggiCreati(),
 
             categorie: [
                 'Tutti',
@@ -147,9 +150,17 @@ export default {
         };
     },
 
+    
     computed: {
+        tuttiIViaggi() {
+            return [
+                ...this.viaggi,
+                ...this.viaggiCreati
+            ];
+        },
+
         viaggiFiltrati() {
-            return this.viaggi.filter(viaggio => {
+            return this.tuttiIViaggi.filter(viaggio => {
 
                 const testoRicerca = this.ricerca
                     .trim()
