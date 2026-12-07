@@ -1,3 +1,5 @@
+import { login, registra } from '../auth.js';
+
 export default {
     data() {
         return {
@@ -8,6 +10,7 @@ export default {
             cognome: '',
             accettaRegole: false,
             mostraPassword: false,
+            occupato: false,
             errori: {}
         };
     },
@@ -23,6 +26,11 @@ export default {
             this.modalita = modalita;
             this.mostraPassword = false;
             this.errori = {};
+        },
+
+        // aria-describedby deve puntare solo a id esistenti: gli id falsi vengono scartati
+        descrizione(...id) {
+            return id.filter(Boolean).join(' ') || null;
         },
 
         validaForm() {
@@ -54,9 +62,29 @@ export default {
             return Object.keys(nuoviErrori).length === 0;
         },
 
-        inviaForm() {
-            if (!this.validaForm()) return;
-            this.$router.push('/esplora');
+        async inviaForm() {
+            if (this.occupato || !this.validaForm()) return;
+
+            this.occupato = true;
+            try {
+                if (this.isLogin) {
+                    await login(this.email.trim(), this.password);
+                } else {
+                    await registra({
+                        nome: this.nome.trim(),
+                        cognome: this.cognome.trim(),
+                        email: this.email.trim(),
+                        password: this.password,
+                        accettaRegole: this.accettaRegole
+                    });
+                }
+                this.$router.push(this.$route.query.redirect || '/esplora');
+            } catch (e) {
+                // errori per campo dal server (es. email gia' registrata), altrimenti messaggio generale
+                this.errori = e.campi ? { ...e.campi } : { generale: e.message };
+            } finally {
+                this.occupato = false;
+            }
         }
     },
 
@@ -83,11 +111,11 @@ export default {
                     <p>Una pausa dai libri. Una nuova destinazione. La compagnia giusta.</p>
                 </div>
 
-                <div class="auth-tabs" role="tablist" aria-label="Modalità di accesso">
-                    <button type="button" :class="{ active: isLogin }" @click="cambiaModalita('login')">
+                <div class="auth-tabs" role="group" aria-label="Modalità di accesso">
+                    <button type="button" :class="{ active: isLogin }" :aria-pressed="isLogin" @click="cambiaModalita('login')">
                         Accedi
                     </button>
-                    <button type="button" :class="{ active: !isLogin }" @click="cambiaModalita('registrazione')">
+                    <button type="button" :class="{ active: !isLogin }" :aria-pressed="!isLogin" @click="cambiaModalita('registrazione')">
                         Registrati
                     </button>
                 </div>
@@ -102,7 +130,7 @@ export default {
                                 v-model="nome"
                                 placeholder="Inserisci il tuo nome"
                                 autocomplete="given-name"
-                                aria-describedby="nome-errore"
+                                :aria-describedby="descrizione(errori.nome && 'nome-errore')"
                                 required
                             >
                             <p id="nome-errore" class="errore" role="alert" v-if="errori.nome">{{ errori.nome }}</p>
@@ -116,7 +144,7 @@ export default {
                                 v-model="cognome"
                                 placeholder="Inserisci il tuo cognome"
                                 autocomplete="family-name"
-                                aria-describedby="cognome-errore"
+                                :aria-describedby="descrizione(errori.cognome && 'cognome-errore')"
                                 required
                             >
                             <p id="cognome-errore" class="errore" role="alert" v-if="errori.cognome">{{ errori.cognome }}</p>
@@ -131,7 +159,7 @@ export default {
                             v-model="email"
                             placeholder="nome.cognome@studio.unibo.it"
                             autocomplete="username"
-                            aria-describedby="email-help email-errore"
+                            :aria-describedby="descrizione('email-help', errori.email && 'email-errore')"
                             required
                         >
                         <small id="email-help">Riservato agli studenti dell'Università di Bologna.</small>
@@ -148,7 +176,7 @@ export default {
                                 :placeholder="isLogin ? 'Inserisci la tua password' : 'Crea una password'"
                                 :autocomplete="isLogin ? 'current-password' : 'new-password'"
                                 minlength="8"
-                                aria-describedby="password-help password-errore"
+                                :aria-describedby="descrizione(!isLogin && 'password-help', errori.password && 'password-errore')"
                                 required
                             >
                             <button
@@ -175,13 +203,15 @@ export default {
 
                     <div class="form-group" v-if="!isLogin">
                         <label class="checkbox-label">
-                            <input type="checkbox" v-model="accettaRegole" required>
+                            <input type="checkbox" v-model="accettaRegole" :aria-describedby="descrizione(errori.regole && 'regole-errore')" required>
                             <span>Accetto le regole di condotta di UniTrip</span>
                         </label>
-                        <p class="errore" role="alert" v-if="errori.regole">{{ errori.regole }}</p>
+                        <p id="regole-errore" class="errore" role="alert" v-if="errori.regole">{{ errori.regole }}</p>
                     </div>
 
-                    <button type="submit" class="auth-submit">
+                    <p class="errore form-group" role="alert" v-if="errori.generale">{{ errori.generale }}</p>
+
+                    <button type="submit" class="auth-submit" :disabled="occupato">
                         {{ isLogin ? 'Accedi' : 'Registrati' }}
                     </button>
                 </form>

@@ -1,4 +1,5 @@
 import router from './router.js';
+import { ripristinaSessione } from './auth.js';
 
 import Navbar from './components/Navbar.js';
 import BottomNav from './components/BottomNav.js';
@@ -28,5 +29,13 @@ const App = {
         </div>
     `
 };
+
+// Prima di montare l'app si ripristina l'eventuale sessione: la guardia del router
+// deve sapere se l'utente e' gia' autenticato al primo caricamento.
+try {
+    await ripristinaSessione();
+} catch (e) {
+    console.error(e);
+}
 
 createApp(App).use(router).mount('#app');

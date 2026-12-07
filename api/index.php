@@ -10,6 +10,10 @@ require_once __DIR__ . '/../controllers/AuthController.php';
 require_once __DIR__ . '/../controllers/CategoriaController.php';
 require_once __DIR__ . '/../controllers/ViaggioController.php';
 
+// Sessione PHP: serve al login. Cookie non leggibile da JavaScript e non inviato da altri siti.
+session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax']);
+session_start();
+
 // --- Tabella delle rotte: [metodo, pattern, funzione da eseguire] ---
 // Ogni (...) nel pattern e' un parametro numerico passato alla funzione.
 // Per aggiungere un endpoint: una riga qui + un metodo nel controller.
@@ -64,11 +68,15 @@ try {
         ResponseHelper::error($e->getMessage(), 409);
     } elseif ($codice === 1062) {                 // chiave duplicata
         ResponseHelper::error('Valore già esistente', 409);
+    } elseif ($codice === 1213) {                 // deadlock: due richieste hanno bloccato le stesse righe
+        ResponseHelper::error('Troppe richieste contemporanee, riprova', 409);
     } elseif (in_array($codice, [1451, 1452, 3819, 4025], true)) { // FK o CHECK violati
         ResponseHelper::error('Dati non validi o collegati ad altri record', 400);
     } else {
+        error_log('[unitrip] ' . $codice . ' ' . $e->getMessage());
         ResponseHelper::error('Errore del database', 500);
     }
 } catch (Throwable $e) {
+    error_log('[unitrip] ' . $e);
     ResponseHelper::error('Errore interno del server', 500);
 }

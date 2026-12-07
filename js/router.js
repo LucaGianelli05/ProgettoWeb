@@ -4,6 +4,7 @@ import DettaglioViaggio from './views/DettaglioViaggio.js';
 import CreaViaggio from './views/CreaViaggio.js';
 import IMieiViaggi from './views/ImieiViaggi.js';
 import Profilo from './views/Profilo.js';
+import { auth } from './auth.js';
 
 const { createRouter, createWebHashHistory } = VueRouter;
 
@@ -72,19 +73,22 @@ const routes = [
     {
         path: '/crea-viaggio',
         name: 'crea-viaggio',
-        component: CreaViaggio
+        component: CreaViaggio,
+        meta: { requiresAuth: true }
     },
 
     {
         path: '/i-miei-viaggi',
         name: 'i-miei-viaggi',
-        component: IMieiViaggi
+        component: IMieiViaggi,
+        meta: { requiresAuth: true }
     },
 
     {
         path: '/profilo',
         name: 'profilo',
-        component: Profilo
+        component: Profilo,
+        meta: { requiresAuth: true }
     },
 
     {
@@ -104,6 +108,17 @@ const routes = [
 const router = createRouter({
     history: createWebHashHistory(),
     routes
+});
+
+// Guardia di navigazione: migliora l'esperienza, ma NON e' sicurezza.
+// I controlli veri sono nelle API PHP (401 senza login, 403 senza permesso).
+router.beforeEach((to) => {
+    if (to.meta.requiresAuth && !auth.utente) {
+        return { name: 'login', query: { redirect: to.fullPath } };
+    }
+    if (to.name === 'login' && auth.utente) {
+        return '/esplora';
+    }
 });
 
 export default router;

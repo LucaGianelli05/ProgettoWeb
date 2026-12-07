@@ -11,7 +11,7 @@ CREATE TABLE utente (
   email VARCHAR(120) NOT NULL UNIQUE,
   password_hash VARCHAR(255) NOT NULL,
   corso VARCHAR(120) NOT NULL,
-  anno TINYINT UNSIGNED NOT NULL,
+  anno TINYINT UNSIGNED NULL,
   foto VARCHAR(255) NULL,
   bio VARCHAR(500) NULL,
   ruolo ENUM('studente','admin') NOT NULL DEFAULT 'studente',
