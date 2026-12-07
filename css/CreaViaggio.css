@@ -1,0 +1,572 @@
+.create-trip-page {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 38px 20px 110px;
+}
+
+.create-trip-heading {
+    max-width: 650px;
+    margin-bottom: 32px;
+}
+
+.create-trip-heading .eyebrow {
+    display: block;
+    margin-bottom: 12px;
+
+    color: var(--color-primary);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.8px;
+}
+
+.create-trip-heading h1 {
+    margin-bottom: 12px;
+
+    color: var(--color-black);
+    font-size: 34px;
+    letter-spacing: -1.3px;
+}
+
+.create-trip-heading p {
+    max-width: 550px;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+
+/* =========================================
+   FORM
+   ========================================= */
+
+.create-trip-form {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+.create-trip-main {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+
+/* SEZIONI */
+
+.create-form-section {
+    padding: 22px 18px;
+
+    background-color: var(--color-white);
+    border: 1px solid var(--color-light-gray);
+    border-radius: var(--radius-medium);
+
+    box-shadow: var(--shadow-light);
+}
+
+.create-section-heading {
+    display: flex;
+    align-items: flex-start;
+    gap: 13px;
+
+    margin-bottom: 24px;
+}
+
+.create-section-number {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+    width: 34px;
+    height: 34px;
+
+    border-radius: 50%;
+    background-color: var(--color-primary-light);
+
+    color: var(--color-primary);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.create-section-heading h2 {
+    margin-bottom: 5px;
+
+    font-size: 17px;
+    color: var(--color-black);
+}
+
+.create-section-heading p {
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+
+/* =========================================
+   CAMPI DEL FORM
+   ========================================= */
+
+.create-form-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 18px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    margin-bottom: 19px;
+}
+
+.form-group:last-child {
+    margin-bottom: 0;
+}
+
+.form-group-full {
+    grid-column: 1 / -1;
+}
+
+.form-group label {
+    color: var(--color-dark);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    min-height: 46px;
+    padding: 12px 14px;
+
+    border: 1px solid var(--color-light-gray);
+    border-radius: var(--radius-small);
+
+    background-color: #FDFCFA;
+    color: var(--color-black);
+    font-size: 13px;
+
+    outline: none;
+    transition: var(--transition);
+}
+
+.form-group textarea {
+    min-height: 120px;
+    resize: vertical;
+    line-height: 1.6;
+}
+
+.form-group input::placeholder,
+.form-group textarea::placeholder {
+    color: #A0A39F;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    border-color: var(--color-primary);
+    background-color: var(--color-white);
+    box-shadow: 0 0 0 3px rgba(36, 78, 82, 0.08);
+}
+
+.form-group small {
+    color: var(--color-gray);
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+
+/* =========================================
+   COLONNA LATERALE
+   ========================================= */
+
+.create-trip-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+
+/* IMMAGINE */
+
+.create-image-section {
+    width: 100%;
+}
+
+.create-image-preview {
+    width: 100%;
+    height: 180px;
+    margin-top: 18px;
+
+    overflow: hidden;
+    border-radius: var(--radius-small);
+    background-color: var(--color-surface-soft);
+}
+
+.create-image-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+
+/* =========================================
+   RIEPILOGO
+   ========================================= */
+
+.create-trip-summary {
+    padding: 24px 20px;
+
+    background-color: var(--color-primary);
+    border-radius: var(--radius-medium);
+
+    color: var(--color-white);
+}
+
+.summary-eyebrow {
+    display: block;
+    margin-bottom: 14px;
+
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+}
+
+.create-trip-summary h3 {
+    margin-bottom: 5px;
+
+    color: var(--color-white);
+    font-size: 22px;
+}
+
+.create-trip-summary > p {
+    color: rgba(255, 255, 255, 0.75);
+    font-size: 13px;
+}
+
+.summary-divider {
+    height: 1px;
+    margin: 20px 0;
+
+    background-color: rgba(255, 255, 255, 0.2);
+}
+
+.summary-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+
+    margin-bottom: 13px;
+
+    font-size: 12px;
+}
+
+.summary-row:last-child {
+    margin-bottom: 0;
+}
+
+.summary-row span {
+    color: rgba(255, 255, 255, 0.7);
+}
+
+.summary-row strong {
+    color: var(--color-white);
+    font-weight: 600;
+    text-align: right;
+}
+
+
+/* =========================================
+   ERRORI
+   ========================================= */
+
+.create-form-error {
+    padding: 13px 15px;
+
+    border: 1px solid rgba(168, 50, 50, 0.2);
+    border-radius: var(--radius-small);
+
+    background-color: rgba(168, 50, 50, 0.06);
+    color: var(--color-error);
+
+    font-size: 13px;
+}
+
+
+/* =========================================
+   PULSANTI
+   ========================================= */
+
+.create-form-actions {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 12px;
+
+    padding-top: 5px;
+}
+
+.create-cancel-button,
+.create-publish-button,
+.create-another-button {
+    min-height: 48px;
+    padding: 12px 20px;
+
+    border-radius: var(--radius-small);
+
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.create-cancel-button {
+    border: 1px solid var(--color-light-gray);
+    background-color: var(--color-white);
+    color: var(--color-dark);
+}
+
+.create-cancel-button:hover {
+    background-color: var(--color-surface-soft);
+}
+
+.create-publish-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+
+    border: 1px solid var(--color-primary);
+    background-color: var(--color-primary);
+    color: var(--color-white);
+}
+
+.create-publish-button:hover {
+    background-color: var(--color-primary-hover);
+}
+
+.create-publish-button span {
+    font-size: 18px;
+}
+
+.create-another-button {
+    border: 1px solid var(--color-light-gray);
+    background-color: var(--color-white);
+    color: var(--color-dark);
+}
+
+
+/* =========================================
+   CONFERMA CREAZIONE
+   ========================================= */
+
+.trip-created-confirmation {
+    max-width: 620px;
+    margin: 35px auto;
+    padding: 35px 22px;
+
+    border: 1px solid var(--color-light-gray);
+    border-radius: var(--radius-large);
+
+    background-color: var(--color-white);
+    box-shadow: var(--shadow-light);
+
+    text-align: center;
+}
+
+.created-success-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 58px;
+    height: 58px;
+    margin: 0 auto 22px;
+
+    border-radius: 50%;
+    background-color: var(--color-primary-light);
+
+    color: var(--color-primary);
+    font-size: 27px;
+    font-weight: 700;
+}
+
+.trip-created-confirmation .eyebrow {
+    color: var(--color-primary);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+}
+
+.trip-created-confirmation h2 {
+    margin: 13px 0;
+
+    font-size: 27px;
+}
+
+.trip-created-confirmation > p {
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.trip-created-confirmation > p strong {
+    color: var(--color-black);
+}
+
+.created-trip-summary {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+
+    margin: 25px 0;
+    padding: 20px;
+
+    border-radius: var(--radius-medium);
+    background-color: var(--color-surface-soft);
+}
+
+.created-trip-summary span {
+    color: var(--color-gray);
+    font-size: 12px;
+}
+
+.created-trip-summary strong {
+    color: var(--color-black);
+    font-size: 20px;
+}
+
+.created-confirmation-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+
+/* =========================================
+   TABLET
+   ========================================= */
+
+@media (min-width: 600px) {
+
+    .create-trip-page {
+        padding: 48px 32px 100px;
+    }
+
+    .create-trip-heading h1 {
+        font-size: 40px;
+    }
+
+    .create-form-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 18px;
+    }
+
+    .create-form-actions {
+        flex-direction: row;
+        justify-content: flex-end;
+    }
+
+    .create-cancel-button {
+        min-width: 130px;
+    }
+
+    .create-publish-button {
+        min-width: 190px;
+    }
+
+    .created-confirmation-actions {
+        flex-direction: row;
+        justify-content: center;
+    }
+}
+
+
+/* =========================================
+   DESKTOP
+   ========================================= */
+
+@media (min-width: 900px) {
+
+    .create-trip-page {
+        padding: 55px 40px 80px;
+    }
+
+    .create-trip-heading {
+        margin-bottom: 38px;
+    }
+
+    .create-trip-heading h1 {
+        font-size: 46px;
+    }
+
+    .create-trip-heading p {
+        font-size: 15px;
+    }
+
+    .create-trip-form {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 330px;
+        align-items: start;
+        column-gap: 25px;
+        row-gap: 20px;
+    }
+
+    .create-trip-main {
+        grid-column: 1;
+        grid-row: 1;
+        gap: 22px;
+    }
+
+    .create-trip-sidebar {
+        grid-column: 2;
+        grid-row: 1;
+    }
+
+    .create-form-section {
+        padding: 27px;
+    }
+
+    .create-section-heading h2 {
+        font-size: 18px;
+    }
+
+    .create-form-grid {
+        column-gap: 22px;
+        row-gap: 20px;
+    }
+
+    .create-form-actions {
+        grid-column: 1 / -1;
+        margin-top: 2px;
+    }
+
+    .create-form-error {
+        grid-column: 1 / -1;
+    }
+
+    .trip-created-confirmation {
+        padding: 48px;
+    }
+
+    .trip-created-confirmation h2 {
+        font-size: 32px;
+    }
+}
+
+
+/* =========================================
+   DESKTOP AMPIO
+   ========================================= */
+
+@media (min-width: 1200px) {
+
+    .create-trip-form {
+        grid-template-columns: minmax(0, 1fr) 350px;
+        column-gap: 30px;
+    }
+
+    .create-trip-main {
+        gap: 24px;
+    }
+}

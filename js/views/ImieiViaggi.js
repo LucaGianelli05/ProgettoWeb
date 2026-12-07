@@ -1,3 +1,5 @@
+import { getViaggiCreati } from './Viaggi.js';
+
 export default {
     data() {
         return {
@@ -51,29 +53,43 @@ export default {
             ],
 
             // Viaggi creati e organizzati dall'utente
+            
             viaggiOrganizzati: [
-                {
-                    id: 5,
-                    destinazione: 'Lisbona',
-                    titolo: 'Una settimana a Lisbona',
-                    dataLabel: '10–16 lug 2027',
-                    stato: 'Pubblicato',
-                    statoClasse: 'confirmed',
-                    descrizioneStato: 'Il tuo viaggio è pubblicato e visibile agli altri studenti.',
-                    illustrazione: 'citta'
-                },
+            {
+                id: 5,
+                destinazione: 'Lisbona',
+                titolo: 'Una settimana a Lisbona',
+                dataLabel: '10–16 lug 2027',
+                stato: 'Pubblicato',
+                statoClasse: 'confirmed',
+                descrizioneStato: 'Il tuo viaggio è pubblicato e visibile agli altri studenti.',
+                illustrazione: 'citta'
+            },
 
-                {
-                    id: 6,
-                    destinazione: 'Sardegna',
-                    titolo: 'Estate tra le spiagge',
-                    dataLabel: '5–12 ago 2027',
-                    stato: 'In preparazione',
-                    statoClasse: 'pending',
-                    descrizioneStato: 'Continua a organizzare la tua prossima partenza.',
-                    illustrazione: 'mare'
-                }
-            ]
+            {
+                id: 6,
+                destinazione: 'Sardegna',
+                titolo: 'Estate tra le spiagge',
+                dataLabel: '5–12 ago 2027',
+                stato: 'In preparazione',
+                statoClasse: 'pending',
+                descrizioneStato: 'Continua a organizzare la tua prossima partenza.',
+                illustrazione: 'mare'
+            },
+
+            // Viaggi creati dall'utente
+            ...getViaggiCreati().map(viaggio => ({
+                id: viaggio.id,
+                destinazione: viaggio.destinazione,
+                titolo: viaggio.titolo,
+                dataLabel: viaggio.dataLabel,
+                stato: 'Pubblicato',
+                statoClasse: 'confirmed',
+                descrizioneStato: 'Il tuo viaggio è pubblicato e visibile agli altri studenti.',
+                illustrazione: viaggio.illustrazione
+            }))
+        ],
+
         };
     },
 
