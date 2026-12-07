@@ -2,44 +2,52 @@ export default {
     data() {
         return {
             modalitaModifica: false,
+            messaggio: '',
 
             profilo: {
-                nome: 'Chiara',
-                cognome: 'Mazzoli',
-                email: 'chiara.mazzoli@studio.unibo.it',
+                nome: 'Studente',
+                cognome: 'Unibo',
+                email: 'ciao@studio.unibo.it',
+                corso: 'Corso di studi da aggiungere',
                 universita: 'Università di Bologna',
-                corso: 'Ingegneria e Scienze Informatiche',
                 sede: 'Cesena',
-                anno: '3° anno',
-                presentazione: 'Mi piace viaggiare, conoscere nuove persone e scoprire posti nuovi. Cerco compagni di viaggio con cui condividere nuove esperienze!',
-                interessi: [
-                    'Mare',
-                    'Città',
-                    'Avventura'
-                ]
+                anno: '',
+                bio: '',
+                interessi: []
             },
+
+            profiloOriginale: null,
 
             interessiDisponibili: [
                 'Mare',
+                'Montagna',
                 'Città',
                 'Natura',
                 'Avventura',
-                'Cultura',
                 'Relax',
-                'Sport'
+                'Cultura',
+                'Fotografia',
+                'Sport',
+                'Cibo'
             ],
 
-            profiloOriginale: null,
-            messaggio: ''
+            viaggiCompletati: []
         };
     },
 
     computed: {
         iniziali() {
+            const nome = this.profilo.nome.trim();
+            const cognome = this.profilo.cognome.trim();
+
             return (
-                this.profilo.nome.charAt(0) +
-                this.profilo.cognome.charAt(0)
-            ).toUpperCase();
+                (nome.charAt(0) + cognome.charAt(0))
+                .toUpperCase()
+            );
+        },
+
+        nomeCompleto() {
+            return `${this.profilo.nome} ${this.profilo.cognome}`.trim();
         }
     },
 
@@ -56,18 +64,22 @@ export default {
         salvaModifiche() {
             if (
                 !this.profilo.nome.trim() ||
-                !this.profilo.cognome.trim() ||
-                !this.profilo.presentazione.trim()
+                !this.profilo.cognome.trim()
             ) {
-                this.messaggio = 'Compila tutti i campi obbligatori.';
+                this.messaggio = 'Inserisci nome e cognome per continuare.';
                 return;
             }
+
+            this.profilo.nome = this.profilo.nome.trim();
+            this.profilo.cognome = this.profilo.cognome.trim();
+            this.profilo.bio = this.profilo.bio.trim();
 
             console.log('Profilo aggiornato:', this.profilo);
 
             this.modalitaModifica = false;
             this.profiloOriginale = null;
-            this.messaggio = 'Profilo aggiornato correttamente!';
+            this.messaggio = 'Profilo aggiornato correttamente.';
+
         },
 
         annullaModifiche() {
@@ -92,276 +104,209 @@ export default {
             }
         },
 
-        logout() {
-            const conferma = confirm(
-                'Vuoi davvero uscire dal tuo account?'
-            );
-
-            if (conferma) {
-                this.$router.push('/login');
-            }
+        vaiEsplora() {
+            this.$router.push('/esplora');
         }
     },
 
     template: `
         <section class="profile-page">
 
+            <!-- INTRODUZIONE -->
+
             <div class="profile-heading">
 
-                <span class="eyebrow">LA TUA AREA PERSONALE</span>
+                <span class="eyebrow">
+                    IL TUO SPAZIO
+                </span>
 
-                <h1>Il tuo profilo.</h1>
+                <h1>Il mio profilo</h1>
 
                 <p>
-                    Racconta qualcosa di te e condividi i tuoi interessi
-                    con gli altri studenti.
+                    Le persone rendono speciale ogni partenza.
                 </p>
 
             </div>
 
-            <div class="profile-container">
 
-                <div class="profile-main">
+            <!-- CONTENUTO PRINCIPALE -->
 
-                    <div class="profile-card">
+            <div class="profile-layout">
 
-                        <div class="profile-header">
+                <!-- SCHEDA PERSONALE -->
 
-                            <div class="profile-avatar">
-                                {{ iniziali }}
-                            </div>
+                <aside class="profile-card">
 
-                            <div class="profile-user-info">
+                    <div class="profile-cover"></div>
 
-                                <h2>
-                                    {{ profilo.nome }}
-                                    {{ profilo.cognome }}
-                                </h2>
+                    <div class="profile-avatar">
+                        <span>{{ iniziali }}</span>
+                    </div>
 
-                                <p>{{ profilo.email }}</p>
+                    <div class="profile-card-content">
 
-                                <span class="profile-role">
-                                    Studente UniTrip
+                        <template v-if="!modalitaModifica">
+
+                            <h2>{{ nomeCompleto }}</h2>
+
+                            <p class="profile-course">
+                                {{ profilo.corso }}
+                            </p>
+
+                            <div class="profile-email">
+
+                                <span>
+                                    Email universitaria · Visibile solo a te
                                 </span>
+
+                                <strong>
+                                    {{ profilo.email }}
+                                </strong>
 
                             </div>
 
                             <button
-                                v-if="!modalitaModifica"
                                 type="button"
-                                class="edit-profile-button"
+                                class="profile-edit-button"
                                 @click="attivaModifica">
 
                                 Modifica profilo
 
                             </button>
 
-                        </div>
+                        </template>
 
-                        <div class="profile-section">
 
-                            <h3>Informazioni personali</h3>
+                        <!-- MODIFICA DATI PERSONALI -->
 
-                            <div v-if="!modalitaModifica">
+                        <template v-else>
 
-                                <div class="profile-field">
-                                    <span>Nome</span>
-                                    <strong>{{ profilo.nome }}</strong>
-                                </div>
+                            <h2>Modifica i tuoi dati</h2>
 
-                                <div class="profile-field">
-                                    <span>Cognome</span>
-                                    <strong>{{ profilo.cognome }}</strong>
-                                </div>
+                            <div class="profile-form">
 
-                                <div class="profile-field">
-                                    <span>Email universitaria</span>
-                                    <strong>{{ profilo.email }}</strong>
-                                </div>
-
-                            </div>
-
-                            <div v-else>
-
-                                <div class="form-group">
-
-                                    <label for="nome">
-                                        Nome
-                                    </label>
-
-                                    <input
-                                        id="nome"
-                                        type="text"
-                                        v-model.trim="profilo.nome"
-                                        required
-                                    >
-
-                                </div>
-
-                                <div class="form-group">
-
-                                    <label for="cognome">
-                                        Cognome
-                                    </label>
-
-                                    <input
-                                        id="cognome"
-                                        type="text"
-                                        v-model.trim="profilo.cognome"
-                                        required
-                                    >
-
-                                </div>
-
-                                <div class="form-group">
-
-                                    <label for="email">
-                                        Email universitaria
-                                    </label>
-
-                                    <input
-                                        id="email"
-                                        type="email"
-                                        v-model="profilo.email"
-                                        disabled
-                                    >
-
-                                </div>
-
-                            </div>
-
-                        </div>
-
-                        <div class="profile-section">
-
-                            <h3>Formazione universitaria</h3>
-
-                            <div v-if="!modalitaModifica">
-
-                                <div class="profile-field">
-                                    <span>Università</span>
-                                    <strong>{{ profilo.universita }}</strong>
-                                </div>
-
-                                <div class="profile-field">
-                                    <span>Corso di laurea</span>
-                                    <strong>{{ profilo.corso }}</strong>
-                                </div>
-
-                                <div class="profile-field">
-                                    <span>Sede</span>
-                                    <strong>{{ profilo.sede }}</strong>
-                                </div>
-
-                                <div class="profile-field">
-                                    <span>Anno di studio</span>
-                                    <strong>{{ profilo.anno }}</strong>
-                                </div>
-
-                            </div>
-
-                            <div v-else>
-
-                                <div class="form-group">
-
-                                    <label for="universita">
-                                        Università
-                                    </label>
-
-                                    <input
-                                        id="universita"
-                                        type="text"
-                                        v-model.trim="profilo.universita"
-                                        required
-                                    >
-
-                                </div>
-
-                                <div class="form-group">
-
-                                    <label for="corso">
-                                        Corso di laurea
-                                    </label>
-
-                                    <input
-                                        id="corso"
-                                        type="text"
-                                        v-model.trim="profilo.corso"
-                                        required
-                                    >
-
-                                </div>
-
-                                <div class="form-group">
-
-                                    <label for="sede">
-                                        Sede
-                                    </label>
-
-                                    <input
-                                        id="sede"
-                                        type="text"
-                                        v-model.trim="profilo.sede"
-                                        required
-                                    >
-
-                                </div>
-
-                                <div class="form-group">
-
-                                    <label for="anno">
-                                        Anno di studio
-                                    </label>
-
-                                    <select
-                                        id="anno"
-                                        v-model="profilo.anno">
-
-                                        <option>1° anno</option>
-                                        <option>2° anno</option>
-                                        <option>3° anno</option>
-                                        <option>Fuori corso</option>
-                                        <option>Altro</option>
-
-                                    </select>
-
-                                </div>
-
-                            </div>
-
-                        </div>
-
-                        <div class="profile-section">
-
-                            <h3>Presentazione</h3>
-
-                            <p v-if="!modalitaModifica">
-                                {{ profilo.presentazione }}
-                            </p>
-
-                            <div v-else class="form-group">
-
-                                <label for="presentazione">
-                                    Parla di te
+                                <label for="profile-name">
+                                    Nome
                                 </label>
 
-                                <textarea
-                                    id="presentazione"
-                                    v-model.trim="profilo.presentazione"
-                                    rows="4"
-                                    placeholder="Racconta qualcosa di te..."
-                                    required>
-                                </textarea>
+                                <input
+                                    id="profile-name"
+                                    type="text"
+                                    v-model="profilo.nome"
+                                    placeholder="Il tuo nome"
+                                >
+
+                                <label for="profile-surname">
+                                    Cognome
+                                </label>
+
+                                <input
+                                    id="profile-surname"
+                                    type="text"
+                                    v-model="profilo.cognome"
+                                    placeholder="Il tuo cognome"
+                                >
+
+                                <label for="profile-course">
+                                    Corso di studi
+                                </label>
+
+                                <input
+                                    id="profile-course"
+                                    type="text"
+                                    v-model="profilo.corso"
+                                    placeholder="Il tuo corso di studi"
+                                >
+
+                                <label for="profile-year">
+                                    Anno di corso
+                                </label>
+
+                                <select
+                                    id="profile-year"
+                                    v-model="profilo.anno">
+
+                                    <option value="">
+                                        Seleziona l'anno
+                                    </option>
+
+                                    <option value="1° anno">1° anno</option>
+                                    <option value="2° anno">2° anno</option>
+                                    <option value="3° anno">3° anno</option>
+                                    <option value="Fuori corso">Fuori corso</option>
+
+                                </select>
+
+                                <label for="profile-city">
+                                    Sede universitaria
+                                </label>
+
+                                <input
+                                    id="profile-city"
+                                    type="text"
+                                    v-model="profilo.sede"
+                                    placeholder="Es. Cesena"
+                                >
+
+                                <p class="profile-email-note">
+                                    Email universitaria: {{ profilo.email }}
+                                </p>
 
                             </div>
 
-                        </div>
+                        </template>
 
-                        <div class="profile-section">
+                    </div>
 
-                            <h3>Interessi di viaggio</h3>
+                </aside>
 
-                            <p v-if="!modalitaModifica">
+
+                <!-- INFORMAZIONI -->
+
+                <div class="profile-information">
+
+                    <!-- BIOGRAFIA -->
+
+                    <section class="profile-section">
+
+                        <h2>Qualcosa su di me</h2>
+
+                        <template v-if="!modalitaModifica">
+
+                            <p v-if="profilo.bio">
+                                {{ profilo.bio }}
+                            </p>
+
+                            <p v-else class="profile-placeholder">
+                                Non hai ancora scritto una bio.
+                                Racconta come ti piace viaggiare e cosa cerchi
+                                nei tuoi prossimi compagni di avventura.
+                            </p>
+
+                        </template>
+
+                        <textarea
+                            v-else
+                            v-model="profilo.bio"
+                            rows="4"
+                            maxlength="300"
+                            placeholder="Racconta qualcosa di te, dei tuoi viaggi e delle esperienze che vorresti vivere..."
+                        ></textarea>
+
+                    </section>
+
+
+                    <!-- INTERESSI -->
+
+                    <section class="profile-section">
+
+                        <h2>I miei interessi</h2>
+
+                        <template v-if="!modalitaModifica">
+
+                            <div
+                                v-if="profilo.interessi.length > 0"
+                                class="profile-interests">
 
                                 <span
                                     v-for="interesse in profilo.interessi"
@@ -372,13 +317,27 @@ export default {
 
                                 </span>
 
-                                <span v-if="profilo.interessi.length === 0">
-                                    Nessun interesse selezionato.
-                                </span>
+                            </div>
 
+                            <p v-else class="profile-placeholder">
+                                Aggiungi i tuoi interessi da
+                                “Modifica profilo”.
                             </p>
 
-                            <div v-else class="interests-selection">
+                        </template>
+
+
+                        <!-- SELEZIONE INTERESSI -->
+
+                        <div
+                            v-else
+                            class="interest-selection">
+
+                            <p>
+                                Seleziona gli argomenti che ti interessano.
+                            </p>
+
+                            <div class="interest-options">
 
                                 <button
                                     v-for="interesse in interessiDisponibili"
@@ -397,49 +356,106 @@ export default {
 
                         </div>
 
+                    </section>
+
+
+                    <!-- VIAGGI COMPLETATI -->
+
+                    <section class="profile-section completed-trips-section">
+
+                        <div class="section-title-row">
+
+                            <h2>Viaggi fatti</h2>
+
+                            <span class="trips-counter">
+                                {{ viaggiCompletati.length }}
+                            </span>
+
+                        </div>
+
                         <div
-                            v-if="modalitaModifica"
-                            class="profile-actions">
+                            v-if="viaggiCompletati.length === 0"
+                            class="empty-trips">
+
+                            <div class="empty-trips-icon">
+                                <span>♧</span>
+                            </div>
+
+                            <h3>
+                                Il primo ricordo ti aspetta.
+                            </h3>
+
+                            <p>
+                                Qui troverai i viaggi completati.
+                                Per ora non ci sono viaggi personali
+                                collegati al profilo.
+                            </p>
 
                             <button
                                 type="button"
-                                @click="annullaModifiche">
+                                class="explore-profile-button"
+                                @click="vaiEsplora">
 
-                                Annulla
-
-                            </button>
-
-                            <button
-                                type="button"
-                                @click="salvaModifiche">
-
-                                Salva modifiche
+                                Trova la prossima meta
+                                <span>→</span>
 
                             </button>
 
                         </div>
 
-                        <p
-                            v-if="messaggio"
-                            class="profile-message">
+                        <div
+                            v-else
+                            class="completed-trips-list">
 
-                            {{ messaggio }}
+                            <article
+                                v-for="viaggio in viaggiCompletati"
+                                :key="viaggio.id"
+                                class="completed-trip-card">
 
-                        </p>
+                                <h3>{{ viaggio.destinazione }}</h3>
 
-                    </div>
+                                <p>{{ viaggio.date }}</p>
 
-                    <div class="profile-account-actions">
+                            </article>
+
+                        </div>
+
+                    </section>
+
+
+                    <!-- AZIONI MODIFICA -->
+
+                    <div
+                        v-if="modalitaModifica"
+                        class="profile-edit-actions">
 
                         <button
                             type="button"
-                            @click="logout">
+                            class="profile-save-button"
+                            @click="salvaModifiche">
 
-                            Esci dall'account
+                            Salva modifiche
+
+                        </button>
+
+                        <button
+                            type="button"
+                            class="profile-cancel-button"
+                            @click="annullaModifiche">
+
+                            Annulla
 
                         </button>
 
                     </div>
+
+                    <p
+                        v-if="messaggio"
+                        class="profile-message">
+
+                        {{ messaggio }}
+
+                    </p>
 
                 </div>
 

@@ -25,7 +25,7 @@ export default {
 
             <!-- PROFILO: VISIBILE IN ESPLORA -->
             <router-link
-                v-if="$route.path === '/esplora'"
+                v-if="$route.path === '/esplora' || $route.name === 'profilo'"
                 to="/profilo"
                 class="profile-link"
                 aria-label="Il mio profilo">
@@ -39,6 +39,7 @@ export default {
                 v-else-if="
                 $route.name !== 'login' &&
                 $route.name !== 'dettaglio-viaggio' &&
+                $route.name !== 'profilo' &&
                 $route.path !== '/esplora'
                 "
                 to="/login"
