@@ -1,13 +1,16 @@
 <?php
-class CategoriaController {
-    private CategoriaRepository $repo;
+class CategoriaController
+{
+    private $repository;
 
-    public function __construct(CategoriaRepository $repo) {
-        $this->repo = $repo;
+    public function __construct($repository)
+    {
+        $this->repository = $repository;
     }
 
     // GET /api/categorie
-    public function index(): void {
-        ResponseHelper::json($this->repo->getAll());
+    public function index()
+    {
+        ResponseHelper::json($this->repository->getAll());
     }
 }

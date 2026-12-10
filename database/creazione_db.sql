@@ -31,9 +31,11 @@ CREATE TABLE viaggio (
   id_organizzatore INT UNSIGNED NOT NULL,
   titolo VARCHAR(120) NOT NULL,
   destinazione VARCHAR(100) NOT NULL,
+  paese VARCHAR(60) NOT NULL,
   data_inizio DATE NOT NULL,
   data_fine DATE NOT NULL,
   descrizione TEXT NOT NULL,
+  programma TEXT NULL,               -- un'attivita' per riga (facoltativo)
   budget_indicativo DECIMAL(8,2) NOT NULL,
   mezzo_trasporto ENUM('treno','aereo','auto','pullman','altro') NOT NULL,
   alloggio VARCHAR(150) NOT NULL,

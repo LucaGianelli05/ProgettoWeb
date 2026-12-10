@@ -306,6 +306,74 @@
 }
 
 
+/* LASCIA IL VIAGGIO / RITIRA LA RICHIESTA */
+
+.leave-trip-button {
+    grid-column: 1 / -1;
+    min-height: 44px;
+
+    border: 1px solid var(--color-light-gray);
+    border-radius: var(--radius-medium);
+    background-color: var(--color-white);
+
+    color: var(--color-gray);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.leave-trip-button:hover {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+}
+
+/* messaggio di errore sotto i pulsanti */
+.trip-booking-card p[role="alert"] {
+    grid-column: 1 / -1;
+}
+
+
+/* ELENCHI DI PERSONE (chi parte, richieste) */
+
+.trip-organizer-section .organizer-info + .organizer-info {
+    margin-top: 14px;
+}
+
+.request-actions {
+    display: flex;
+    gap: 8px;
+    margin-left: auto;
+}
+
+.request-accept,
+.request-reject {
+    padding: 8px 14px;
+
+    border-radius: var(--radius-medium);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.request-accept {
+    border: none;
+    background-color: var(--color-primary);
+    color: var(--color-white);
+}
+
+.request-reject {
+    border: 1px solid var(--color-light-gray);
+    background-color: var(--color-white);
+    color: var(--color-gray);
+}
+
+.request-accept:disabled,
+.request-reject:disabled,
+.leave-trip-button:disabled,
+.join-trip-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+
 /* NOTA INFERIORE */
 
 .booking-note {

@@ -1,0 +1,30 @@
+# Editor e IDE
+.idea/
+.vscode/
+*.code-workspace
+*.swp
+*~
+
+# Assistenti AI / configurazioni locali
+.claude/
+CLAUDE.local.md
+
+# File di sistema
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Dipendenze e build (se mai aggiunte)
+node_modules/
+vendor/
+dist/
+
+# Log, dump e file temporanei
+*.log
+*.tmp
+*.bak
+*.sql.gz
+
+# Configurazioni private
+.env
+.env.*

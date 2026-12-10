@@ -1,121 +1,90 @@
+import { caricaViaggio, iscrivitiViaggio, esciViaggio, decidiRichiesta, dataDiOggi } from '../data.js';
+import { auth } from '../auth.js';
+
 export default {
     data() {
         return {
-            richiestaInviata: false,
-
-            viaggi: [
-                {
-                    id: 1,
-                    destinazione: 'Barcellona',
-                    paese: 'Spagna',
-                    immagine: 'https://images.unsplash.com/photo-1583422409516-2895a77efded',
-                    dataPartenza: '15 Giugno 2027',
-                    dataRitorno: '20 Giugno 2027',
-                    prezzo: 350,
-                    categoria: 'Città',
-                    partecipanti: 3,
-                    postiMassimi: 6,
-                    organizzatore: 'Martina Rossi',
-                    emailOrganizzatore: 'martina.rossi@studio.unibo.it',
-                    descrizione: 'Alla scoperta di Barcellona tra spiagge, cultura e divertimento. L’idea è quella di visitare la città, scoprire i suoi quartieri più caratteristici, provare la cucina locale e trascorrere qualche giornata al mare.',
-                    programma: [
-                        'Visita della Sagrada Família e del centro storico',
-                        'Passeggiata lungo La Rambla e visita al mercato della Boqueria',
-                        'Giornata al mare e serata in città'
-                    ]
-                },
-
-                {
-                    id: 2,
-                    destinazione: 'Lisbona',
-                    paese: 'Portogallo',
-                    immagine: 'https://images.unsplash.com/photo-1555881400-74d7acaacd8b',
-                    dataPartenza: '10 Luglio 2027',
-                    dataRitorno: '16 Luglio 2027',
-                    prezzo: 420,
-                    categoria: 'Città',
-                    partecipanti: 2,
-                    postiMassimi: 5,
-                    organizzatore: 'Luca Bianchi',
-                    emailOrganizzatore: 'luca.bianchi@studio.unibo.it',
-                    descrizione: 'Una settimana alla scoperta di Lisbona, tra quartieri caratteristici, panorami suggestivi, buon cibo e nuove esperienze da condividere.',
-                    programma: [
-                        'Visita del quartiere Alfama',
-                        'Giornata alla scoperta di Belém',
-                        'Passeggiata tra i punti panoramici della città'
-                    ]
-                },
-
-                {
-                    id: 3,
-                    destinazione: 'Sardegna',
-                    paese: 'Italia',
-                    immagine: 'https://images.unsplash.com/photo-1533105079780-92b9be482077',
-                    dataPartenza: '5 Agosto 2027',
-                    dataRitorno: '12 Agosto 2027',
-                    prezzo: 500,
-                    categoria: 'Mare',
-                    partecipanti: 4,
-                    postiMassimi: 6,
-                    organizzatore: 'Giulia Verdi',
-                    emailOrganizzatore: 'giulia.verdi@studio.unibo.it',
-                    descrizione: 'Una vacanza al mare tra spiagge, escursioni e relax. L’obiettivo è esplorare alcune delle spiagge più belle della Sardegna e trascorrere una settimana in compagnia.',
-                    programma: [
-                        'Giornate dedicate alle spiagge',
-                        'Escursione in barca',
-                        'Visita dei paesi nei dintorni'
-                    ]
-                },
-
-                {
-                    id: 4,
-                    destinazione: 'Dolomiti',
-                    paese: 'Italia',
-                    immagine: 'https://images.unsplash.com/photo-1519681393784-d120267933ba',
-                    dataPartenza: '20 Luglio 2027',
-                    dataRitorno: '25 Luglio 2027',
-                    prezzo: 280,
-                    categoria: 'Natura',
-                    partecipanti: 2,
-                    postiMassimi: 5,
-                    organizzatore: 'Andrea Neri',
-                    emailOrganizzatore: 'andrea.neri@studio.unibo.it',
-                    descrizione: 'Un viaggio immersi nella natura, tra trekking, panorami di montagna e momenti di relax. Ideale per chi ama stare all’aria aperta.',
-                    programma: [
-                        'Trekking sui sentieri panoramici',
-                        'Visita dei laghi alpini',
-                        'Giornata libera per esplorare i dintorni'
-                    ]
-                }
-            ]
+            viaggio: null,
+            caricamento: true,
+            errore: '',          // errore di caricamento della pagina
+            erroreAzione: '',    // errore di iscrizione / uscita / decisione
+            occupato: false,
+            auth: auth
         };
     },
 
-    computed: {
-        viaggio() {
-            const id = Number(this.$route.params.id);
+    // Se si passa da un viaggio all'altro la vista non viene ricreata: osserviamo l'id.
+    watch: {
+        '$route.params.id': {
+            immediate: true,
+            handler: 'carica'
+        }
+    },
 
-            return this.viaggi.find(viaggio => viaggio.id === id);
+    computed: {
+        sonoOrganizzatore() {
+            return this.auth.utente !== null && this.viaggio.idOrganizzatore === Number(this.auth.utente.id);
         },
 
-        postiDisponibili() {
-            if (!this.viaggio) {
-                return 0;
-            }
+        iscrizioniAperte() {
+            return this.viaggio.statoViaggio === 'attivo' && this.viaggio.scadenzaIscrizioni >= dataDiOggi();
+        },
 
-            return this.viaggio.postiMassimi - this.viaggio.partecipanti;
+        // Posso iscrivermi se non ho un'iscrizione attiva (o se ero uscito dal viaggio)
+        possoIscrivermi() {
+            const stato = this.viaggio.miaIscrizione;
+            return this.iscrizioniAperte && this.viaggio.postiLiberi > 0 &&
+                (stato === null || stato === 'annullata');
         }
     },
 
     methods: {
-        inviaRichiesta() {
-            if (!this.viaggio || this.postiDisponibili <= 0) {
+        async carica() {
+            if (!this.$route.params.id) return;
+            this.caricamento = true;
+            this.errore = '';
+            try {
+                this.viaggio = await caricaViaggio(this.$route.params.id);
+            } catch (e) {
+                this.viaggio = null;
+                this.errore = e.status === 404 ? '' : e.message;
+            } finally {
+                this.caricamento = false;
+            }
+        },
+
+        // Esegue un'azione sul server e poi ricarica il viaggio aggiornato
+        async esegui(azione) {
+            this.occupato = true;
+            this.erroreAzione = '';
+            try {
+                await azione();
+                await this.carica();
+            } catch (e) {
+                this.erroreAzione = e.message;
+            } finally {
+                this.occupato = false;
+            }
+        },
+
+        partecipa() {
+            if (!this.auth.utente) {
+                this.$router.push({ name: 'login', query: { redirect: this.$route.fullPath } });
                 return;
             }
+            this.esegui(() => iscrivitiViaggio(this.viaggio.id));
+        },
 
-            this.richiestaInviata = true;
+        esci() {
+            const messaggio = this.viaggio.miaIscrizione === 'in_attesa'
+                ? 'Vuoi ritirare la richiesta di partecipazione?'
+                : 'Vuoi davvero lasciare questo viaggio?';
+            if (!confirm(messaggio)) return;
+            this.esegui(() => esciViaggio(this.viaggio.id));
+        },
 
-            alert('Richiesta di partecipazione inviata!');
+        decidi(richiesta, azione) {
+            this.esegui(() => decidiRichiesta(this.viaggio.id, richiesta.id, azione));
         },
 
         tornaEsplora() {
@@ -133,16 +102,24 @@ export default {
                 ← Torna a Esplora
             </button>
 
-            <div v-if="viaggio" class="trip-detail-container">
+            <p v-if="caricamento" class="trip-not-found">Caricamento del viaggio...</p>
+
+            <div v-else-if="errore" class="trip-not-found" role="alert">
+                <h2>Qualcosa è andato storto</h2>
+                <p>{{ errore }}</p>
+            </div>
+
+            <div v-else-if="viaggio" class="trip-detail-container">
 
                 <div class="trip-detail-main">
 
-                    <div class="trip-detail-image-container">
+                    <div v-if="viaggio.immagine" class="trip-detail-image-container">
 
                         <img
                             :src="viaggio.immagine"
                             :alt="'Foto di ' + viaggio.destinazione"
                             class="trip-detail-image"
+                            @error="viaggio.immagine = ''"
                         >
 
                     </div>
@@ -160,21 +137,27 @@ export default {
                         <p>
                             {{ viaggio.dataPartenza }} -
                             {{ viaggio.dataRitorno }}
+                            · {{ viaggio.durata }}
                         </p>
 
                     </div>
 
                     <div class="trip-description-section">
 
-                        <h2>Il viaggio</h2>
+                        <h2>{{ viaggio.titolo }}</h2>
 
                         <p>
                             {{ viaggio.descrizione }}
                         </p>
 
+                        <p>
+                            <strong>Mezzo:</strong> {{ viaggio.mezzo }} ·
+                            <strong>Alloggio:</strong> {{ viaggio.alloggio }}
+                        </p>
+
                     </div>
 
-                    <div class="trip-program-section">
+                    <div v-if="viaggio.programma.length > 0" class="trip-program-section">
 
                         <h2>Programma indicativo</h2>
 
@@ -206,6 +189,76 @@ export default {
                                 <p>
                                     Studente organizzatore
                                 </p>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="trip-organizer-section">
+
+                        <h2>Chi parte ({{ viaggio.partecipantiLista.length }})</h2>
+
+                        <div
+                            v-for="persona in viaggio.partecipantiLista"
+                            :key="persona.id"
+                            class="organizer-info">
+
+                            <div class="organizer-avatar">
+                                {{ persona.nome.charAt(0) }}
+                            </div>
+
+                            <div>
+                                <strong>{{ persona.nome }} {{ persona.cognome }}</strong>
+                                <p>{{ persona.corso }}</p>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <!-- RICHIESTE IN ATTESA: visibili solo all'organizzatore -->
+
+                    <div v-if="sonoOrganizzatore && viaggio.tipoIscrizione === 'approvazione'" class="trip-organizer-section">
+
+                        <h2>Richieste in attesa ({{ viaggio.richieste.length }})</h2>
+
+                        <p v-if="viaggio.richieste.length === 0">
+                            Nessuna richiesta da valutare.
+                        </p>
+
+                        <div
+                            v-for="richiesta in viaggio.richieste"
+                            :key="richiesta.id"
+                            class="organizer-info">
+
+                            <div class="organizer-avatar">
+                                {{ richiesta.nome.charAt(0) }}
+                            </div>
+
+                            <div>
+                                <strong>{{ richiesta.nome }} {{ richiesta.cognome }}</strong>
+                                <p>{{ richiesta.corso }}</p>
+                            </div>
+
+                            <div class="request-actions">
+
+                                <button
+                                    type="button"
+                                    class="request-accept"
+                                    :disabled="occupato"
+                                    @click="decidi(richiesta, 'accetta')">
+                                    Accetta
+                                </button>
+
+                                <button
+                                    type="button"
+                                    class="request-reject"
+                                    :disabled="occupato"
+                                    @click="decidi(richiesta, 'rifiuta')">
+                                    Rifiuta
+                                </button>
+
                             </div>
 
                         </div>
@@ -251,43 +304,87 @@ export default {
                                 <span>Posti disponibili</span>
 
                                 <strong>
-                                    {{ postiDisponibili }}
+                                    {{ viaggio.postiLiberi }}
                                 </strong>
                             </div>
 
                         </div>
 
+                        <!-- AZIONI: dipendono dallo stato dell'iscrizione restituito dal server -->
+
+                        <div v-if="viaggio.statoViaggio === 'annullato'" class="trip-full-message">
+                            Viaggio annullato
+                            <p v-if="viaggio.motivoAnnullamento">{{ viaggio.motivoAnnullamento }}</p>
+                        </div>
+
+                        <div v-else-if="sonoOrganizzatore" class="request-confirmation">
+                            Sei l'organizzatore di questo viaggio.
+                        </div>
+
+                        <template v-else-if="viaggio.miaIscrizione === 'confermata'">
+                            <div class="request-confirmation">
+                                Partecipi a questo viaggio!
+                            </div>
+                            <button
+                                type="button"
+                                class="leave-trip-button"
+                                :disabled="occupato"
+                                @click="esci">
+                                Lascia il viaggio
+                            </button>
+                        </template>
+
+                        <template v-else-if="viaggio.miaIscrizione === 'in_attesa'">
+                            <div class="request-confirmation">
+                                Richiesta inviata!
+                                <p>L'organizzatore dovrà confermare la tua partecipazione.</p>
+                            </div>
+                            <button
+                                type="button"
+                                class="leave-trip-button"
+                                :disabled="occupato"
+                                @click="esci">
+                                Ritira la richiesta
+                            </button>
+                        </template>
+
+                        <div v-else-if="viaggio.miaIscrizione === 'rifiutata'" class="trip-full-message">
+                            La tua richiesta non è stata accolta.
+                        </div>
+
+                        <div v-else-if="viaggio.miaIscrizione === 'rimossa'" class="trip-full-message">
+                            Sei stato rimosso da questo viaggio.
+                        </div>
+
                         <button
-                            v-if="!richiestaInviata && postiDisponibili > 0"
+                            v-else-if="possoIscrivermi"
                             type="button"
                             class="join-trip-button"
-                            @click="inviaRichiesta">
+                            :disabled="occupato"
+                            @click="partecipa">
 
-                            Richiedi di partecipare
+                            {{ !auth.utente
+                                ? 'Accedi per partecipare'
+                                : (viaggio.tipoIscrizione === 'libera' ? 'Partecipa' : 'Richiedi di partecipare') }}
 
                         </button>
-
-                        <div
-                            v-else-if="richiestaInviata"
-                            class="request-confirmation">
-
-                            Richiesta inviata!
-                            <p>
-                                L'organizzatore dovrà confermare la tua partecipazione.
-                            </p>
-
-                        </div>
 
                         <div
                             v-else
                             class="trip-full-message">
 
-                            Nessun posto disponibile
+                            {{ iscrizioniAperte ? 'Nessun posto disponibile' : 'Iscrizioni chiuse' }}
 
                         </div>
 
+                        <p v-if="erroreAzione" class="trip-full-message" role="alert">
+                            {{ erroreAzione }}
+                        </p>
+
                         <p class="booking-note">
-                            La richiesta non comporta una prenotazione automatica.
+                            {{ viaggio.tipoIscrizione === 'libera'
+                                ? 'Iscrizione libera: il posto è confermato subito.'
+                                : 'La richiesta non comporta una prenotazione automatica.' }}
                         </p>
 
                     </div>

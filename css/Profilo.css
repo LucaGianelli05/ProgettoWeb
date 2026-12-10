@@ -164,6 +164,27 @@
     border-color: var(--color-primary);
 }
 
+/* ESCI (LOGOUT) */
+
+.profile-logout-button {
+    width: 100%;
+    min-height: 43px;
+    margin-top: 10px;
+
+    border: 1px solid var(--color-light-gray);
+    border-radius: var(--radius-medium);
+
+    background-color: var(--color-white);
+    color: var(--color-dark);
+
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.profile-logout-button:hover {
+    background-color: var(--color-surface-soft);
+}
+
 
 /* =========================================
    INFORMAZIONI PROFILO

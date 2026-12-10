@@ -1,38 +1,55 @@
+import { caricaProfilo, salvaProfilo, caricaCategorie, formattaIntervalloDate } from '../data.js';
+import { auth, logout } from '../auth.js';
+
 export default {
     data() {
         return {
             modalitaModifica: false,
             messaggio: '',
+            caricamento: true,
+            occupato: false,
 
             profilo: {
-                nome: 'Studente',
-                cognome: 'Unibo',
-                email: 'ciao@studio.unibo.it',
-                corso: 'Corso di studi da aggiungere',
-                universita: 'Università di Bologna',
-                sede: 'Cesena',
+                nome: '',
+                cognome: '',
+                email: '',
+                corso: '',
                 anno: '',
                 bio: '',
-                interessi: []
+                interessi: []           // id delle categorie scelte
             },
 
             profiloOriginale: null,
 
-            interessiDisponibili: [
-                'Mare',
-                'Montagna',
-                'Città',
-                'Natura',
-                'Avventura',
-                'Relax',
-                'Cultura',
-                'Fotografia',
-                'Sport',
-                'Cibo'
-            ],
+            interessiDisponibili: [],   // categorie dal database: [{ id, nome }]
 
             viaggiCompletati: []
         };
+    },
+
+    async mounted() {
+        try {
+            const [dati, categorie] = await Promise.all([caricaProfilo(), caricaCategorie()]);
+            this.interessiDisponibili = categorie.map(c => ({ id: Number(c.id), nome: c.nome }));
+            this.profilo = {
+                nome: dati.nome,
+                cognome: dati.cognome,
+                email: dati.email,
+                corso: dati.corso,
+                anno: dati.anno === null ? '' : Number(dati.anno),
+                bio: dati.bio || '',
+                interessi: dati.interessi.map(c => Number(c.id))
+            };
+            this.viaggiCompletati = dati.viaggi_fatti.map(v => ({
+                id: Number(v.id),
+                destinazione: v.destinazione,
+                date: formattaIntervalloDate(v.data_inizio, v.data_fine)
+            }));
+        } catch (e) {
+            this.messaggio = e.message;
+        } finally {
+            this.caricamento = false;
+        }
     },
 
     computed: {
@@ -48,6 +65,13 @@ export default {
 
         nomeCompleto() {
             return `${this.profilo.nome} ${this.profilo.cognome}`.trim();
+        },
+
+        // Nomi degli interessi selezionati, per la visualizzazione
+        nomiInteressi() {
+            return this.interessiDisponibili
+                .filter(c => this.profilo.interessi.includes(c.id))
+                .map(c => c.nome);
         }
     },
 
@@ -61,7 +85,8 @@ export default {
             this.messaggio = '';
         },
 
-        salvaModifiche() {
+        // PUT /api/profilo
+        async salvaModifiche() {
             if (
                 !this.profilo.nome.trim() ||
                 !this.profilo.cognome.trim()
@@ -70,16 +95,31 @@ export default {
                 return;
             }
 
-            this.profilo.nome = this.profilo.nome.trim();
-            this.profilo.cognome = this.profilo.cognome.trim();
-            this.profilo.bio = this.profilo.bio.trim();
+            this.occupato = true;
+            try {
+                const utente = await salvaProfilo({
+                    nome: this.profilo.nome.trim(),
+                    cognome: this.profilo.cognome.trim(),
+                    corso: this.profilo.corso.trim(),
+                    anno: this.profilo.anno === '' ? null : this.profilo.anno,
+                    bio: this.profilo.bio.trim(),
+                    interessi: this.profilo.interessi
+                });
 
-            console.log('Profilo aggiornato:', this.profilo);
+                auth.utente = utente;   // aggiorna anche la navbar
+                this.profilo.nome = utente.nome;
+                this.profilo.cognome = utente.cognome;
+                this.profilo.corso = utente.corso;
+                this.profilo.bio = utente.bio || '';
 
-            this.modalitaModifica = false;
-            this.profiloOriginale = null;
-            this.messaggio = 'Profilo aggiornato correttamente.';
-
+                this.modalitaModifica = false;
+                this.profiloOriginale = null;
+                this.messaggio = 'Profilo aggiornato correttamente.';
+            } catch (e) {
+                this.messaggio = e.message;
+            } finally {
+                this.occupato = false;
+            }
         },
 
         annullaModifiche() {
@@ -94,13 +134,23 @@ export default {
             this.messaggio = '';
         },
 
-        toggleInteresse(interesse) {
-            const indice = this.profilo.interessi.indexOf(interesse);
+        toggleInteresse(id) {
+            const indice = this.profilo.interessi.indexOf(id);
 
             if (indice === -1) {
-                this.profilo.interessi.push(interesse);
+                this.profilo.interessi.push(id);
             } else {
                 this.profilo.interessi.splice(indice, 1);
+            }
+        },
+
+        // POST /api/auth/logout, poi torna alla Home
+        async esci() {
+            try {
+                await logout();
+                this.$router.push('/');
+            } catch (e) {
+                this.messaggio = e.message;
             }
         },
 
@@ -174,6 +224,15 @@ export default {
 
                             </button>
 
+                            <button
+                                type="button"
+                                class="profile-logout-button"
+                                @click="esci">
+
+                                Esci
+
+                            </button>
+
                         </template>
 
 
@@ -230,23 +289,14 @@ export default {
                                         Seleziona l'anno
                                     </option>
 
-                                    <option value="1° anno">1° anno</option>
-                                    <option value="2° anno">2° anno</option>
-                                    <option value="3° anno">3° anno</option>
-                                    <option value="Fuori corso">Fuori corso</option>
+                                    <option :value="1">1° anno</option>
+                                    <option :value="2">2° anno</option>
+                                    <option :value="3">3° anno</option>
+                                    <option :value="4">4° anno</option>
+                                    <option :value="5">5° anno</option>
+                                    <option :value="6">Fuori corso</option>
 
                                 </select>
-
-                                <label for="profile-city">
-                                    Sede universitaria
-                                </label>
-
-                                <input
-                                    id="profile-city"
-                                    type="text"
-                                    v-model="profilo.sede"
-                                    placeholder="Es. Cesena"
-                                >
 
                                 <p class="profile-email-note">
                                     Email universitaria: {{ profilo.email }}
@@ -305,11 +355,11 @@ export default {
                         <template v-if="!modalitaModifica">
 
                             <div
-                                v-if="profilo.interessi.length > 0"
+                                v-if="nomiInteressi.length > 0"
                                 class="profile-interests">
 
                                 <span
-                                    v-for="interesse in profilo.interessi"
+                                    v-for="interesse in nomiInteressi"
                                     :key="interesse"
                                     class="interest-tag">
 
@@ -341,14 +391,14 @@ export default {
 
                                 <button
                                     v-for="interesse in interessiDisponibili"
-                                    :key="interesse"
+                                    :key="interesse.id"
                                     type="button"
                                     :class="{
-                                        selected: profilo.interessi.includes(interesse)
+                                        selected: profilo.interessi.includes(interesse.id)
                                     }"
-                                    @click="toggleInteresse(interesse)">
+                                    @click="toggleInteresse(interesse.id)">
 
-                                    {{ interesse }}
+                                    {{ interesse.nome }}
 
                                 </button>
 
@@ -432,6 +482,7 @@ export default {
                         <button
                             type="button"
                             class="profile-save-button"
+                            :disabled="occupato"
                             @click="salvaModifiche">
 
                             Salva modifiche

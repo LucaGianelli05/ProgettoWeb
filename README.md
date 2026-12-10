@@ -1,88 +1,134 @@
-# UniTrip: backend PHP
+# UniTrip
 
-API REST in PHP + MySQLi (OOP), stessa architettura del laboratorio PHP.
+Applicazione full-stack per organizzare viaggi tra studenti Unibo.
+Frontend Vue 3 + Vue Router (da CDN), backend API REST in PHP + MySQLi orientato agli oggetti,
+stessa architettura dei laboratori di Tecnologie Web.
 
-## Setup (una volta a testa)
+## Setup
 
-1. Copia la cartella in `C:\xampp\htdocs\` come `unitrip`.
+1. La cartella deve stare in `C:\xampp\htdocs\ProgettoWeb`.
 2. Avvia **Apache** e **MySQL** da XAMPP.
-3. In phpMyAdmin importa, nell'ordine: `database/creazione_db.sql`, poi `database/dati_prova.sql`.
-4. Controlla i parametri in `config/database.php` (default XAMPP: root, password vuota).
-5. Prova: `http://localhost/unitrip/api/categorie` deve restituire un JSON con 7 categorie.
+3. In phpMyAdmin importa, nell'ordine:
+   - `database/creazione_db.sql` (crea il database `unitrip`; inizia con `DROP DATABASE`)
+   - `database/inserisci_dati.sql` (dati di prova)
+4. Controlla i parametri in `config/database.php` (default XAMPP: `root`, password vuota).
+5. Apri `http://localhost/ProgettoWeb/`.
+   Test veloce delle API: `http://localhost/ProgettoWeb/api/categorie` deve restituire 10 categorie.
 
-Dopo ogni modifica allo schema: modifica **`creazione_db.sql`** (non solo phpMyAdmin), commit, e gli altri la reimportano (lo script inizia con `DROP DATABASE`).
+Utenti di prova, password `Password1!`:
+`marco.rossi@`, `giulia.bianchi@`, `sara.conti@`, `davide.neri@`, `luca.ferri@` (admin) + `studio.unibo.it`.
 
-Utenti di prova (password `Password1!`): `luca.ferri@` (admin), `marco.rossi@`, `giulia.bianchi@`, `sara.conti@`, `davide.neri@` + `studio.unibo.it`.
-Il viaggio 3 (Dolomiti) e' al completo; il viaggio 1 ha due richieste in attesa.
+- Viaggio 1 (Cinque Terre, di Marco): su approvazione, con due richieste in attesa.
+- Viaggio 3 (Dolomiti): al completo.
+- Viaggio 5 (Firenze): già concluso, compare tra i "Viaggi fatti" di Marco e Giulia.
 
-## Struttura e regole
+Dopo ogni modifica allo schema: modifica **`database/creazione_db.sql`**, commit, e gli altri lo reimportano.
+
+## Struttura
 
 ```
-api/index.php        router: tabella delle rotte + gestione errori
-api/.htaccess        riscrittura URL verso index.php
+index.html           pagina unica dell'app Vue
+css/                 fogli di stile
+js/app.js            crea e monta l'app (ripristina prima la sessione)
+js/router.js         rotte Vue + guardia per le pagine riservate
+js/auth.js           stato condiviso dell'utente loggato (login, registra, logout)
+js/data.js           unico punto di accesso alle API + adapter dei dati PHP
+js/components/       Navbar, BottomNav
+js/views/            Home, Esplora, DettaglioViaggio, CreaViaggio, ImieiViaggi, Profilo, Login
+api/.htaccess        riscrive /api/... verso api/index.php
+api/index.php        router: metodo + percorso -> metodo del controller, gestione errori
 config/              connessione al database
-controllers/         HTTP: input, validazione, risposta. Nessun SQL.
-repositories/        SQL e MySQLi. Nessuna conoscenza di HTTP.
+controllers/         HTTP: legge l'input, valida, risponde. Nessun SQL.
+repositories/        SQL con prepared statements. Nessuna conoscenza di HTTP.
 helpers/             ResponseHelper (JSON), RequestHelper (body), AuthHelper (sessione)
 database/            schema e dati di prova
 ```
 
+Regole:
 - Il controller non contiene query; il repository non usa `$_GET`, `header()` o `ResponseHelper`.
 - Query sempre con **prepared statements** (`?` + `bind_param`). FROM con virgole e WHERE.
-- Scritture su piu' tabelle (viaggio + categorie, ecc.) in **transazione** (`begin_transaction`, `commit`, `rollback`).
-- Per le rotte protette: `$uid = AuthHelper::requireLogin();` (o `requireAdmin()`) come prima riga del metodo.
-- Errori dei trigger (`Viaggio completo`, ecc.) arrivano gia' come **409** con il messaggio del trigger.
+- Scritture su più tabelle (viaggio + categoria, profilo + interessi) in **transazione**.
+- Rotte protette: `$idUtente = AuthHelper::idUtente();` e se è `null` si risponde 401.
+- L'identità dell'utente si prende sempre dalla sessione, mai dal body della richiesta.
+- Gli errori dei trigger (es. `Viaggio completo`) arrivano al client come **409** con il messaggio del trigger.
 
 ### Aggiungere un endpoint (3 passi)
 
-1. Metodo SQL nel repository (es. `ViaggioRepository::create`).
+1. Metodo SQL nel repository.
 2. Metodo nel controller che valida e risponde (`ResponseHelper::json(..., 201)`).
-3. Una riga nella tabella `$routes` di `api/index.php`. I `(\d+)` nel pattern arrivano come interi:
-   `['PUT', 'viaggi/(\d+)/iscrizioni/(\d+)', fn($idViaggio, $idUtente) => ...]`
+3. Un ramo `elseif` in `api/index.php` (con `preg_match` se il percorso contiene un id).
 
-## Endpoint e divisione del lavoro
+## Sicurezza: password e sessioni
 
-| Metodo e percorso | Descrizione | Stato | Area |
-| --- | --- | --- | --- |
-| POST `/auth/register` | Registrazione (solo @studio.unibo.it) | fatto | A |
-| POST `/auth/login` | Login, crea la sessione | fatto | A |
-| POST `/auth/logout` | Logout | fatto | A |
-| GET `/auth/me` | Utente loggato | fatto | A |
-| GET `/categorie` | Elenco categorie | fatto | B |
-| GET `/viaggi` | Elenco con filtri (vedi sotto) | fatto | B |
-| GET `/viaggi/{id}` | Dettaglio + partecipanti + `mia_iscrizione` | fatto | B |
-| POST `/viaggi` | Crea viaggio + categorie (transazione) | da fare | B |
-| PUT `/viaggi/{id}` | Modifica (solo organizzatore) | da fare | B |
-| POST `/viaggi/{id}/annulla` | Annulla con motivo | da fare | B |
-| POST `/viaggi/{id}/iscrizione` | Partecipa / richiedi di partecipare | da fare | C |
-| DELETE `/viaggi/{id}/iscrizione` | Esci o annulla la richiesta | da fare | C |
-| GET `/viaggi/{id}/richieste` | Richieste in attesa (organizzatore) | da fare | C |
-| PUT `/viaggi/{id}/iscrizioni/{idUtente}` | Accetta, rifiuta, rimuovi | da fare | C |
-| GET `/me/viaggi?ruolo=` | `partecipo`, `organizzo`, `passati` | da fare | C |
-| GET `/notifiche`, PUT `/notifiche/{id}/letta` | Notifiche | da fare | C |
-| GET `/utenti/{id}`, PUT `/me` | Profilo pubblico e modifica | da fare | A |
-| GET `/admin/utenti`, PUT `/admin/utenti/{id}` | Elenco e blocco | da fare | A |
-| PUT `/admin/viaggi/{id}` | Nascondi viaggio | da fare | A |
-| GET `/admin/statistiche` | Numeri per la dashboard | da fare | A |
+**Password**: mai salvate in chiaro. In registrazione `password_hash($password, PASSWORD_DEFAULT)`
+(bcrypt con sale casuale), al login `password_verify()`. L'hash non viene mai restituito al client.
 
-Filtri di `GET /viaggi` (tutti opzionali): `q`, `destinazione`, `data_da`, `data_a` (AAAA-MM-GG),
-`budget_max`, `tipo` (`libera`/`approvazione`), `categoria` (id), `posti_liberi=1`, `aperti=0`,
-`ordina` (`data`/`prezzo`/`posti`), `pagina`, `limite`.
+**Sessioni PHP classiche (`session_start()` + `$_SESSION`), non JWT.** Motivi:
+- è il metodo visto a lezione (lab PHP e Vue);
+- frontend e backend sono sulla stessa origine (stesso Apache): il browser invia il cookie da solo,
+  senza CORS e senza dover salvare token in JavaScript;
+- il cookie è `httponly` (JavaScript non lo legge, quindi un eventuale XSS non ruba la sessione)
+  e `samesite=Lax` (non parte da richieste di altri siti);
+- il logout è immediato: `session_destroy()` invalida la sessione sul server.
+  Con un JWT il token resterebbe valido fino alla scadenza, servirebbe una blacklist;
+- dopo il login `session_regenerate_id(true)` cambia l'identificativo (contro la session fixation).
+
+JWT ha senso con API usate da più domini o app mobile, non nel nostro caso.
+
+**Immagini dei viaggi**: oggi non si caricano file, si salva solo un link (`foto_copertina`).
+- Il PHP accetta solo link `http://` o `https://` validi (`filter_var` + controllo dello schema) e lunghi
+  al massimo 255 caratteri: niente `javascript:`, `data:`, `file:`.
+- Vue inserisce il link con `:src` e i testi con `{{ }}`, che fanno l'escape automatico: niente XSS.
+- Dentro `<img>` il browser non esegue script, nemmeno se il link punta a un SVG.
+- Limite noto: il link punta a un sito esterno, che può cambiare immagine o sparire (in quel caso
+  si vede l'illustrazione) e vede l'IP di chi apre la pagina.
+
+Se in futuro si aggiunge il caricamento di file (come `ImageController` nel lab PHP e Vue):
+controllare `$_FILES['immagine']['error']`, limitare la dimensione (es. 2 MB), verificare il tipo reale
+con `getimagesize()` / `finfo` (non fidarsi dell'estensione né del nome), salvare con un nome casuale
+(`bin2hex(random_bytes(16))`) e `move_uploaded_file()` nella cartella `img/`, accettare solo JPEG/PNG/WebP.
+
+## Endpoint
+
+| Metodo e percorso | Descrizione | Login |
+| --- | --- | --- |
+| POST `/auth/register` | Registrazione (solo @studio.unibo.it) | no |
+| POST `/auth/login` | Login, crea la sessione | no |
+| POST `/auth/logout` | Logout | no |
+| GET `/auth/me` | Utente loggato oppure `null` | no |
+| GET `/categorie` | Elenco categorie | no |
+| GET `/viaggi` | Viaggi attivi con iscrizioni aperte (i filtri li fa Vue) | no |
+| GET `/viaggi/{id}` | Dettaglio + partecipanti + `mia_iscrizione` + `richieste` (solo organizzatore) | no |
+| POST `/viaggi` | Crea viaggio + categoria (transazione) | sì |
+| POST `/viaggi/{id}/iscrizione` | Partecipa (libera) o richiedi di partecipare (approvazione) | sì |
+| DELETE `/viaggi/{id}/iscrizione` | Esci dal viaggio o ritira la richiesta | sì |
+| PUT `/viaggi/{id}/iscrizioni/{idUtente}` | Body `{"azione": "accetta"}` o `"rifiuta"` (solo organizzatore) | sì |
+| GET `/me/viaggi` | `{ partecipo: [...], organizzo: [...] }` | sì |
+| GET `/profilo` | Dati, interessi e viaggi fatti dell'utente loggato | sì |
+| PUT `/profilo` | Modifica nome, cognome, corso, anno, bio, interessi | sì |
+
+Da fare (nessuna pagina li usa ancora): modifica e annullamento di un viaggio,
+rimozione di un partecipante, notifiche (tabella `notifica`), area admin.
 
 ## Cose da sapere sullo schema
 
-- **Reiscrizione**: la chiave di `iscrizione` e' (utente, viaggio). Chi ha una riga `annullata`
-  o `rimossa` e vuole riiscriversi va aggiornato con `UPDATE`, un `INSERT` darebbe errore 1062.
-  Decidete se un utente `rifiutato` puo' riprovare.
-- L'organizzatore e' iscritto in automatico (trigger): il PHP **non** inserisce la sua iscrizione e
-  lui non puo' uscire; per ritirarsi deve annullare il viaggio.
-- Annullamento: `stato = 'annullato'` **e** `motivo_annullamento` valorizzato (c'e' un CHECK).
-  Meglio annullare che cancellare il viaggio.
-- Non c'e' un cron: il controllo "minimo non raggiunto alla scadenza" va fatto quando serve
-  (es. all'apertura del dettaglio o con un metodo `chiudiScaduti()` chiamato dal router).
-- Il DECIMAL del budget va convertito in numero (`(float)`) prima del JSON: vedi `ViaggioRepository::normalizza`.
+- La chiave di `iscrizione` è (utente, viaggio): chi rientra dopo essere uscito viene aggiornato con
+  `UPDATE` (un `INSERT` darebbe errore 1062). Chi è stato rifiutato o rimosso non può riprovare.
+- L'organizzatore è iscritto in automatico (trigger `trg_viaggio_ai`): il PHP **non** inserisce la sua
+  iscrizione e lui non può uscire.
+- Alla creazione, scadenza iscrizioni e data limite di uscita sono fissate al giorno prima della partenza;
+  il minimo partecipanti è 2.
+- Annullamento: `stato = 'annullato'` **e** `motivo_annullamento` valorizzato (c'è un CHECK).
+- `foto_copertina` contiene un link a un'immagine (massimo 255 caratteri). Se manca o il link non
+  funziona, Esplora mostra l'illustrazione e il dettaglio non mostra la foto.
+
+## Se una modifica al JS non si vede
+
+Il browser tiene in cache i file JavaScript: ricaricate con **Ctrl+Shift+R**, oppure tenete aperti i
+DevTools (F12) con **Network > Disable cache** spuntato.
 
 ## Test con Postman
 
-Per le rotte protette fate prima `POST /auth/login` (body JSON `{"email": "...", "password": "..."}`):
+Per le rotte protette fate prima `POST /auth/login` con body JSON `{"email": "...", "password": "..."}`:
 Postman conserva il cookie di sessione. Nei body POST/PUT usate `Body > raw > JSON`.
+Postman e il browser hanno cookie separati.

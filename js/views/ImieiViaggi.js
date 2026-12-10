@@ -1,96 +1,91 @@
-import { getViaggiCreati } from './Viaggi.js';
+import { caricaMieiViaggi, formattaIntervalloDate, illustrazionePer } from '../data.js';
+
+// Etichetta, classe CSS e descrizione per ogni stato dell'iscrizione
+const STATI_ISCRIZIONE = {
+    confermata: ['Confermato', 'confirmed', 'Il tuo posto nel gruppo è confermato.'],
+    in_attesa: ['In attesa', 'pending', 'L’organizzatore deve approvare la richiesta.'],
+    rifiutata: ['Rifiutato', 'rejected', 'La tua richiesta non è stata accolta.'],
+    rimossa: ['Rimosso', 'rejected', 'L’organizzatore ti ha rimosso dal gruppo.'],
+    annullata: ['Uscito', 'cancelled', 'Hai lasciato questo viaggio.']
+};
+
+// Dati comuni alle due liste (destinazione, date, illustrazione)
+function adattaBase(v) {
+    const categorie = v.categorie ? v.categorie.split(', ') : [];
+    let illustrazione = illustrazionePer(categorie);
+    if (illustrazione === 'natura') illustrazione = 'montagna';   // nome usato da questa vista
+
+    return {
+        id: Number(v.id),
+        destinazione: v.destinazione,
+        titolo: v.titolo,
+        dataLabel: formattaIntervalloDate(v.data_inizio, v.data_fine),
+        illustrazione: illustrazione
+    };
+}
+
+function adattaPartecipazione(v) {
+    const viaggio = adattaBase(v);
+    const [stato, classe, descrizione] = STATI_ISCRIZIONE[v.stato_iscrizione];
+    viaggio.stato = stato;
+    viaggio.statoClasse = classe;
+    viaggio.descrizioneStato = descrizione;
+
+    if (v.stato === 'annullato') {
+        viaggio.stato = 'Annullato';
+        viaggio.statoClasse = 'cancelled';
+        viaggio.descrizioneStato = v.motivo_annullamento;
+    }
+    return viaggio;
+}
+
+function adattaOrganizzato(v) {
+    const viaggio = adattaBase(v);
+    const richieste = Number(v.richieste_in_attesa);
+
+    if (v.stato === 'annullato') {
+        viaggio.stato = 'Annullato';
+        viaggio.statoClasse = 'cancelled';
+        viaggio.descrizioneStato = v.motivo_annullamento;
+    } else if (v.stato === 'nascosto') {
+        viaggio.stato = 'Nascosto';
+        viaggio.statoClasse = 'rejected';
+        viaggio.descrizioneStato = 'Il viaggio è stato nascosto dagli amministratori.';
+    } else if (richieste > 0) {
+        viaggio.stato = 'Da gestire';
+        viaggio.statoClasse = 'pending';
+        viaggio.descrizioneStato = richieste === 1
+            ? 'Hai 1 richiesta di partecipazione da valutare.'
+            : `Hai ${richieste} richieste di partecipazione da valutare.`;
+    } else {
+        viaggio.stato = 'Pubblicato';
+        viaggio.statoClasse = 'confirmed';
+        viaggio.descrizioneStato = 'Il tuo viaggio è pubblicato e visibile agli altri studenti.';
+    }
+    return viaggio;
+}
 
 export default {
     data() {
         return {
             sezioneAttiva: 'partecipo',
-
-            // Viaggi a cui l'utente ha chiesto di partecipare
-            viaggiPartecipazione: [
-                {
-                    id: 1,
-                    destinazione: 'Cinque Terre',
-                    titolo: 'Un weekend tra i borghi',
-                    dataLabel: '17–19 lug 2026',
-                    stato: 'Confermato',
-                    statoClasse: 'confirmed',
-                    descrizioneStato: 'Il tuo posto nel gruppo è confermato.',
-                    illustrazione: 'borghi'
-                },
-
-                {
-                    id: 4,
-                    destinazione: 'Dolomiti',
-                    titolo: 'Relax in alta quota',
-                    dataLabel: '24–26 lug 2026',
-                    stato: 'In attesa',
-                    statoClasse: 'pending',
-                    descrizioneStato: 'L’organizzatore deve approvare la richiesta.',
-                    illustrazione: 'montagna'
-                },
-
-                {
-                    id: 2,
-                    destinazione: 'Barcellona',
-                    titolo: 'Arte, tapas e nuove amicizie',
-                    dataLabel: '4–8 ago 2026',
-                    stato: 'Rifiutato',
-                    statoClasse: 'rejected',
-                    descrizioneStato: 'La tua richiesta non è stata accolta.',
-                    illustrazione: 'citta'
-                },
-
-                {
-                    id: 3,
-                    destinazione: 'Firenze',
-                    titolo: 'Una giornata fuori dai libri',
-                    dataLabel: '12 lug 2026',
-                    stato: 'Annullato',
-                    statoClasse: 'cancelled',
-                    descrizioneStato: 'Minimo partecipanti non raggiunto.',
-                    illustrazione: 'citta'
-                }
-            ],
-
-            // Viaggi creati e organizzati dall'utente
-            
-            viaggiOrganizzati: [
-            {
-                id: 5,
-                destinazione: 'Lisbona',
-                titolo: 'Una settimana a Lisbona',
-                dataLabel: '10–16 lug 2027',
-                stato: 'Pubblicato',
-                statoClasse: 'confirmed',
-                descrizioneStato: 'Il tuo viaggio è pubblicato e visibile agli altri studenti.',
-                illustrazione: 'citta'
-            },
-
-            {
-                id: 6,
-                destinazione: 'Sardegna',
-                titolo: 'Estate tra le spiagge',
-                dataLabel: '5–12 ago 2027',
-                stato: 'In preparazione',
-                statoClasse: 'pending',
-                descrizioneStato: 'Continua a organizzare la tua prossima partenza.',
-                illustrazione: 'mare'
-            },
-
-            // Viaggi creati dall'utente
-            ...getViaggiCreati().map(viaggio => ({
-                id: viaggio.id,
-                destinazione: viaggio.destinazione,
-                titolo: viaggio.titolo,
-                dataLabel: viaggio.dataLabel,
-                stato: 'Pubblicato',
-                statoClasse: 'confirmed',
-                descrizioneStato: 'Il tuo viaggio è pubblicato e visibile agli altri studenti.',
-                illustrazione: viaggio.illustrazione
-            }))
-        ],
-
+            viaggiPartecipazione: [],   // viaggi a cui l'utente partecipa o ha chiesto di partecipare
+            viaggiOrganizzati: [],      // viaggi creati e organizzati dall'utente
+            caricamento: true,
+            errore: ''
         };
+    },
+
+    async mounted() {
+        try {
+            const dati = await caricaMieiViaggi();
+            this.viaggiPartecipazione = dati.partecipo.map(adattaPartecipazione);
+            this.viaggiOrganizzati = dati.organizzo.map(adattaOrganizzato);
+        } catch (e) {
+            this.errore = e.message;
+        } finally {
+            this.caricamento = false;
+        }
     },
 
     computed: {
@@ -205,8 +200,16 @@ export default {
 
                 <!-- ELENCO VIAGGI -->
 
+                <p v-if="caricamento" class="my-trip-description">
+                    Caricamento dei tuoi viaggi...
+                </p>
+
+                <p v-else-if="errore" class="my-trip-description" role="alert">
+                    {{ errore }}
+                </p>
+
                 <div
-                    v-if="viaggiVisualizzati.length > 0"
+                    v-else-if="viaggiVisualizzati.length > 0"
                     class="my-trips-list">
 
                     <article

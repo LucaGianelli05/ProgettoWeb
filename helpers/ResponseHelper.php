@@ -8,17 +8,17 @@ class ResponseHelper
         echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
     }
 
-    // $campi: errori per singolo campo (es. ['email' => '...']), mostrati dal frontend vicino all'input.
+    // $campi: errori dei singoli campi (es. ['email' => '...']), mostrati vicino agli input.
     public static function error($message, $status, $campi = [])
     {
         $body = ['errore' => $message];
-        if ($campi) {
+        if (count($campi) > 0) {
             $body['campi'] = $campi;
         }
         self::json($body, $status);
     }
 
-    // 204: nessun body, quindi niente json()
+    // 204 No Content: risposta senza body, quindi niente json()
     public static function noContent()
     {
         http_response_code(204);

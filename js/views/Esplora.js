@@ -1,4 +1,4 @@
-import { getViaggiCreati } from './Viaggi.js';
+import { caricaViaggi, caricaCategorie } from '../data.js';
 
 export default {
     data() {
@@ -6,184 +6,44 @@ export default {
             ricerca: '',
             categoriaSelezionata: 'Tutti',
             filtriAperti: false,
-            viaggiCreati: getViaggiCreati(),
-
-            categorie: [
-                'Tutti',
-                'Mare',
-                'Città',
-                'Natura'
-            ],
-
-            viaggi: [
-                {
-                    id: 1,
-                    destinazione: 'Cinque Terre',
-                    paese: 'Italia',
-                    localita: 'Cinque Terre',
-                    titolo: 'Un weekend tra i borghi',
-
-                    immagine: '',
-                    illustrazione: 'borghi',
-
-                    dataPartenza: '17 Luglio 2027',
-                    dataRitorno: '19 Luglio 2027',
-                    dataLabel: '17–19 lug 2027',
-                    durata: '3 giorni',
-
-                    prezzo: 150,
-                    tipoPrezzo: 'stimato',
-
-                    categoria: 'Mare',
-                    partecipanti: 3,
-                    postiMassimi: 6,
-                    postiLiberi: 3,
-
-                    mezzo: 'Treno',
-                    stato: 'Iscrizione libera',
-
-                    organizzatore: 'Martina Rossi',
-
-                    descrizione:
-                        'Un weekend alla scoperta dei borghi delle Cinque Terre, tra panorami sul mare, passeggiate e buon cibo.'
-                },
-
-                {
-                    id: 2,
-                    destinazione: 'Barcellona',
-                    paese: 'Spagna',
-                    localita: 'Barcellona',
-
-                    titolo: 'Alla scoperta di Barcellona',
-
-                    immagine: '',
-                    illustrazione: 'citta',
-
-                    dataPartenza: '15 Giugno 2027',
-                    dataRitorno: '20 Giugno 2027',
-                    dataLabel: '15–20 giu 2027',
-                    durata: '6 giorni',
-
-                    prezzo: 350,
-                    tipoPrezzo: 'stimato',
-
-                    categoria: 'Città',
-                    partecipanti: 3,
-                    postiMassimi: 6,
-                    postiLiberi: 3,
-
-                    mezzo: 'Aereo',
-                    stato: 'Iscrizione libera',
-
-                    organizzatore: 'Martina Rossi',
-
-                    descrizione:
-                        'Alla scoperta di Barcellona tra spiagge, cultura, architettura e divertimento.'
-                },
-
-                {
-                    id: 3,
-                    destinazione: 'Lisbona',
-                    paese: 'Portogallo',
-                    localita: 'Lisbona',
-
-                    titolo: 'Una settimana a Lisbona',
-
-                    immagine: '',
-                    illustrazione: 'citta',
-
-                    dataPartenza: '10 Luglio 2027',
-                    dataRitorno: '16 Luglio 2027',
-                    dataLabel: '10–16 lug 2027',
-                    durata: '7 giorni',
-
-                    prezzo: 420,
-                    tipoPrezzo: 'stimato',
-
-                    categoria: 'Città',
-                    partecipanti: 2,
-                    postiMassimi: 5,
-                    postiLiberi: 3,
-
-                    mezzo: 'Aereo',
-                    stato: 'Iscrizione libera',
-
-                    organizzatore: 'Luca Bianchi',
-
-                    descrizione:
-                        'Una settimana tra i quartieri caratteristici, i tram e i panorami di Lisbona.'
-                },
-
-                {
-                    id: 4,
-                    destinazione: 'Dolomiti',
-                    paese: 'Italia',
-                    localita: 'Dolomiti',
-
-                    titolo: 'Avventura tra le montagne',
-
-                    immagine: '',
-                    illustrazione: 'natura',
-
-                    dataPartenza: '20 Luglio 2027',
-                    dataRitorno: '25 Luglio 2027',
-                    dataLabel: '20–25 lug 2027',
-                    durata: '6 giorni',
-
-                    prezzo: 280,
-                    tipoPrezzo: 'stimato',
-
-                    categoria: 'Natura',
-                    partecipanti: 2,
-                    postiMassimi: 5,
-                    postiLiberi: 3,
-
-                    mezzo: 'Auto',
-                    stato: 'Iscrizione libera',
-
-                    organizzatore: 'Andrea Neri',
-
-                    descrizione:
-                        'Un viaggio immersi nella natura, tra trekking, escursioni e paesaggi di montagna.'
-                }
-            ]
+            categorie: ['Tutti'],
+            viaggi: [],
+            caricamento: true,
+            errore: ''
         };
     },
 
-    
+    // Viaggi e categorie arrivano dalle API PHP: le due richieste partono insieme.
+    async mounted() {
+        try {
+            const [viaggi, categorie] = await Promise.all([caricaViaggi(), caricaCategorie()]);
+            this.viaggi = viaggi;
+            this.categorie = ['Tutti', ...categorie.map(c => c.nome)];
+        } catch (e) {
+            this.errore = e.message;
+        } finally {
+            this.caricamento = false;
+        }
+    },
+
     computed: {
-        tuttiIViaggi() {
-            return [
-                ...this.viaggi,
-                ...this.viaggiCreati
-            ];
-        },
-
+        // Ricerca e filtro per categoria lato client, senza modificare l'array originale
         viaggiFiltrati() {
-            return this.tuttiIViaggi.filter(viaggio => {
+            const testoRicerca = this.ricerca.trim().toLowerCase();
 
-                const testoRicerca = this.ricerca
-                    .trim()
-                    .toLowerCase();
-
+            return this.viaggi.filter(viaggio => {
                 const corrispondeRicerca =
-                    viaggio.destinazione
-                        .toLowerCase()
-                        .includes(testoRicerca) ||
-                    viaggio.paese
-                        .toLowerCase()
-                        .includes(testoRicerca);
+                    viaggio.destinazione.toLowerCase().includes(testoRicerca) ||
+                    viaggio.paese.toLowerCase().includes(testoRicerca) ||
+                    viaggio.titolo.toLowerCase().includes(testoRicerca);
 
                 const corrispondeCategoria =
                     this.categoriaSelezionata === 'Tutti' ||
-                    viaggio.categoria === this.categoriaSelezionata;
+                    viaggio.categorie.includes(this.categoriaSelezionata);
 
-                const haPostiDisponibili =
-                    viaggio.partecipanti < viaggio.postiMassimi;
+                const haPostiDisponibili = viaggio.postiLiberi > 0;
 
-                return corrispondeRicerca &&
-                    corrispondeCategoria &&
-                    haPostiDisponibili;
+                return corrispondeRicerca && corrispondeCategoria && haPostiDisponibili;
             });
         }
     },
@@ -383,8 +243,16 @@ export default {
 
             <!-- ELENCO VIAGGI -->
 
+            <p v-if="caricamento" class="no-trips">
+                Caricamento dei viaggi...
+            </p>
+
+            <p v-else-if="errore" class="no-trips" role="alert">
+                {{ errore }}
+            </p>
+
             <div
-                v-if="viaggiFiltrati.length > 0"
+                v-else-if="viaggiFiltrati.length > 0"
                 class="trips-list">
 
                 <article
@@ -398,7 +266,16 @@ export default {
                         class="trip-image"
                         :class="'trip-image--' + viaggio.illustrazione">
 
+                        <!-- Foto del viaggio, se c'e'. Se il link non funziona la togliamo e torna l'illustrazione -->
+                        <img
+                            v-if="viaggio.immagine"
+                            :src="viaggio.immagine"
+                            :alt="'Foto di ' + viaggio.destinazione"
+                            @error="viaggio.immagine = ''"
+                        >
+
                         <svg
+                            v-else
                             viewBox="0 0 600 250"
                             preserveAspectRatio="xMidYMid slice"
                             xmlns="http://www.w3.org/2000/svg">
@@ -576,7 +453,8 @@ export default {
                                 </svg>
 
                                 <span>
-                                    {{ viaggio.postiLiberi }} posti liberi
+                                    {{ viaggio.postiLiberi }}
+                                    {{ viaggio.postiLiberi === 1 ? 'posto libero' : 'posti liberi' }}
                                     <span class="detail-separator">·</span>
                                     {{ viaggio.mezzo }}
                                 </span>

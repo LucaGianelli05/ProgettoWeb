@@ -29,14 +29,174 @@ export function jsonOptions(method, body) {
     };
 }
 
-export function caricaViaggi() {
-    return richiestaAPI('viaggi');
+// ---------------------------------------------------------------------------
+// Adapter: converte i dati PHP nel formato usato dai componenti Vue
+// ---------------------------------------------------------------------------
+
+const MESI = ['gen', 'feb', 'mar', 'apr', 'mag', 'giu', 'lug', 'ago', 'set', 'ott', 'nov', 'dic'];
+
+// Illustrazione SVG mostrata nelle card, scelta in base alla categoria
+const ILLUSTRAZIONI = {
+    'Mare': 'borghi',
+    'Montagna': 'natura',
+    'Natura': 'natura',
+    'Avventura': 'natura',
+    'Sport': 'natura',
+    'Città': 'citta',
+    'Cultura': 'citta',
+    'Cibo': 'citta'
+};
+
+const MEZZI = {
+    treno: 'Treno',
+    aereo: 'Aereo',
+    auto: 'Auto',
+    pullman: 'Pullman',
+    altro: 'Altro'
+};
+
+function creaData(data) {
+    return new Date(data + 'T00:00:00');
 }
 
-export function caricaViaggio(id) {
-    return richiestaAPI('viaggi/' + id);
+// Data di oggi nel formato AAAA-MM-GG (ora locale, non UTC)
+export function dataDiOggi() {
+    const oggi = new Date();
+    const mese = String(oggi.getMonth() + 1).padStart(2, '0');
+    const giorno = String(oggi.getDate()).padStart(2, '0');
+    return `${oggi.getFullYear()}-${mese}-${giorno}`;
+}
+
+// "2027-06-15" -> "15 giu 2027"
+export function formattaData(data) {
+    const d = creaData(data);
+    return `${d.getDate()} ${MESI[d.getMonth()]} ${d.getFullYear()}`;
+}
+
+// Etichetta compatta delle date, es. "15–20 giu 2027"
+export function formattaIntervalloDate(inizio, fine) {
+    const a = creaData(inizio);
+    const b = creaData(fine);
+
+    if (a.getFullYear() !== b.getFullYear()) {
+        return `${formattaData(inizio)} – ${formattaData(fine)}`;
+    }
+    if (a.getMonth() === b.getMonth()) {
+        if (a.getDate() === b.getDate()) return formattaData(inizio);
+        return `${a.getDate()}–${b.getDate()} ${MESI[a.getMonth()]} ${a.getFullYear()}`;
+    }
+    return `${a.getDate()} ${MESI[a.getMonth()]} – ${b.getDate()} ${MESI[b.getMonth()]} ${a.getFullYear()}`;
+}
+
+export function calcolaDurata(inizio, fine) {
+    const giorni = Math.round((creaData(fine) - creaData(inizio)) / (1000 * 60 * 60 * 24)) + 1;
+    return `${giorni} ${giorni === 1 ? 'giorno' : 'giorni'}`;
+}
+
+// "Città, Cultura" -> ["Città", "Cultura"]
+function separaCategorie(testo) {
+    return testo ? testo.split(', ') : [];
+}
+
+export function illustrazionePer(categorie) {
+    return ILLUSTRAZIONI[categorie[0]] || 'borghi';
+}
+
+export function adattaViaggio(v) {
+    const categorie = separaCategorie(v.categorie);
+    const postiMassimi = Number(v.max_partecipanti);
+    const partecipanti = Number(v.occupati);
+
+    let stato = v.tipo_iscrizione === 'libera' ? 'Iscrizione libera' : 'Su approvazione';
+    if (v.stato === 'annullato') stato = 'Annullato';
+
+    return {
+        id: Number(v.id),
+        titolo: v.titolo,
+        destinazione: v.destinazione,
+        paese: v.paese,
+        localita: v.destinazione,
+        categorie: categorie,
+        categoria: categorie.join(', '),
+        illustrazione: illustrazionePer(categorie),
+        immagine: v.foto_copertina || '',
+
+        dataInizio: v.data_inizio,
+        dataFine: v.data_fine,
+        dataPartenza: formattaData(v.data_inizio),
+        dataRitorno: formattaData(v.data_fine),
+        dataLabel: formattaIntervalloDate(v.data_inizio, v.data_fine),
+        durata: calcolaDurata(v.data_inizio, v.data_fine),
+        scadenzaIscrizioni: v.scadenza_iscrizioni,
+
+        prezzo: Number(v.budget_indicativo),
+        tipoPrezzo: 'stimato',
+
+        postiMassimi: postiMassimi,
+        partecipanti: partecipanti,
+        postiLiberi: postiMassimi - partecipanti,
+
+        mezzo: MEZZI[v.mezzo_trasporto] || v.mezzo_trasporto,
+        alloggio: v.alloggio,
+        tipoIscrizione: v.tipo_iscrizione,
+        stato: stato,
+        statoViaggio: v.stato,
+        motivoAnnullamento: v.motivo_annullamento,
+
+        descrizione: v.descrizione,
+        programma: v.programma ? v.programma.split('\n').filter(riga => riga.trim() !== '') : [],
+
+        idOrganizzatore: Number(v.id_organizzatore),
+        organizzatore: `${v.nome_organizzatore} ${v.cognome_organizzatore}`,
+
+        // presenti solo nel dettaglio
+        partecipantiLista: v.partecipanti || [],
+        richieste: v.richieste || [],
+        miaIscrizione: v.mia_iscrizione ? v.mia_iscrizione.stato : null
+    };
+}
+
+// ---------------------------------------------------------------------------
+// Funzioni usate dalle viste
+// ---------------------------------------------------------------------------
+
+export async function caricaViaggi() {
+    return (await richiestaAPI('viaggi')).map(adattaViaggio);
+}
+
+export async function caricaViaggio(id) {
+    return adattaViaggio(await richiestaAPI('viaggi/' + id));
 }
 
 export function caricaCategorie() {
     return richiestaAPI('categorie');
+}
+
+export function creaViaggio(dati) {
+    return richiestaAPI('viaggi', jsonOptions('POST', dati));
+}
+
+export function iscrivitiViaggio(id) {
+    return richiestaAPI('viaggi/' + id + '/iscrizione', { method: 'POST' });
+}
+
+export function esciViaggio(id) {
+    return richiestaAPI('viaggi/' + id + '/iscrizione', { method: 'DELETE' });
+}
+
+// azione: 'accetta' oppure 'rifiuta'
+export function decidiRichiesta(idViaggio, idUtente, azione) {
+    return richiestaAPI('viaggi/' + idViaggio + '/iscrizioni/' + idUtente, jsonOptions('PUT', { azione }));
+}
+
+export function caricaMieiViaggi() {
+    return richiestaAPI('me/viaggi');
+}
+
+export function caricaProfilo() {
+    return richiestaAPI('profilo');
+}
+
+export function salvaProfilo(dati) {
+    return richiestaAPI('profilo', jsonOptions('PUT', dati));
 }

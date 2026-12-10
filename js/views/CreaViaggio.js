@@ -1,46 +1,56 @@
-import { salvaViaggio } from './Viaggi.js';
+import { caricaCategorie, creaViaggio, adattaViaggio, dataDiOggi } from '../data.js';
+
+function viaggioVuoto() {
+    return {
+        destinazione: '',
+        paese: '',
+        categoria: '',
+        dataPartenza: '',
+        dataRitorno: '',
+        prezzo: '',
+        postiMassimi: 4,
+        mezzo: '',
+        alloggio: '',
+        tipoIscrizione: 'libera',
+        immagine: '',
+        descrizione: '',
+        programma: ''
+    };
+}
 
 export default {
     data() {
         return {
-            viaggio: {
-                destinazione: '',
-                paese: '',
-                categoria: '',
-                dataPartenza: '',
-                dataRitorno: '',
-                prezzo: '',
-                postiMassimi: 4,
-                immagine: '',
-                descrizione: '',
-                programma: ''
-            },
+            viaggio: viaggioVuoto(),
 
-            categorie: [
-                'Mare',
-                'Città',
-                'Natura',
-                'Avventura',
-                'Cultura',
-                'Altro'
+            categorie: [],          // arrivano da GET /api/categorie: [{ id, nome }]
+            mezzi: [
+                { valore: 'treno', nome: 'Treno' },
+                { valore: 'aereo', nome: 'Aereo' },
+                { valore: 'auto', nome: 'Auto' },
+                { valore: 'pullman', nome: 'Pullman' },
+                { valore: 'altro', nome: 'Altro' }
             ],
 
             viaggioCreato: false,
+            occupato: false,
             errore: '',
             nuovoViaggio: null
         };
     },
 
+    async mounted() {
+        try {
+            this.categorie = await caricaCategorie();
+        } catch (e) {
+            this.errore = 'Impossibile caricare le categorie: ' + e.message;
+        }
+    },
+
     computed: {
-        dateValide() {
-            const partenza = this.convertiData(this.viaggio.dataPartenza);
-            const ritorno = this.convertiData(this.viaggio.dataRitorno);
-
-            if (!partenza || !ritorno) {
-                return false;
-            }
-
-            return ritorno > partenza;
+        nomeCategoria() {
+            const trovata = this.categorie.find(c => Number(c.id) === this.viaggio.categoria);
+            return trovata ? trovata.nome : '';
         }
     },
 
@@ -64,20 +74,12 @@ export default {
                 return null;
             }
 
-            const giornoNumero = Number(giorno);
-            const meseNumero = Number(mese);
-            const annoNumero = Number(anno);
-
-            const dataVerificata = new Date(
-                annoNumero,
-                meseNumero - 1,
-                giornoNumero
-            );
+            const dataVerificata = new Date(Number(anno), Number(mese) - 1, Number(giorno));
 
             if (
-                dataVerificata.getFullYear() !== annoNumero ||
-                dataVerificata.getMonth() !== meseNumero - 1 ||
-                dataVerificata.getDate() !== giornoNumero
+                dataVerificata.getFullYear() !== Number(anno) ||
+                dataVerificata.getMonth() !== Number(mese) - 1 ||
+                dataVerificata.getDate() !== Number(giorno)
             ) {
                 return null;
             }
@@ -85,196 +87,74 @@ export default {
             return `${anno}-${mese}-${giorno}`;
         },
 
-        // Restituisce la data di oggi nel formato AAAA-MM-GG
-        dataDiOggi() {
-            const oggi = new Date();
-
-            const anno = oggi.getFullYear();
-            const mese = String(oggi.getMonth() + 1).padStart(2, '0');
-            const giorno = String(oggi.getDate()).padStart(2, '0');
-
-            return `${anno}-${mese}-${giorno}`;
-        },
-
-        // Crea l'etichetta leggibile delle date
-        formattaIntervalloDate(dataPartenza, dataRitorno) {
-            const partenza = new Date(dataPartenza + 'T00:00:00');
-            const ritorno = new Date(dataRitorno + 'T00:00:00');
-
-            const mesi = [
-                'gen', 'feb', 'mar', 'apr', 'mag', 'giu',
-                'lug', 'ago', 'set', 'ott', 'nov', 'dic'
-            ];
-
-            const giornoPartenza = partenza.getDate();
-            const giornoRitorno = ritorno.getDate();
-
-            const mesePartenza = mesi[partenza.getMonth()];
-            const meseRitorno = mesi[ritorno.getMonth()];
-
-            const annoPartenza = partenza.getFullYear();
-            const annoRitorno = ritorno.getFullYear();
-
-            if (annoPartenza !== annoRitorno) {
-                return `${giornoPartenza} ${mesePartenza} ${annoPartenza} – ${giornoRitorno} ${meseRitorno} ${annoRitorno}`;
-            }
-
-            if (partenza.getMonth() === ritorno.getMonth()) {
-                return `${giornoPartenza}–${giornoRitorno} ${mesePartenza} ${annoPartenza}`;
-            }
-
-            return `${giornoPartenza} ${mesePartenza} – ${giornoRitorno} ${meseRitorno} ${annoPartenza}`;
-        },
-
-        // Calcola la durata del viaggio
-        calcolaDurata(dataPartenza, dataRitorno) {
-            const partenza = new Date(dataPartenza + 'T00:00:00');
-            const ritorno = new Date(dataRitorno + 'T00:00:00');
-
-            const differenza = Math.round(
-                (ritorno - partenza) / (1000 * 60 * 60 * 24)
-            );
-
-            return differenza + 1;
-        },
-
-        // Pubblica e salva il viaggio
-        pubblicaViaggio() {
+        // Controlla il form e invia il viaggio al server (POST /api/viaggi)
+        async pubblicaViaggio() {
             this.errore = '';
 
             const prezzo = Number(this.viaggio.prezzo);
             const posti = Number(this.viaggio.postiMassimi);
+            const dataPartenza = this.convertiData(this.viaggio.dataPartenza);
+            const dataRitorno = this.convertiData(this.viaggio.dataRitorno);
 
-            // Controllo delle date
-            const dataPartenza = this.convertiData(
-                this.viaggio.dataPartenza
-            );
-
-            const dataRitorno = this.convertiData(
-                this.viaggio.dataRitorno
-            );
-
+            // Controlli lato client: migliorano l'esperienza, ma PHP ricontrolla tutto.
             if (!dataPartenza || !dataRitorno) {
-                this.errore =
-                    'Inserisci date valide nel formato GG/MM/AAAA.';
+                this.errore = 'Inserisci date valide nel formato GG/MM/AAAA.';
                 return;
             }
-
-            if (dataPartenza < this.dataDiOggi()) {
-                this.errore =
-                    'La data di partenza non può essere nel passato.';
+            if (dataPartenza <= dataDiOggi()) {
+                this.errore = 'La data di partenza deve essere futura.';
                 return;
             }
-
-            if (dataRitorno <= dataPartenza) {
-                this.errore =
-                    'La data di ritorno deve essere successiva alla partenza.';
+            if (dataRitorno < dataPartenza) {
+                this.errore = 'La data di ritorno non può essere prima della partenza.';
                 return;
             }
-
-            // Controllo del prezzo
             if (!Number.isFinite(prezzo) || prezzo <= 0) {
-                this.errore =
-                    'Inserisci un budget maggiore di zero.';
+                this.errore = 'Inserisci un budget maggiore di zero.';
                 return;
             }
-
-            // Controllo dei partecipanti
             if (!Number.isInteger(posti) || posti < 2 || posti > 20) {
-                this.errore =
-                    'Il numero di partecipanti deve essere compreso tra 2 e 20.';
+                this.errore = 'Il numero di partecipanti deve essere compreso tra 2 e 20.';
                 return;
             }
-
-            // Controllo dei campi obbligatori
             if (
                 !this.viaggio.destinazione.trim() ||
                 !this.viaggio.paese.trim() ||
                 !this.viaggio.categoria ||
+                !this.viaggio.mezzo ||
+                !this.viaggio.alloggio.trim() ||
                 !this.viaggio.descrizione.trim()
             ) {
-                this.errore =
-                    'Completa tutti i campi obbligatori.';
+                this.errore = 'Completa tutti i campi obbligatori.';
                 return;
             }
 
-            // Preparazione del programma
-            const programma = this.viaggio.programma
-                .split('\n')
-                .map(attivita => attivita.trim())
-                .filter(attivita => attivita !== '');
-
-            // Durata del viaggio
-            const durata = this.calcolaDurata(
-                dataPartenza,
-                dataRitorno
-            );
-
-            // Categoria e illustrazione
-            const illustrazioni = {
-                'Mare': 'borghi',
-                'Città': 'citta',
-                'Natura': 'natura',
-                'Avventura': 'natura',
-                'Cultura': 'citta',
-                'Altro': 'borghi'
-            };
-
-            // Creazione dell'oggetto viaggio
-            this.nuovoViaggio = {
-                id: Date.now(),
-
+            // Nomi dei campi uguali alle colonne del database
+            const dati = {
                 destinazione: this.viaggio.destinazione.trim(),
                 paese: this.viaggio.paese.trim(),
-                localita: this.viaggio.destinazione.trim(),
-
-                titolo: `Un viaggio a ${this.viaggio.destinazione.trim()}`,
-
                 categoria: this.viaggio.categoria,
-
-                dataPartenza: dataPartenza,
-                dataRitorno: dataRitorno,
-                dataLabel: this.formattaIntervalloDate(
-                    dataPartenza,
-                    dataRitorno
-                ),
-                durata: `${durata} ${durata === 1 ? 'giorno' : 'giorni'}`,
-
-                prezzo: prezzo,
-                tipoPrezzo: 'stimato',
-
-                postiMassimi: posti,
-                partecipanti: 1,
-                postiLiberi: posti - 1,
-
-                mezzo: 'Da definire',
-
-                immagine: this.viaggio.immagine.trim(),
-                illustrazione: illustrazioni[this.viaggio.categoria],
-
+                data_inizio: dataPartenza,
+                data_fine: dataRitorno,
+                budget_indicativo: prezzo,
+                max_partecipanti: posti,
+                mezzo_trasporto: this.viaggio.mezzo,
+                alloggio: this.viaggio.alloggio.trim(),
+                tipo_iscrizione: this.viaggio.tipoIscrizione,
+                foto_copertina: this.viaggio.immagine.trim(),
                 descrizione: this.viaggio.descrizione.trim(),
-                programma: programma,
-
-                organizzatore: 'Utente attuale',
-                stato: 'Iscrizione libera',
-                statoClasse: 'confirmed'
+                programma: this.viaggio.programma.trim()
             };
 
-            // Salvataggio nel localStorage
+            this.occupato = true;
             try {
-                salvaViaggio(this.nuovoViaggio);
-
-                console.log(
-                    'Viaggio salvato:',
-                    this.nuovoViaggio
-                );
-
+                this.nuovoViaggio = adattaViaggio(await creaViaggio(dati));
                 this.viaggioCreato = true;
-
-            } catch (errore) {
-                console.error('Errore nel salvataggio:', errore);
-                this.errore =
-                    'Non è stato possibile salvare il viaggio. Riprova.';
+            } catch (e) {
+                // se il server ha segnalato errori sui singoli campi li mostriamo tutti
+                this.errore = e.campi ? Object.values(e.campi).join(' ') : e.message;
+            } finally {
+                this.occupato = false;
             }
         },
 
@@ -283,21 +163,13 @@ export default {
             this.$router.push('/esplora');
         },
 
+        apriViaggio() {
+            this.$router.push({ name: 'dettaglio-viaggio', params: { id: this.nuovoViaggio.id } });
+        },
+
         // Prepara il modulo per creare un altro viaggio
         creaAltroViaggio() {
-            this.viaggio = {
-                destinazione: '',
-                paese: '',
-                categoria: '',
-                dataPartenza: '',
-                dataRitorno: '',
-                prezzo: '',
-                postiMassimi: 4,
-                immagine: '',
-                descrizione: '',
-                programma: ''
-            };
-
+            this.viaggio = viaggioVuoto();
             this.nuovoViaggio = null;
             this.viaggioCreato = false;
             this.errore = '';
@@ -399,11 +271,65 @@ export default {
 
                                     <option
                                         v-for="categoria in categorie"
-                                        :key="categoria"
-                                        :value="categoria"
+                                        :key="categoria.id"
+                                        :value="Number(categoria.id)"
                                     >
-                                        {{ categoria }}
+                                        {{ categoria.nome }}
                                     </option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="mezzo">
+                                    Mezzo di trasporto *
+                                </label>
+
+                                <select
+                                    id="mezzo"
+                                    v-model="viaggio.mezzo"
+                                    required
+                                >
+                                    <option value="" disabled>
+                                        Seleziona un mezzo
+                                    </option>
+
+                                    <option
+                                        v-for="mezzo in mezzi"
+                                        :key="mezzo.valore"
+                                        :value="mezzo.valore"
+                                    >
+                                        {{ mezzo.nome }}
+                                    </option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="alloggio">
+                                    Alloggio *
+                                </label>
+
+                                <input
+                                    id="alloggio"
+                                    type="text"
+                                    v-model.trim="viaggio.alloggio"
+                                    placeholder="Es. Ostello in centro"
+                                    maxlength="150"
+                                    required
+                                >
+                            </div>
+
+                            <div class="form-group form-group-full">
+                                <label for="tipo-iscrizione">
+                                    Chi può partecipare? *
+                                </label>
+
+                                <select
+                                    id="tipo-iscrizione"
+                                    v-model="viaggio.tipoIscrizione"
+                                    required
+                                >
+                                    <option value="libera">Iscrizione libera: chiunque entra subito</option>
+                                    <option value="approvazione">Su approvazione: decido io chi accettare</option>
                                 </select>
                             </div>
 
@@ -576,6 +502,7 @@ export default {
                                 type="url"
                                 v-model.trim="viaggio.immagine"
                                 placeholder="https://..."
+                                maxlength="255"
                             >
 
                             <small>
@@ -618,7 +545,7 @@ export default {
                         <div class="summary-row">
                             <span>Categoria</span>
                             <strong>
-                                {{ viaggio.categoria || 'Da scegliere' }}
+                                {{ nomeCategoria || 'Da scegliere' }}
                             </strong>
                         </div>
 
@@ -665,6 +592,7 @@ export default {
                     <button
                         type="submit"
                         class="create-publish-button"
+                        :disabled="occupato"
                     >
                         Salva viaggio
                         <span>→</span>
@@ -711,9 +639,9 @@ export default {
                     <button
                         type="button"
                         class="create-publish-button"
-                        @click="annullaCreazione"
+                        @click="apriViaggio"
                     >
-                        Torna a Esplora
+                        Vai al viaggio
                     </button>
 
                     <button

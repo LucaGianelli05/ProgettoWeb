@@ -287,10 +287,15 @@
     background-color: #ededed;
 }
 
-.trip-image svg {
+.trip-image svg,
+.trip-image img {
     display: block;
     width: 100%;
     height: 100%;
+}
+
+.trip-image img {
+    object-fit: cover;
 }
 
 /* Sole */

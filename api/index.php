@@ -6,28 +6,24 @@ require_once __DIR__ . '/../helpers/AuthHelper.php';
 require_once __DIR__ . '/../repositories/UtenteRepository.php';
 require_once __DIR__ . '/../repositories/CategoriaRepository.php';
 require_once __DIR__ . '/../repositories/ViaggioRepository.php';
+require_once __DIR__ . '/../repositories/IscrizioneRepository.php';
 require_once __DIR__ . '/../controllers/AuthController.php';
 require_once __DIR__ . '/../controllers/CategoriaController.php';
 require_once __DIR__ . '/../controllers/ViaggioController.php';
+require_once __DIR__ . '/../controllers/IscrizioneController.php';
+require_once __DIR__ . '/../controllers/UtenteController.php';
 
-// Sessione PHP: serve al login. Cookie non leggibile da JavaScript e non inviato da altri siti.
+// Sessione PHP: il cookie non e' leggibile da JavaScript (httponly)
+// e non viene inviato dalle richieste che partono da altri siti (samesite).
 session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax']);
 session_start();
 
-// --- Tabella delle rotte: [metodo, pattern, funzione da eseguire] ---
-// Ogni (...) nel pattern e' un parametro numerico passato alla funzione.
-// Per aggiungere un endpoint: una riga qui + un metodo nel controller.
-$routes = [
-    ['POST', 'auth/register', fn() => (new AuthController(new UtenteRepository($db)))->register()],
-    ['POST', 'auth/login',    fn() => (new AuthController(new UtenteRepository($db)))->login()],
-    ['POST', 'auth/logout',   fn() => (new AuthController(new UtenteRepository($db)))->logout()],
-    ['GET',  'auth/me',       fn() => (new AuthController(new UtenteRepository($db)))->me()],
-
-    ['GET',  'categorie',     fn() => (new CategoriaController(new CategoriaRepository($db)))->index()],
-
-    ['GET',  'viaggi',        fn() => (new ViaggioController(new ViaggioRepository($db)))->index()],
-    ['GET',  'viaggi/(\d+)',  fn($id) => (new ViaggioController(new ViaggioRepository($db)))->show($id)],
-];
+// Risponde 405 indicando i metodi consentiti per quella risorsa.
+function metodoNonConsentito($metodi)
+{
+    header('Allow: ' . $metodi);
+    ResponseHelper::error('Metodo non consentito', 405);
+}
 
 // --- Metodo e percorso richiesto ---
 $method = $_SERVER['REQUEST_METHOD'];
@@ -43,40 +39,89 @@ if ($resource === 'index.php') {
     $resource = '';
 }
 
-// --- Dispatch + gestione centralizzata degli errori ---
+// --- Repository e controller ---
+$utenteRepository = new UtenteRepository($db);
+$viaggioRepository = new ViaggioRepository($db);
+$iscrizioneRepository = new IscrizioneRepository($db);
+
+$authController = new AuthController($utenteRepository);
+$categoriaController = new CategoriaController(new CategoriaRepository($db));
+$viaggioController = new ViaggioController($viaggioRepository, $iscrizioneRepository);
+$iscrizioneController = new IscrizioneController($iscrizioneRepository, $viaggioRepository);
+$utenteController = new UtenteController($utenteRepository, $viaggioRepository);
+
+// --- Routing: la coppia metodo + percorso sceglie il metodo del controller ---
 try {
-    $allowed = [];
-    foreach ($routes as [$m, $pattern, $handler]) {
-        if (preg_match('#^' . $pattern . '$#', $resource, $matches)) {
-            if ($m === $method) {
-                array_shift($matches);
-                $handler(...array_map('intval', $matches));
-                exit;
-            }
-            $allowed[] = $m; // percorso riconosciuto, metodo diverso
-        }
-    }
-    if ($allowed) {
-        header('Allow: ' . implode(', ', array_unique($allowed)));
-        ResponseHelper::error('Metodo non consentito', 405);
+    if ($resource === 'auth/register') {
+        if ($method === 'POST') $authController->register();
+        else metodoNonConsentito('POST');
+
+    } elseif ($resource === 'auth/login') {
+        if ($method === 'POST') $authController->login();
+        else metodoNonConsentito('POST');
+
+    } elseif ($resource === 'auth/logout') {
+        if ($method === 'POST') $authController->logout();
+        else metodoNonConsentito('POST');
+
+    } elseif ($resource === 'auth/me') {
+        if ($method === 'GET') $authController->me();
+        else metodoNonConsentito('GET');
+
+    } elseif ($resource === 'categorie') {
+        if ($method === 'GET') $categoriaController->index();
+        else metodoNonConsentito('GET');
+
+    } elseif ($resource === 'profilo') {
+        if ($method === 'GET') $utenteController->profilo();
+        elseif ($method === 'PUT') $utenteController->aggiornaProfilo();
+        else metodoNonConsentito('GET, PUT');
+
+    } elseif ($resource === 'me/viaggi') {
+        if ($method === 'GET') $viaggioController->miei();
+        else metodoNonConsentito('GET');
+
+    } elseif ($resource === 'viaggi') {
+        if ($method === 'GET') $viaggioController->index();
+        elseif ($method === 'POST') $viaggioController->store();
+        else metodoNonConsentito('GET, POST');
+
+    } elseif (preg_match('#^viaggi/(\d+)$#', $resource, $matches)) {
+        // es. viaggi/3  ->  $matches[1] = "3"
+        $id = (int) $matches[1];
+        if ($method === 'GET') $viaggioController->show($id);
+        else metodoNonConsentito('GET');
+
+    } elseif (preg_match('#^viaggi/(\d+)/iscrizione$#', $resource, $matches)) {
+        $id = (int) $matches[1];
+        if ($method === 'POST') $iscrizioneController->iscriviti($id);
+        elseif ($method === 'DELETE') $iscrizioneController->esci($id);
+        else metodoNonConsentito('POST, DELETE');
+
+    } elseif (preg_match('#^viaggi/(\d+)/iscrizioni/(\d+)$#', $resource, $matches)) {
+        // es. viaggi/1/iscrizioni/4  ->  viaggio 1, utente 4
+        $id = (int) $matches[1];
+        $idUtente = (int) $matches[2];
+        if ($method === 'PUT') $iscrizioneController->decidi($id, $idUtente);
+        else metodoNonConsentito('PUT');
+
     } else {
         ResponseHelper::error('Endpoint non trovato', 404);
     }
+
 } catch (mysqli_sql_exception $e) {
     $codice = $e->getCode();
-    if ($codice === 1644) {                       // SIGNAL dei trigger (es. "Viaggio completo")
+    if ($codice === 1644) {
+        // errore lanciato da un trigger (SIGNAL), es. "Viaggio completo"
         ResponseHelper::error($e->getMessage(), 409);
-    } elseif ($codice === 1062) {                 // chiave duplicata
+    } elseif ($codice === 1062) {
         ResponseHelper::error('Valore già esistente', 409);
-    } elseif ($codice === 1213) {                 // deadlock: due richieste hanno bloccato le stesse righe
-        ResponseHelper::error('Troppe richieste contemporanee, riprova', 409);
-    } elseif (in_array($codice, [1451, 1452, 3819, 4025], true)) { // FK o CHECK violati
+    } elseif ($codice === 1406 || $codice === 1451 || $codice === 1452 || $codice === 3819) {
+        // testo troppo lungo, chiave esterna o vincolo CHECK non rispettati
         ResponseHelper::error('Dati non validi o collegati ad altri record', 400);
     } else {
-        error_log('[unitrip] ' . $codice . ' ' . $e->getMessage());
         ResponseHelper::error('Errore del database', 500);
     }
 } catch (Throwable $e) {
-    error_log('[unitrip] ' . $e);
     ResponseHelper::error('Errore interno del server', 500);
 }

@@ -1,4 +1,17 @@
+import { auth } from '../auth.js';
+
 export default {
+    data() {
+        return { auth: auth };
+    },
+
+    computed: {
+        // Iniziali dell'utente loggato, es. "MR"
+        iniziali() {
+            return (this.auth.utente.nome.charAt(0) + this.auth.utente.cognome.charAt(0)).toUpperCase();
+        }
+    },
+
     template: `
         <header class="navbar">
 
@@ -23,18 +36,18 @@ export default {
 
             </nav>
 
-            <!-- PROFILO -->
+            <!-- PROFILO: solo se l'utente ha fatto il login -->
             <router-link
-                v-if="$route.path === '/esplora' || $route.name === 'profilo'"
+                v-if="auth.utente"
                 to="/profilo"
                 class="profile-link"
                 aria-label="Il mio profilo">
-                S
+                {{ iniziali }}
             </router-link>
 
-            <!-- ACCEDI / REGISTRATI SOLO NELLA HOME -->
+            <!-- ACCEDI / REGISTRATI SOLO PER I VISITATORI -->
             <router-link
-                v-if="$route.path === '/'"
+                v-else
                 to="/login"
                 class="login-link">
                 Accedi / Registrati
