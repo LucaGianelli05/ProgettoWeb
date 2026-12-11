@@ -1,4 +1,4 @@
-import { login, registra } from '../auth.js';
+import { login, registra, auth } from '../auth.js';
 
 export default {
     data() {
@@ -71,7 +71,17 @@ export default {
             try {
                 if (this.isLogin) {
                     await login(this.email.trim(), this.password);
-                    this.$router.push(this.$route.query.redirect || '/esplora');
+                    // Se esiste una destinazione richiesta in precedenza, la rispettiamo.
+                    if (this.$route.query.redirect) {
+                        this.$router.push(this.$route.query.redirect);
+                    } 
+                    // Altrimenti scegliamo la pagina in base al ruolo.
+                    else if (auth.utente.ruolo === 'admin') {
+                        this.$router.push('/admin');
+                    } 
+                    else {
+                        this.$router.push('/esplora');
+                    }
                 } else {
                     await registra({
                         nome: this.nome.trim(),

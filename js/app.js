@@ -5,6 +5,7 @@ import Navbar from './components/Navbar.js';
 import BottomNav from './components/BottomNav.js';
 
 import AdminNavbar from './components/AdminNavbar.js';
+import AdminBottomNav from './components/AdminBottomNav.js';
 
 
 const { createApp } = Vue;
@@ -13,7 +14,8 @@ const App = {
     components: {
         Navbar,
         BottomNav,
-        AdminNavbar
+        AdminNavbar,
+        AdminBottomNav
     },
 
     computed: {
@@ -36,6 +38,7 @@ const App = {
 
             <!-- NAVIGAZIONE AMMINISTRATORE -->
             <AdminNavbar v-if="isAdminRoute" />
+            <AdminBottomNav v-if="isAdminRoute" />
 
             <!-- CONTENUTO PRINCIPALE -->
             <main

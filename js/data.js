@@ -200,3 +200,7 @@ export function caricaProfilo() {
 export function salvaProfilo(dati) {
     return richiestaAPI('profilo', jsonOptions('PUT', dati));
 }
+
+export function caricaDashboardAdmin() {
+    return richiestaAPI('admin/dashboard');
+}

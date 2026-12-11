@@ -62,61 +62,75 @@ export default {
     },
 
     template: `
-        <aside class="admin-sidebar">
+        <div class="admin-navigation">
 
-            <!-- LOGO -->
-            <div class="admin-sidebar-header">
+            <!-- HEADER VISIBILE SOLO SU MOBILE -->
+            <header class="admin-mobile-header">
                 <router-link to="/admin" class="admin-logo">
                     <span class="admin-logo-symbol">◈</span>
                     <span>UniTrip</span>
                 </router-link>
 
-                <span class="admin-area-label">ADMINISTRATION</span>
-            </div>
+                <span class="admin-mobile-badge">Admin</span>
 
-            <!-- MENU PRINCIPALE -->
-            <div class="admin-sidebar-content">
+                <div class="admin-mobile-avatar">
+                    {{ inizialiAdmin }}
+                </div>
+            </header>
 
-                <span class="admin-menu-heading">MENU PRINCIPALE</span>
+            <!-- SIDEBAR DESKTOP -->
+            <aside class="admin-sidebar">
 
-                <nav class="admin-menu">
-
-                    <router-link
-                        v-for="voce in vociMenu"
-                        :key="voce.rotta"
-                        :to="voce.rotta"
-                        class="admin-menu-link"
-                        :class="{ 'admin-menu-link-active': $route.path === voce.rotta }"
-                    >
-                        <span class="admin-menu-icon">{{ voce.icona }}</span>
-                        <span>{{ voce.nome }}</span>
+                <div class="admin-sidebar-header">
+                    <router-link to="/admin" class="admin-logo">
+                        <span class="admin-logo-symbol">◈</span>
+                        <span>UniTrip</span>
                     </router-link>
 
-                </nav>
-
-            </div>
-
-            <!-- PROFILO E LOGOUT -->
-            <div class="admin-sidebar-footer">
-
-                <div class="admin-profile">
-                    <div class="admin-avatar">
-                        {{ inizialiAdmin }}
-                    </div>
-
-                    <div class="admin-profile-info">
-                        <span class="admin-profile-name">{{ nomeAdmin }}</span>
-                        <span class="admin-profile-role">Amministratore</span>
-                    </div>
+                    <span class="admin-area-label">ADMINISTRATION</span>
                 </div>
 
-                <button class="admin-logout" @click="esci">
-                    <span class="admin-logout-icon">↪</span>
-                    <span>Esci dall'account</span>
-                </button>
+                <div class="admin-sidebar-content">
 
-            </div>
+                    <span class="admin-menu-heading">MENU PRINCIPALE</span>
 
-        </aside>
+                    <nav class="admin-menu">
+                        <router-link
+                            v-for="voce in vociMenu"
+                            :key="voce.rotta"
+                            :to="voce.rotta"
+                            class="admin-menu-link"
+                            :class="{ 'admin-menu-link-active': $route.path === voce.rotta }"
+                        >
+                            <span class="admin-menu-icon">{{ voce.icona }}</span>
+                            <span>{{ voce.nome }}</span>
+                        </router-link>
+                    </nav>
+
+                </div>
+
+                <div class="admin-sidebar-footer">
+
+                    <div class="admin-profile">
+                        <div class="admin-avatar">
+                            {{ inizialiAdmin }}
+                        </div>
+
+                        <div class="admin-profile-info">
+                            <span class="admin-profile-name">{{ nomeAdmin }}</span>
+                            <span class="admin-profile-role">Amministratore</span>
+                        </div>
+                    </div>
+
+                    <button class="admin-logout" @click="esci">
+                        <span class="admin-logout-icon">↪</span>
+                        <span>Esci dall'account</span>
+                    </button>
+
+                </div>
+
+            </aside>
+
+        </div>
     `
 };

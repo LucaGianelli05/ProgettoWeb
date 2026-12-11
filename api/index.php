@@ -12,6 +12,8 @@ require_once __DIR__ . '/../controllers/CategoriaController.php';
 require_once __DIR__ . '/../controllers/ViaggioController.php';
 require_once __DIR__ . '/../controllers/IscrizioneController.php';
 require_once __DIR__ . '/../controllers/UtenteController.php';
+require_once __DIR__ . '/../repositories/AdminRepository.php';
+require_once __DIR__ . '/../controllers/AdminController.php';
 
 // Sessione PHP: il cookie non e' leggibile da JavaScript (httponly)
 // e non viene inviato dalle richieste che partono da altri siti (samesite).
@@ -49,6 +51,8 @@ $categoriaController = new CategoriaController(new CategoriaRepository($db));
 $viaggioController = new ViaggioController($viaggioRepository, $iscrizioneRepository);
 $iscrizioneController = new IscrizioneController($iscrizioneRepository, $viaggioRepository);
 $utenteController = new UtenteController($utenteRepository, $viaggioRepository);
+
+$adminController = new AdminController(new AdminRepository($db));
 
 // --- Routing: la coppia metodo + percorso sceglie il metodo del controller ---
 try {
@@ -104,6 +108,10 @@ try {
         $idUtente = (int) $matches[2];
         if ($method === 'PUT') $iscrizioneController->decidi($id, $idUtente);
         else metodoNonConsentito('PUT');
+
+    } elseif ($resource === 'admin/dashboard') {
+        if ($method === 'GET') $adminController->dashboard();
+        else metodoNonConsentito('GET');
 
     } else {
         ResponseHelper::error('Endpoint non trovato', 404);

@@ -110,6 +110,70 @@ CREATE TABLE notifica (
   INDEX idx_notifica_utente (id_utente, letta)
 ) ENGINE=InnoDB;
 
+CREATE TABLE segnalazione (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+
+    id_segnalante INT UNSIGNED NOT NULL,
+    id_utente_segnalato INT UNSIGNED NULL,
+    id_viaggio INT UNSIGNED NULL,
+
+    motivo ENUM(
+        'comportamento_inappropriato',
+        'contenuto_inappropriato',
+        'informazioni_false',
+        'spam',
+        'altro'
+    ) NOT NULL,
+
+    descrizione TEXT NOT NULL,
+
+    stato ENUM(
+        'aperta',
+        'in_esame',
+        'risolta',
+        'archiviata'
+    ) NOT NULL DEFAULT 'aperta',
+
+    id_admin_gestore INT UNSIGNED NULL,
+    nota_amministratore TEXT NULL,
+
+    data_creazione DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    data_aggiornamento DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+        ON UPDATE CURRENT_TIMESTAMP,
+    data_chiusura DATETIME NULL,
+
+    CONSTRAINT fk_seg_segnalante
+        FOREIGN KEY (id_segnalante)
+        REFERENCES utente(id) ON DELETE CASCADE,
+
+    CONSTRAINT fk_seg_utente
+        FOREIGN KEY (id_utente_segnalato)
+        REFERENCES utente(id) ON DELETE CASCADE,
+
+    CONSTRAINT fk_seg_viaggio
+        FOREIGN KEY (id_viaggio)
+        REFERENCES viaggio(id) ON DELETE CASCADE,
+
+    CONSTRAINT fk_seg_admin
+        FOREIGN KEY (id_admin_gestore)
+        REFERENCES utente(id) ON DELETE SET NULL,
+
+    CONSTRAINT ck_seg_destinatario CHECK (
+        (id_utente_segnalato IS NOT NULL AND id_viaggio IS NULL)
+        OR
+        (id_utente_segnalato IS NULL AND id_viaggio IS NOT NULL)
+    ),
+
+    CONSTRAINT ck_seg_no_autosegnalazione CHECK (
+        id_utente_segnalato IS NULL
+        OR id_utente_segnalato <> id_segnalante
+    ),
+
+    INDEX idx_seg_stato (stato),
+    INDEX idx_seg_data (data_creazione)
+) ENGINE=InnoDB;
+
+
 -- Trigger
 DELIMITER $$
 
