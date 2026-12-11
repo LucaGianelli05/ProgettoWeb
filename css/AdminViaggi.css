@@ -1,0 +1,460 @@
+.admin-viaggi {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 36px 40px 50px;
+    color: #252525;
+}
+
+/* Intestazione */
+
+.admin-viaggi .admin-page-header {
+    margin-bottom: 30px;
+}
+
+.admin-viaggi .admin-eyebrow {
+    display: block;
+    margin-bottom: 9px;
+    color: #8d745e;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.7px;
+}
+
+.admin-viaggi .admin-page-header h1 {
+    margin: 0;
+    font-size: 32px;
+    font-weight: 650;
+    letter-spacing: -0.8px;
+}
+
+.admin-viaggi .admin-page-header p {
+    margin: 9px 0 0;
+    color: #777;
+    font-size: 14px;
+}
+
+/* ================================
+   STATISTICHE
+================================ */
+
+.admin-viaggi .admin-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 32px;
+}
+
+.admin-viaggi .admin-stat-card {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-height: 105px;
+    padding: 20px;
+    background: #fff;
+    border: 1px solid #ededed;
+    border-radius: 13px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.025);
+}
+
+.admin-viaggi .admin-stat-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 43px;
+    height: 43px;
+    border-radius: 11px;
+    background: #f4f1ed;
+    color: #8d745e;
+    font-size: 21px;
+}
+
+.admin-viaggi .admin-stat-card div:last-child {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.admin-viaggi .admin-stat-card span {
+    color: #777;
+    font-size: 12px;
+}
+
+.admin-viaggi .admin-stat-card strong {
+    color: #252525;
+    font-size: 25px;
+    font-weight: 650;
+}
+
+/* ================================
+   MESSAGGI
+================================ */
+
+.admin-viaggi .admin-alert {
+    padding: 13px 16px;
+    margin-bottom: 20px;
+    border-radius: 9px;
+    font-size: 13px;
+}
+
+.admin-viaggi .admin-alert-error {
+    color: #a33b35;
+    background: #fff0ef;
+    border: 1px solid #f3d4d1;
+}
+
+.admin-viaggi .admin-alert-success {
+    color: #39744c;
+    background: #eff8f1;
+    border: 1px solid #d6eadb;
+}
+
+/* ================================
+   SEZIONE CONTENUTO
+================================ */
+
+.admin-viaggi .admin-content-section {
+    padding: 25px;
+    background: #fff;
+    border: 1px solid #ededed;
+    border-radius: 13px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.025);
+}
+
+.admin-viaggi .admin-section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 23px;
+}
+
+.admin-viaggi .admin-section-heading h2 {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 650;
+}
+
+.admin-viaggi .admin-section-heading p {
+    margin: 6px 0 0;
+    color: #888;
+    font-size: 12px;
+}
+
+/* ================================
+   FILTRI
+================================ */
+
+.admin-viaggi .admin-filters {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 22px;
+}
+
+.admin-viaggi .admin-search {
+    flex: 1;
+    min-width: 180px;
+}
+
+.admin-viaggi .admin-filters input,
+.admin-viaggi .admin-filters select {
+    height: 42px;
+    padding: 0 13px;
+    background: #fff;
+    border: 1px solid #e6e6e6;
+    border-radius: 8px;
+    color: #333;
+    font-family: inherit;
+    font-size: 12px;
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+.admin-viaggi .admin-filters input {
+    width: 100%;
+}
+
+.admin-viaggi .admin-filters select {
+    min-width: 145px;
+    cursor: pointer;
+}
+
+.admin-viaggi .admin-filters input:focus,
+.admin-viaggi .admin-filters select:focus {
+    border-color: #aa927b;
+}
+
+.admin-viaggi .admin-filters input::placeholder {
+    color: #aaa;
+}
+
+.admin-viaggi .admin-filter-reset {
+    height: 42px;
+    padding: 0 15px;
+    background: #f4f1ed;
+    border: 1px solid #eee8e1;
+    border-radius: 8px;
+    color: #806b56;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.admin-viaggi .admin-filter-reset:hover {
+    background: #ebe4dc;
+}
+
+/* ================================
+   TABELLA
+================================ */
+
+.admin-viaggi .admin-table-container {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.admin-viaggi .admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.admin-viaggi .admin-table th {
+    padding: 14px 13px;
+    background: #f8f7f5;
+    color: #777;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.admin-viaggi .admin-table th:first-child {
+    border-radius: 7px 0 0 7px;
+}
+
+.admin-viaggi .admin-table th:last-child {
+    border-radius: 0 7px 7px 0;
+}
+
+.admin-viaggi .admin-table td {
+    padding: 17px 13px;
+    border-bottom: 1px solid #f0f0f0;
+    color: #555;
+    font-size: 12px;
+    vertical-align: middle;
+}
+
+.admin-viaggi .admin-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.admin-viaggi .admin-table tbody tr:hover {
+    background: #fdfcfb;
+}
+
+/* Informazioni viaggio */
+
+.admin-viaggi .admin-trip-info {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 155px;
+}
+
+.admin-viaggi .admin-trip-info strong {
+    color: #292929;
+    font-size: 13px;
+    font-weight: 650;
+}
+
+.admin-viaggi .admin-trip-info span {
+    color: #777;
+}
+
+.admin-viaggi .admin-trip-info small {
+    color: #a08a75;
+    font-size: 10px;
+}
+
+/* Date */
+
+.admin-viaggi .admin-trip-dates {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    white-space: nowrap;
+}
+
+/* ================================
+   STATO VIAGGIO
+================================ */
+
+.admin-viaggi .admin-status {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 650;
+    white-space: nowrap;
+}
+
+.admin-viaggi .status-attivo {
+    color: #39744c;
+    background: #edf6ef;
+}
+
+.admin-viaggi .status-annullato {
+    color: #a33b35;
+    background: #fff0ef;
+}
+
+.admin-viaggi .status-nascosto {
+    color: #806b56;
+    background: #f3eee8;
+}
+
+/* ================================
+   AZIONI
+================================ */
+
+.admin-viaggi .admin-trip-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
+    min-width: 125px;
+}
+
+.admin-viaggi .admin-action-button {
+    padding: 7px 10px;
+    background: #f4f1ed;
+    border: 1px solid #eee8e1;
+    border-radius: 6px;
+    color: #806b56;
+    font-family: inherit;
+    font-size: 10px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.admin-viaggi .admin-action-button:hover {
+    background: #ebe4dc;
+}
+
+.admin-viaggi .admin-action-danger {
+    color: #a33b35;
+    background: #fff3f2;
+    border-color: #f4dfdc;
+}
+
+.admin-viaggi .admin-action-danger:hover {
+    background: #ffe6e3;
+}
+
+.admin-viaggi .admin-no-actions {
+    color: #aaa;
+    font-size: 11px;
+}
+
+/* ================================
+   CARICAMENTO E STATO VUOTO
+================================ */
+
+.admin-viaggi .admin-loading,
+.admin-viaggi .admin-empty {
+    padding: 45px 20px;
+    color: #888;
+    text-align: center;
+    font-size: 13px;
+}
+
+.admin-viaggi .admin-empty h3 {
+    margin: 0 0 8px;
+    color: #333;
+    font-size: 16px;
+}
+
+.admin-viaggi .admin-empty p {
+    margin: 0;
+    font-size: 12px;
+}
+
+/* ================================
+   RESPONSIVE
+================================ */
+
+@media (max-width: 1100px) {
+    .admin-viaggi .admin-stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .admin-viaggi .admin-filters {
+        flex-wrap: wrap;
+    }
+
+    .admin-viaggi .admin-search {
+        flex-basis: 100%;
+    }
+}
+
+@media (max-width: 700px) {
+    .admin-viaggi {
+        padding: 25px 16px 35px;
+    }
+
+    .admin-viaggi .admin-page-header h1 {
+        font-size: 26px;
+    }
+
+    .admin-viaggi .admin-stats-grid {
+        gap: 10px;
+    }
+
+    .admin-viaggi .admin-stat-card {
+        min-height: 90px;
+        padding: 13px;
+        gap: 10px;
+    }
+
+    .admin-viaggi .admin-stat-icon {
+        width: 36px;
+        height: 36px;
+        font-size: 17px;
+    }
+
+    .admin-viaggi .admin-stat-card strong {
+        font-size: 21px;
+    }
+
+    .admin-viaggi .admin-stat-card span {
+        font-size: 11px;
+    }
+
+    .admin-viaggi .admin-content-section {
+        padding: 17px 13px;
+    }
+
+    .admin-viaggi .admin-filters {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .admin-viaggi .admin-search {
+        width: 100%;
+    }
+
+    .admin-viaggi .admin-filters select,
+    .admin-viaggi .admin-filter-reset {
+        width: 100%;
+    }
+
+    .admin-viaggi .admin-table {
+        min-width: 950px;
+    }
+}

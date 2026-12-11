@@ -126,6 +126,16 @@ try {
         if ($method === 'PUT') $adminController->aggiornaStato($id);
         else metodoNonConsentito('PUT');
 
+    } elseif ($resource === 'admin/viaggi') {
+        if ($method === 'GET') $adminController->viaggi();
+        else metodoNonConsentito('GET');
+
+    } elseif (preg_match('#^admin/viaggi/(\d+)/stato$#', $resource, $matches)) {
+        $id = (int) $matches[1];
+
+        if ($method === 'PUT') $adminController->aggiornaStatoViaggio($id);
+        else metodoNonConsentito('PUT');
+
     } else {
         ResponseHelper::error('Endpoint non trovato', 404);
     }

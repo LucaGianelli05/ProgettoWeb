@@ -110,4 +110,87 @@ class AdminController
             'stato' => $stato
         ]);
     }
+
+    // GET /api/admin/viaggi
+    public function viaggi() {
+        if (!$this->verificaAdmin()) {
+            return;
+        }
+
+        $ricerca = trim($_GET['ricerca'] ?? '');
+        $stato = $_GET['stato'] ?? '';
+        $categoria = trim($_GET['categoria'] ?? '');
+
+        if (!in_array($stato, ['', 'attivo', 'annullato', 'nascosto'], true)) {
+            ResponseHelper::error('Filtro stato non valido', 400);
+            return;
+        }
+
+        ResponseHelper::json([
+            'statistiche' => $this->repository->getStatisticheViaggiAdmin(),
+            'viaggi' => $this->repository->getViaggiAdmin(
+                $ricerca,
+                $stato,
+                $categoria
+            )
+        ]);
+    }
+
+    // PUT /api/admin/viaggi/{id}/stato
+    public function aggiornaStatoViaggio($id) {
+        if (!$this->verificaAdmin()) {
+            return;
+        }
+
+        $data = RequestHelper::jsonBody();
+
+        if ($data === null) {
+            ResponseHelper::error('Dati non validi', 400);
+            return;
+        }
+
+        $stato = $data['stato'] ?? null;
+        $motivo = trim($data['motivo'] ?? '');
+
+        if (!in_array($stato, ['attivo', 'annullato', 'nascosto'], true)) {
+            ResponseHelper::error('Stato del viaggio non valido', 400);
+            return;
+        }
+
+        // Il motivo è obbligatorio per annullare un viaggio
+        if ($stato === 'annullato' && $motivo === '') {
+            ResponseHelper::error('Inserisci il motivo dell\'annullamento', 400);
+            return;
+        }
+
+        if (strlen($motivo) > 200) {
+            ResponseHelper::error('Il motivo non può superare 200 caratteri', 400);
+            return;
+        }
+
+        $viaggio = $this->repository->getViaggioByIdAdmin($id);
+
+        if ($viaggio === null) {
+            ResponseHelper::error('Viaggio non trovato', 404);
+            return;
+        }
+
+        // Il motivo viene conservato solo se il viaggio è annullato
+        if ($stato !== 'annullato') {
+            $motivo = null;
+        }
+
+        $this->repository->aggiornaStatoViaggio(
+            $id,
+            $stato,
+            $motivo
+        );
+
+        ResponseHelper::json([
+            'messaggio' => 'Stato del viaggio aggiornato',
+            'id' => (int) $id,
+            'stato' => $stato,
+            'motivo_annullamento' => $motivo
+        ]);
+    }
 }
