@@ -22,6 +22,24 @@ class AuthHelper
         return (int) $utente['id'];
     }
 
+    // Verifica che l'utente collegato alla sessione sia un amministratore.
+    public static function richiediAdmin()
+    {
+        $utente = self::utente();
+
+        // Se non è autenticato, restituisce 401.
+        if ($utente === null) {
+            ResponseHelper::error('Autenticazione richiesta', 401);
+            exit;
+        }
+
+        // Se è autenticato ma non è amministratore, restituisce 403.
+        if (!isset($utente['ruolo']) || $utente['ruolo'] !== 'admin') {
+            ResponseHelper::error('Permessi insufficienti', 403);
+            exit;
+        }
+    }
+
     public static function accedi($utente)
     {
         session_regenerate_id(true);   // nuovo identificativo di sessione dopo il login
