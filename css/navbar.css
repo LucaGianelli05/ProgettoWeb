@@ -64,6 +64,10 @@
 
 /* PROFILO UTENTE */
 
+.profile-menu {
+    position: relative;
+}
+
 .profile-link {
     width: 36px;
     height: 36px;
@@ -71,6 +75,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
+    border: none;
     border-radius: 50%;
     background-color: var(--color-primary-light);
     color: var(--color-primary);
@@ -81,6 +86,40 @@
 .profile-link:hover {
     background-color: var(--color-primary);
     color: var(--color-white);
+}
+
+/* MENU A TENDINA (profilo + logout) */
+
+.profile-dropdown {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    min-width: 170px;
+    padding: 6px;
+    list-style: none;
+    background-color: var(--color-white);
+    border: 1px solid var(--color-light-gray);
+    border-radius: var(--radius-small);
+    box-shadow: var(--shadow-light);
+}
+
+.profile-dropdown a,
+.profile-dropdown button {
+    display: block;
+    width: 100%;
+    padding: 9px 12px;
+    border: none;
+    border-radius: 6px;
+    background: none;
+    text-align: left;
+    font-size: 13px;
+    color: var(--color-dark);
+}
+
+.profile-dropdown a:hover,
+.profile-dropdown button:hover {
+    background-color: var(--color-primary-light);
+    color: var(--color-primary);
 }
 
 

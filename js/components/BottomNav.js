@@ -1,6 +1,12 @@
+import { auth } from '../auth.js';
+
 export default {
+    data() {
+        return { auth: auth };
+    },
+
     template: `
-        <footer class="bottom-nav">
+        <footer class="bottom-nav" v-if="auth.utente">
 
             <router-link to="/esplora">
                 <span class="nav-icon">⌕</span>

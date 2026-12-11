@@ -179,6 +179,12 @@
     font-weight: 500;
 }
 
+.successo {
+    color: var(--color-success);
+    font-size: 12px;
+    font-weight: 500;
+}
+
 .password-container {
     position: relative;
     display: flex;

@@ -1,14 +1,26 @@
-import { auth } from '../auth.js';
+import { auth, logout } from '../auth.js';
 
 export default {
     data() {
-        return { auth: auth };
+        return { auth: auth, menuAperto: false };
     },
 
     computed: {
-        // Iniziali dell'utente loggato, es. "MR"
         iniziali() {
             return (this.auth.utente.nome.charAt(0) + this.auth.utente.cognome.charAt(0)).toUpperCase();
+        }
+    },
+
+    watch: {
+        // chiude il menu quando si cambia pagina
+        '$route'() { this.menuAperto = false; }
+    },
+
+    methods: {
+        async esci() {
+            this.menuAperto = false;
+            await logout();
+            this.$router.push('/');
         }
     },
 
@@ -20,36 +32,31 @@ export default {
                 UNITRIP.
             </router-link>
 
-            <nav class="navbar-links">
-
-                <router-link to="/esplora">
-                    Esplora viaggi
-                </router-link>
-
-                <router-link to="/crea-viaggio">
-                    Crea viaggio
-                </router-link>
-
-                <router-link to="/i-miei-viaggi">
-                    I miei viaggi
-                </router-link>
-
+            <nav class="navbar-links" v-if="auth.utente">
+                <router-link to="/esplora">Esplora viaggi</router-link>
+                <router-link to="/crea-viaggio">Crea viaggio</router-link>
+                <router-link to="/i-miei-viaggi">I miei viaggi</router-link>
             </nav>
 
-            <!-- PROFILO: solo se l'utente ha fatto il login -->
-            <router-link
-                v-if="auth.utente"
-                to="/profilo"
-                class="profile-link"
-                aria-label="Il mio profilo">
-                {{ iniziali }}
-            </router-link>
+            <div class="profile-menu" v-if="auth.utente">
+                <button
+                    type="button"
+                    class="profile-link"
+                    aria-label="Menu utente"
+                    aria-haspopup="true"
+                    aria-controls="menu-utente"
+                    :aria-expanded="menuAperto"
+                    @click="menuAperto = !menuAperto">
+                    {{ iniziali }}
+                </button>
 
-            <!-- ACCEDI / REGISTRATI SOLO PER I VISITATORI -->
-            <router-link
-                v-else
-                to="/login"
-                class="login-link">
+                <ul id="menu-utente" class="profile-dropdown" v-show="menuAperto">
+                    <li><router-link to="/profilo">Il mio profilo</router-link></li>
+                    <li><button type="button" @click="esci">Esci</button></li>
+                </ul>
+            </div>
+
+            <router-link v-else to="/login" class="login-link">
                 Accedi / Registrati
             </router-link>
 

@@ -11,7 +11,8 @@ export default {
             accettaRegole: false,
             mostraPassword: false,
             occupato: false,
-            errori: {}
+            errori: {},
+            successo: ''
         };
     },
 
@@ -26,6 +27,7 @@ export default {
             this.modalita = modalita;
             this.mostraPassword = false;
             this.errori = {};
+            this.successo = '';
         },
 
         // aria-describedby deve puntare solo a id esistenti: gli id falsi vengono scartati
@@ -69,6 +71,7 @@ export default {
             try {
                 if (this.isLogin) {
                     await login(this.email.trim(), this.password);
+                    this.$router.push(this.$route.query.redirect || '/esplora');
                 } else {
                     await registra({
                         nome: this.nome.trim(),
@@ -77,8 +80,11 @@ export default {
                         password: this.password,
                         accettaRegole: this.accettaRegole
                     });
+                    // niente accesso automatico: si torna al form di login
+                    this.cambiaModalita('login');
+                    this.password = '';
+                    this.successo = 'Registrazione completata. Ora accedi con le tue credenziali.';
                 }
-                this.$router.push(this.$route.query.redirect || '/esplora');
             } catch (e) {
                 // errori per campo dal server (es. email gia' registrata), altrimenti messaggio generale
                 this.errori = e.campi ? { ...e.campi } : { generale: e.message };
@@ -209,6 +215,7 @@ export default {
                         <p id="regole-errore" class="errore" role="alert" v-if="errori.regole">{{ errori.regole }}</p>
                     </div>
 
+                    <p class="successo form-group" role="status" v-if="successo">{{ successo }}</p>
                     <p class="errore form-group" role="alert" v-if="errori.generale">{{ errori.generale }}</p>
 
                     <button type="submit" class="auth-submit" :disabled="occupato">

@@ -60,7 +60,6 @@ class AuthController
         $id = $this->repository->create($nome, $cognome, $email, $hash);
 
         $utente = $this->repository->findById($id);
-        AuthHelper::accedi($utente);   // dopo la registrazione l'utente e' gia' loggato
         ResponseHelper::json($utente, 201);
     }
 

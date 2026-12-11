@@ -8,7 +8,7 @@ export async function login(email, password) {
 }
 
 export async function registra(dati) {
-    auth.utente = await richiestaAPI('auth/register', jsonOptions('POST', dati));
+    await richiestaAPI('auth/register', jsonOptions('POST', dati));
 }
 
 export async function logout() {

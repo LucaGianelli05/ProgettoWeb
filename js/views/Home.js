@@ -25,18 +25,6 @@ export default {
                         da vivere insieme.
                     </p>
 
-                    <div class="home-actions">
-
-                        <router-link to="/esplora" class="home-button-primary">
-                            Esplora i viaggi
-                        </router-link>
-
-                        <router-link to="/crea-viaggio" class="home-button-secondary">
-                            Organizza un viaggio
-                        </router-link>
-
-                    </div>
-
                 </div>
 
                 <!-- ILLUSTRAZIONE (solo decorativa) -->
