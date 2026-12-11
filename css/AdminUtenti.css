@@ -1,0 +1,643 @@
+.admin-utenti {
+    width: 100%;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 36px 40px 50px;
+    color: #252525;
+}
+
+/* HEADER */
+
+.utenti-header {
+    margin-bottom: 32px;
+}
+
+.utenti-eyebrow {
+    display: block;
+    margin-bottom: 9px;
+    color: #929292;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.8px;
+}
+
+.utenti-header h1 {
+    margin: 0;
+    font-size: 32px;
+    font-weight: 700;
+    letter-spacing: -0.8px;
+}
+
+.utenti-header p {
+    margin: 9px 0 0;
+    color: #858585;
+    font-size: 14px;
+}
+
+/* STATISTICHE */
+
+.utenti-statistiche {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 30px;
+}
+
+.utenti-stat-card {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-width: 0;
+    padding: 22px;
+    border: 1px solid #ededed;
+    border-radius: 13px;
+    background: #fff;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.025);
+}
+
+.utenti-stat-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 43px;
+    height: 43px;
+    flex-shrink: 0;
+    border-radius: 11px;
+    background: #f4f1ed;
+    color: #8d745e;
+    font-size: 18px;
+}
+
+.utenti-stat-icon.attivi {
+    background: #eaf4ed;
+    color: #39734b;
+}
+
+.utenti-stat-icon.bloccati {
+    background: #fbeeee;
+    color: #a64c4c;
+}
+
+.utenti-stat-card span {
+    display: block;
+    margin-bottom: 6px;
+    color: #888;
+    font-size: 12px;
+}
+
+.utenti-stat-card strong {
+    color: #252525;
+    font-size: 26px;
+    font-weight: 700;
+}
+
+/* RICERCA E FILTRI */
+
+.utenti-filtri {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    margin-bottom: 22px;
+}
+
+.utenti-ricerca {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+    max-width: 600px;
+    padding: 0 14px;
+    border: 1px solid #e8e8e8;
+    border-radius: 9px;
+    background: white;
+}
+
+.utenti-ricerca > i {
+    color: #999;
+    font-size: 14px;
+}
+
+.utenti-ricerca input {
+    width: 100%;
+    min-width: 0;
+    padding: 13px 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: #333;
+    font-family: inherit;
+    font-size: 12px;
+}
+
+.utenti-ricerca input::placeholder {
+    color: #aaa;
+}
+
+.utenti-ricerca button {
+    padding: 9px 15px;
+    border: none;
+    border-radius: 7px;
+    background: #8d745e;
+    color: white;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.utenti-ricerca button:hover {
+    background: #75604e;
+}
+
+.utenti-filtro-ruolo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.utenti-filtro-ruolo label {
+    color: #777;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.utenti-filtro-ruolo select {
+    min-width: 155px;
+    padding: 11px 12px;
+    border: 1px solid #e8e8e8;
+    border-radius: 8px;
+    outline: none;
+    background: white;
+    color: #444;
+    font-family: inherit;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+/* MESSAGGI */
+
+.utenti-messaggio {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 18px;
+    padding: 13px 16px;
+    border-radius: 9px;
+    font-size: 12px;
+}
+
+.utenti-messaggio.errore {
+    border: 1px solid #f0dada;
+    background: #fff8f8;
+    color: #a64c4c;
+}
+
+.utenti-messaggio.successo {
+    border: 1px solid #dcebdd;
+    background: #f2faf3;
+    color: #39734b;
+}
+
+/* CONTENITORE TABELLA */
+
+.utenti-tabella-container {
+    overflow: hidden;
+    border: 1px solid #ededed;
+    border-radius: 13px;
+    background: white;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.025);
+}
+
+.utenti-tabella-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 23px 25px;
+    border-bottom: 1px solid #eee;
+}
+
+.utenti-tabella-header > div {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.utenti-tabella-header h2 {
+    margin: 0;
+    color: #292929;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.utenti-tabella-header span {
+    padding: 6px 10px;
+    border-radius: 20px;
+    background: #f5f3f0;
+    color: #806b57;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+/* TABELLA */
+
+.utenti-tabella-scroll {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.utenti-tabella {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.utenti-tabella th {
+    padding: 15px 18px;
+    background: #fafafa;
+    color: #888;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.utenti-tabella td {
+    padding: 15px 18px;
+    border-top: 1px solid #f0f0f0;
+    color: #666;
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+.utenti-tabella tbody tr {
+    transition: background 0.2s;
+}
+
+.utenti-tabella tbody tr:hover {
+    background: #fcfbfa;
+}
+
+/* IDENTITÀ UTENTE */
+
+.utente-identita {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.utente-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: #f4f1ed;
+    color: #8d745e;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.utente-identita strong {
+    color: #333;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* RUOLO */
+
+.utente-ruolo {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.utente-ruolo.studente {
+    background: #f1f1f1;
+    color: #666;
+}
+
+.utente-ruolo.admin {
+    background: #f5f0e9;
+    color: #806b57;
+}
+
+/* STATO ACCOUNT */
+
+.utente-stato {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.stato-punto {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+}
+
+.utente-stato.attivo {
+    color: #39734b;
+}
+
+.utente-stato.attivo .stato-punto {
+    background: #57996b;
+}
+
+.utente-stato.bloccato {
+    color: #a64c4c;
+}
+
+.utente-stato.bloccato .stato-punto {
+    background: #c76b6b;
+}
+
+/* AZIONI */
+
+.utente-azione {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 11px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    font-family: inherit;
+    font-size: 10px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s;
+}
+
+.utente-azione.azione-blocca {
+    border-color: #f0dede;
+    background: #fff8f8;
+    color: #a64c4c;
+}
+
+.utente-azione.azione-blocca:hover {
+    background: #fbeeee;
+}
+
+.utente-azione.azione-attiva {
+    border-color: #dcebdd;
+    background: #f2faf3;
+    color: #39734b;
+}
+
+.utente-azione.azione-attiva:hover {
+    background: #eaf4ed;
+}
+
+.utente-azione:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.utente-non-modificabile {
+    color: #aaa;
+    font-size: 10px;
+}
+
+/* CARICAMENTO E TABELLA VUOTA */
+
+.utenti-loading,
+.utenti-vuoto {
+    padding: 50px 20px;
+    color: #999;
+    text-align: center;
+    font-size: 13px;
+}
+
+.utenti-loading i,
+.utenti-vuoto > i {
+    display: block;
+    margin-bottom: 13px;
+    font-size: 25px;
+    color: #b6a18d;
+}
+
+.utenti-vuoto h3 {
+    margin: 0 0 7px;
+    color: #444;
+    font-size: 15px;
+}
+
+.utenti-vuoto p {
+    margin: 0;
+    color: #999;
+    font-size: 12px;
+}
+
+/* FINESTRA DI CONFERMA */
+
+.utenti-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(0, 0, 0, 0.4);
+}
+
+.utenti-modal {
+    width: 100%;
+    max-width: 410px;
+    padding: 30px;
+    border-radius: 15px;
+    background: white;
+    box-shadow: 0 15px 50px rgba(0, 0, 0, 0.15);
+    text-align: center;
+}
+
+.utenti-modal-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 50px;
+    height: 50px;
+    margin: 0 auto 17px;
+    border-radius: 13px;
+    background: #f4f1ed;
+    color: #8d745e;
+    font-size: 21px;
+}
+
+.utenti-modal h2 {
+    margin: 0 0 11px;
+    color: #292929;
+    font-size: 19px;
+}
+
+.utenti-modal p {
+    margin: 0;
+    color: #888;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.utenti-modal p strong {
+    color: #444;
+}
+
+.utenti-modal-azioni {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 25px;
+}
+
+.utenti-modal-azioni button {
+    min-width: 110px;
+    padding: 11px 17px;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.modal-annulla {
+    border: 1px solid #e5e5e5;
+    background: white;
+    color: #555;
+}
+
+.modal-conferma {
+    border: 1px solid #8d745e;
+    background: #8d745e;
+    color: white;
+}
+
+.modal-conferma:hover {
+    background: #75604e;
+}
+
+.utenti-modal-azioni button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 1000px) {
+    .utenti-statistiche {
+        gap: 13px;
+    }
+
+    .utenti-stat-card {
+        padding: 17px;
+    }
+
+    .utenti-tabella th,
+    .utenti-tabella td {
+        padding: 14px;
+    }
+}
+
+@media (max-width: 768px) {
+    .admin-utenti {
+        padding: 28px 22px 40px;
+    }
+
+    .utenti-header h1 {
+        font-size: 27px;
+    }
+
+    .utenti-stat-card {
+        gap: 11px;
+        padding: 15px;
+    }
+
+    .utenti-stat-card strong {
+        font-size: 23px;
+    }
+
+    .utenti-stat-icon {
+        width: 37px;
+        height: 37px;
+        font-size: 16px;
+    }
+
+    .utenti-filtri {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .utenti-ricerca {
+        max-width: none;
+    }
+
+    .utenti-filtro-ruolo {
+        justify-content: flex-end;
+    }
+}
+
+@media (max-width: 480px) {
+    .admin-utenti {
+        padding: 23px 15px 35px;
+    }
+
+    .utenti-header h1 {
+        font-size: 25px;
+    }
+
+    .utenti-header p {
+        max-width: 280px;
+        line-height: 1.5;
+    }
+
+    .utenti-statistiche {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .utenti-stat-card {
+        padding: 15px 17px;
+    }
+
+    .utenti-stat-icon {
+        width: 38px;
+        height: 38px;
+    }
+
+    .utenti-stat-card strong {
+        font-size: 22px;
+    }
+
+    .utenti-ricerca {
+        gap: 8px;
+        padding: 0 10px;
+    }
+
+    .utenti-ricerca input {
+        font-size: 11px;
+    }
+
+    .utenti-ricerca button {
+        padding: 9px 10px;
+    }
+
+    .utenti-tabella-header {
+        padding: 19px;
+    }
+
+    .utenti-tabella-header h2 {
+        font-size: 15px;
+    }
+
+    .utenti-modal {
+        padding: 25px 20px;
+    }
+}

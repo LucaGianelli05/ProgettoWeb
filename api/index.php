@@ -52,7 +52,10 @@ $viaggioController = new ViaggioController($viaggioRepository, $iscrizioneReposi
 $iscrizioneController = new IscrizioneController($iscrizioneRepository, $viaggioRepository);
 $utenteController = new UtenteController($utenteRepository, $viaggioRepository);
 
-$adminController = new AdminController(new AdminRepository($db));
+$adminController = new AdminController(
+    new AdminRepository($db),
+    $utenteRepository
+);
 
 // --- Routing: la coppia metodo + percorso sceglie il metodo del controller ---
 try {
@@ -112,6 +115,16 @@ try {
     } elseif ($resource === 'admin/dashboard') {
         if ($method === 'GET') $adminController->dashboard();
         else metodoNonConsentito('GET');
+
+    } elseif ($resource === 'admin/utenti') {
+        if ($method === 'GET') $adminController->utenti();
+        else metodoNonConsentito('GET');
+
+    } elseif (preg_match('#^admin/utenti/(\d+)/stato$#', $resource, $matches)) {
+        $id = (int) $matches[1];
+
+        if ($method === 'PUT') $adminController->aggiornaStato($id);
+        else metodoNonConsentito('PUT');
 
     } else {
         ResponseHelper::error('Endpoint non trovato', 404);

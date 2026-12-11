@@ -100,4 +100,65 @@ class UtenteRepository
             throw $e;
         }
     }
+
+
+    // Recupera gli utenti per la schermata amministrativa
+    public function getUtentiAdmin($ricerca = '', $ruolo = '')
+    {
+        $sql = "
+            SELECT
+                id,
+                nome,
+                cognome,
+                email,
+                corso,
+                anno,
+                ruolo,
+                stato
+            FROM utente
+            WHERE (
+                ? = ''
+                OR nome LIKE ?
+                OR cognome LIKE ?
+                OR email LIKE ?
+            )
+            AND (? = '' OR ruolo = ?)
+            ORDER BY cognome ASC, nome ASC
+        ";
+
+        $stmt = $this->db->prepare($sql);
+
+        $termine = '%' . $ricerca . '%';
+
+        $stmt->bind_param(
+            'ssssss',
+            $ricerca,
+            $termine,
+            $termine,
+            $termine,
+            $ruolo,
+            $ruolo
+        );
+
+        $stmt->execute();
+
+        $utenti = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+
+        $stmt->close();
+
+        return $utenti;
+    }
+
+    // Aggiorna lo stato di un account
+    public function aggiornaStato($id, $stato)
+    {
+        $stmt = $this->db->prepare(
+            'UPDATE utente SET stato = ? WHERE id = ?'
+        );
+
+        $stmt->bind_param('si', $stato, $id);
+        $stmt->execute();
+
+        $stmt->close();
+    }
 }

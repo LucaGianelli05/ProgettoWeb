@@ -204,3 +204,26 @@ export function salvaProfilo(dati) {
 export function caricaDashboardAdmin() {
     return richiestaAPI('admin/dashboard');
 }
+
+
+// ---------------------------------------------------------------------------
+// Funzioni amministratore - Gestione utenti
+// ---------------------------------------------------------------------------
+
+// Carica gli utenti con eventuali filtri di ricerca e ruolo
+export function caricaUtentiAdmin(ricerca = '', ruolo = '') {
+    const parametri = new URLSearchParams({
+        ricerca,
+        ruolo
+    });
+
+    return richiestaAPI('admin/utenti?' + parametri.toString());
+}
+
+// Modifica lo stato di un account (attivo / bloccato)
+export function aggiornaStatoUtenteAdmin(id, stato) {
+    return richiestaAPI(
+        'admin/utenti/' + id + '/stato',
+        jsonOptions('PUT', { stato })
+    );
+}
