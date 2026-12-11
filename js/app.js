@@ -4,38 +4,59 @@ import { ripristinaSessione } from './auth.js';
 import Navbar from './components/Navbar.js';
 import BottomNav from './components/BottomNav.js';
 
+import AdminNavbar from './components/AdminNavbar.js';
+
+
 const { createApp } = Vue;
 
 const App = {
     components: {
         Navbar,
-        BottomNav
+        BottomNav,
+        AdminNavbar
+    },
+
+    computed: {
+        // Verifica se la pagina corrente appartiene all'area amministratore.
+        isAdminRoute() {
+            return this.$route.meta.requiresAdmin === true;
+        },
+
+        // Le pagine pubbliche e quelle studente utilizzano la navigazione standard.
+        mostraNavigazioneStudente() {
+            return this.$route.name !== 'login' && !this.isAdminRoute;
+        }
     },
 
     template: `
         <div class="app-container">
 
-            <!-- NAVBAR DELLE PAGINE PRINCIPALI -->
-            <Navbar v-if="$route.name !== 'login'" />
+            <!-- NAVIGAZIONE STUDENTE -->
+            <Navbar v-if="mostraNavigazioneStudente" />
 
-            <!-- CONTENUTO DELLA PAGINA -->
-            <main class="app-main">
+            <!-- NAVIGAZIONE AMMINISTRATORE -->
+            <AdminNavbar v-if="isAdminRoute" />
+
+            <!-- CONTENUTO PRINCIPALE -->
+            <main
+                class="app-main"
+                :class="{ 'admin-main': isAdminRoute }"
+            >
                 <router-view></router-view>
             </main>
 
-            <!-- NAVIGAZIONE INFERIORE -->
-            <BottomNav v-if="$route.name !== 'login'" />
+            <!-- NAVIGAZIONE INFERIORE STUDENTE -->
+            <BottomNav v-if="mostraNavigazioneStudente" />
 
         </div>
     `
 };
 
-// Prima di montare l'app si ripristina l'eventuale sessione: la guardia del router
-// deve sapere se l'utente e' gia' autenticato al primo caricamento.
+// Ripristino della sessione prima di montare l'applicazione.
 try {
     await ripristinaSessione();
 } catch (e) {
-    console.error(e);
+    console.error('Errore nel ripristino della sessione:', e);
 }
 
 createApp(App).use(router).mount('#app');
