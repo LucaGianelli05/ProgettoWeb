@@ -210,7 +210,7 @@ export default {
 
                 <div class="create-trip-main">
 
-                    <!-- SEZIONE 1: DESTINAZIONE -->
+                    <!-- SEZIONE 1: INFORMAZIONI GENERALI -->
 
                     <div class="create-form-section">
 
@@ -331,6 +331,37 @@ export default {
                                     <option value="libera">Iscrizione libera: chiunque entra subito</option>
                                     <option value="approvazione">Su approvazione: decido io chi accettare</option>
                                 </select>
+                            </div>
+
+                            <div class="form-group form-group-full">
+                                <label for="immagine">
+                                    Immagine del viaggio
+                                </label>
+
+                                <input
+                                    id="immagine"
+                                    type="url"
+                                    v-model.trim="viaggio.immagine"
+                                    placeholder="https://..."
+                                    maxlength="255"
+                                    aria-describedby="immagine-help"
+                                >
+
+                                <small id="immagine-help">
+                                    Facoltativo. Incolla il link di un'immagine della meta.
+                                </small>
+
+                                <div
+                                    v-if="viaggio.immagine"
+                                    class="create-image-preview"
+                                >
+                                    <img
+                                        :src="viaggio.immagine"
+                                        alt="Anteprima del viaggio"
+                                        @error="$event.target.style.display = 'none'"
+                                        @load="$event.target.style.display = 'block'"
+                                    >
+                                </div>
                             </div>
 
                         </div>
@@ -477,54 +508,9 @@ export default {
 
                 </div>
 
-                <!-- COLONNA LATERALE -->
+                <!-- COLONNA LATERALE: RIEPILOGO -->
 
                 <aside class="create-trip-sidebar">
-
-                    <div class="create-form-section create-image-section">
-
-                        <div class="create-section-heading">
-                            <span class="create-section-number">04</span>
-
-                            <div>
-                                <h2>Immagine del viaggio</h2>
-                                <p>Rendi il tuo viaggio riconoscibile.</p>
-                            </div>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="immagine">
-                                Indirizzo immagine
-                            </label>
-
-                            <input
-                                id="immagine"
-                                type="url"
-                                v-model.trim="viaggio.immagine"
-                                placeholder="https://..."
-                                maxlength="255"
-                            >
-
-                            <small>
-                                Inserisci un link a un'immagine rappresentativa.
-                            </small>
-                        </div>
-
-                        <div
-                            v-if="viaggio.immagine"
-                            class="create-image-preview"
-                        >
-                            <img
-                                :src="viaggio.immagine"
-                                alt="Anteprima del viaggio"
-                                @error="$event.target.style.display = 'none'"
-                                @load="$event.target.style.display = 'block'"
-                            >
-                        </div>
-
-                    </div>
-
-                    <!-- RIEPILOGO -->
 
                     <div class="create-trip-summary">
 
