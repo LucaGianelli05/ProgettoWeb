@@ -27,6 +27,7 @@ Dopo ogni modifica allo schema: modifica **`database/creazione_db.sql`**, commit
 ## Struttura
 
 ```
+docs/                relazione sul design, uso della GenAI, mockup (da consegnare)
 index.html           pagina unica dell'app Vue
 css/                 fogli di stile
 js/app.js            crea e monta l'app (ripristina prima la sessione)
@@ -106,9 +107,33 @@ con `getimagesize()` / `finfo` (non fidarsi dell'estensione né del nome), salva
 | GET `/me/viaggi` | `{ partecipo: [...], organizzo: [...] }` | sì |
 | GET `/profilo` | Dati, interessi e viaggi fatti dell'utente loggato | sì |
 | PUT `/profilo` | Modifica nome, cognome, corso, anno, bio, interessi | sì |
+| POST `/viaggi/{id}/annulla` | Body `{"motivo": "..."}`: annulla (organizzatore o admin), notifica agli iscritti | sì |
+| GET `/notifiche` | Ultime 20 notifiche dell'utente | sì |
+| PUT `/notifiche/lette` | Segna tutte le notifiche come lette (apertura della campanella) | sì |
+| GET `/admin/dashboard` | Statistiche e ultimi viaggi | admin |
+| GET `/admin/utenti` | Elenco utenti (`?ricerca=&ruolo=`) | admin |
+| PUT `/admin/utenti/{id}/stato` | Body `{"stato": "attivo"}` o `"bloccato"` | admin |
+| GET `/admin/viaggi` | Elenco viaggi + statistiche (`?ricerca=&stato=&categoria=`) | admin |
+| DELETE `/admin/viaggi/{id}/partecipanti/{idUtente}` | Rimuove un partecipante dal viaggio | admin |
 
-Da fare (nessuna pagina li usa ancora): modifica e annullamento di un viaggio,
-rimozione di un partecipante, notifiche (tabella `notifica`), area admin.
+## Decisioni del gruppo
+
+- **Niente modifica dei viaggi**: l'organizzatore annulla il viaggio (con un motivo) e ne crea uno nuovo.
+- **Admin**: blocco utenti, rimozione di un partecipante da un viaggio, statistiche, annullamento.
+  Non esistono i viaggi "nascosti".
+- **Notifiche**: quando un viaggio viene annullato tutti gli iscritti (confermati o in attesa) ricevono
+  una notifica, visibile dalla campanella nella navbar. In "I miei viaggi" un banner mostra quanti
+  giorni mancano alla prossima partenza.
+- **Chi è stato rifiutato** (o rimosso) non può più iscriversi a quel viaggio.
+- **Scadenza**: iscrizioni e uscite chiudono **una settimana prima** della partenza. Il minimo di
+  partecipanti si sceglie nel form (almeno 2). Se alla scadenza non si raggiunge il minimo, il viaggio
+  viene annullato in automatico (vedi `ViaggioRepository::annullaSottoMinimo()`, chiamato da
+  `api/index.php` a ogni richiesta, perché non c'è un cron).
+- **Foto**: solo link, nessun upload di file.
+- Gli amministratori non partecipano e non creano viaggi (controllato sia dal router Vue sia dal PHP).
+
+Da decidere: le **segnalazioni** (tabella `segnalazione` e pagina admin vuota) non sono nelle decisioni
+sopra e manca l'endpoint per crearle.
 
 ## Cose da sapere sullo schema
 
@@ -116,9 +141,11 @@ rimozione di un partecipante, notifiche (tabella `notifica`), area admin.
   `UPDATE` (un `INSERT` darebbe errore 1062). Chi è stato rifiutato o rimosso non può riprovare.
 - L'organizzatore è iscritto in automatico (trigger `trg_viaggio_ai`): il PHP **non** inserisce la sua
   iscrizione e lui non può uscire.
-- Alla creazione, scadenza iscrizioni e data limite di uscita sono fissate al giorno prima della partenza;
-  il minimo partecipanti è 2.
+- Alla creazione, scadenza iscrizioni e data limite di uscita sono fissate a una settimana prima della
+  partenza: per questo la partenza deve essere tra almeno 7 giorni.
+- `viaggio.stato` può essere solo `attivo` o `annullato`.
 - Annullamento: `stato = 'annullato'` **e** `motivo_annullamento` valorizzato (c'è un CHECK).
+  Il viaggio non si cancella: resta nello storico di chi partecipava.
 - `foto_copertina` contiene un link a un'immagine (massimo 255 caratteri). Se manca o il link non
   funziona, Esplora mostra l'illustrazione e il dettaglio non mostra la foto.
 

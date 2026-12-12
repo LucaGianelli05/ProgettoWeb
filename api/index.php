@@ -7,11 +7,13 @@ require_once __DIR__ . '/../repositories/UtenteRepository.php';
 require_once __DIR__ . '/../repositories/CategoriaRepository.php';
 require_once __DIR__ . '/../repositories/ViaggioRepository.php';
 require_once __DIR__ . '/../repositories/IscrizioneRepository.php';
+require_once __DIR__ . '/../repositories/NotificaRepository.php';
 require_once __DIR__ . '/../controllers/AuthController.php';
 require_once __DIR__ . '/../controllers/CategoriaController.php';
 require_once __DIR__ . '/../controllers/ViaggioController.php';
 require_once __DIR__ . '/../controllers/IscrizioneController.php';
 require_once __DIR__ . '/../controllers/UtenteController.php';
+require_once __DIR__ . '/../controllers/NotificaController.php';
 require_once __DIR__ . '/../repositories/AdminRepository.php';
 require_once __DIR__ . '/../controllers/AdminController.php';
 
@@ -51,14 +53,20 @@ $categoriaController = new CategoriaController(new CategoriaRepository($db));
 $viaggioController = new ViaggioController($viaggioRepository, $iscrizioneRepository);
 $iscrizioneController = new IscrizioneController($iscrizioneRepository, $viaggioRepository);
 $utenteController = new UtenteController($utenteRepository, $viaggioRepository);
+$notificaController = new NotificaController(new NotificaRepository($db));
 
 $adminController = new AdminController(
     new AdminRepository($db),
-    $utenteRepository
+    $utenteRepository,
+    $iscrizioneRepository
 );
 
 // --- Routing: la coppia metodo + percorso sceglie il metodo del controller ---
 try {
+    // Non c'e' un cron: a ogni richiesta annulliamo i viaggi con le iscrizioni chiuse
+    // che non hanno raggiunto il minimo di partecipanti (gli iscritti ricevono una notifica).
+    $viaggioRepository->annullaSottoMinimo();
+
     if ($resource === 'auth/register') {
         if ($method === 'POST') $authController->register();
         else metodoNonConsentito('POST');
@@ -99,6 +107,19 @@ try {
         if ($method === 'GET') $viaggioController->show($id);
         else metodoNonConsentito('GET');
 
+    } elseif (preg_match('#^viaggi/(\d+)/annulla$#', $resource, $matches)) {
+        $id = (int) $matches[1];
+        if ($method === 'POST') $viaggioController->annulla($id);
+        else metodoNonConsentito('POST');
+
+    } elseif ($resource === 'notifiche') {
+        if ($method === 'GET') $notificaController->index();
+        else metodoNonConsentito('GET');
+
+    } elseif ($resource === 'notifiche/lette') {
+        if ($method === 'PUT') $notificaController->segnaLette();
+        else metodoNonConsentito('PUT');
+
     } elseif (preg_match('#^viaggi/(\d+)/iscrizione$#', $resource, $matches)) {
         $id = (int) $matches[1];
         if ($method === 'POST') $iscrizioneController->iscriviti($id);
@@ -130,11 +151,12 @@ try {
         if ($method === 'GET') $adminController->viaggi();
         else metodoNonConsentito('GET');
 
-    } elseif (preg_match('#^admin/viaggi/(\d+)/stato$#', $resource, $matches)) {
+    } elseif (preg_match('#^admin/viaggi/(\d+)/partecipanti/(\d+)$#', $resource, $matches)) {
+        // es. admin/viaggi/1/partecipanti/4  ->  viaggio 1, utente 4
         $id = (int) $matches[1];
-
-        if ($method === 'PUT') $adminController->aggiornaStatoViaggio($id);
-        else metodoNonConsentito('PUT');
+        $idUtente = (int) $matches[2];
+        if ($method === 'DELETE') $adminController->rimuoviPartecipante($id, $idUtente);
+        else metodoNonConsentito('DELETE');
 
     } else {
         ResponseHelper::error('Endpoint non trovato', 404);

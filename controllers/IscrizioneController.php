@@ -19,6 +19,10 @@ class IscrizioneController
             ResponseHelper::error('Accedi per partecipare', 401);
             return;
         }
+        if (AuthHelper::utente()['ruolo'] === 'admin') {
+            ResponseHelper::error('Gli amministratori non partecipano ai viaggi', 403);
+            return;
+        }
 
         $viaggio = $this->viaggi->getById($idViaggio);
         if ($viaggio === null || $viaggio['stato'] !== 'attivo') {

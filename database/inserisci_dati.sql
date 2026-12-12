@@ -27,6 +27,7 @@ INSERT INTO utente (id, nome, cognome, email, password_hash, corso, anno, bio, r
 INSERT INTO utente_categoria (id_utente, id_categoria) VALUES
   (2, 1), (2, 4), (3, 3), (3, 7), (3, 10);
 
+-- Iscrizioni e uscite chiudono una settimana prima della partenza (come nel form).
 -- Il trigger trg_viaggio_ai iscrive in automatico l'organizzatore come 'confermata'.
 INSERT INTO viaggio (id, id_organizzatore, titolo, destinazione, paese, data_inizio, data_fine,
                      descrizione, programma, budget_indicativo, mezzo_trasporto, alloggio,
@@ -35,22 +36,22 @@ INSERT INTO viaggio (id, id_organizzatore, titolo, destinazione, paese, data_ini
   (1, 2, 'Un weekend tra i borghi', 'Cinque Terre', 'Italia', '2027-07-17', '2027-07-19',
    'Un weekend alla scoperta dei borghi delle Cinque Terre, tra panorami sul mare, passeggiate e buon cibo.',
    'Sentiero Azzurro da Monterosso a Vernazza\nBagno a Riomaggiore\nCena a Manarola',
-   150.00, 'treno', 'Ostello a Riomaggiore', 2, 6, '2027-07-01', '2027-07-05', 'approvazione', 'https://images.unsplash.com/photo-1533105079780-92b9be482077?w=1200'),
+   150.00, 'treno', 'Ostello a Riomaggiore', 2, 6, '2027-07-10', '2027-07-10', 'approvazione', 'https://images.unsplash.com/photo-1533105079780-92b9be482077?w=1200'),
   (2, 3, 'Alla scoperta di Barcellona', 'Barcellona', 'Spagna', '2027-06-15', '2027-06-20',
    'Alla scoperta di Barcellona tra spiagge, cultura, architettura e divertimento.',
    'Visita della Sagrada Família\nLa Rambla e mercato della Boqueria\nGiornata al mare',
-   350.00, 'aereo', 'Appartamento in centro', 2, 6, '2027-05-31', '2027-06-01', 'libera', 'https://images.unsplash.com/photo-1583422409516-2895a77efded?w=1200'),
+   350.00, 'aereo', 'Appartamento in centro', 2, 6, '2027-06-08', '2027-06-08', 'libera', 'https://images.unsplash.com/photo-1583422409516-2895a77efded?w=1200'),
   (3, 4, 'Avventura tra le montagne', 'Dolomiti', 'Italia', '2027-07-20', '2027-07-25',
    'Un viaggio immersi nella natura, tra trekking, escursioni e paesaggi di montagna.',
    'Trekking alle Tre Cime\nLago di Braies\nGiornata libera',
-   280.00, 'auto', 'Rifugio', 2, 3, '2027-07-05', '2027-07-10', 'libera', 'https://images.unsplash.com/photo-1519681393784-d120267933ba?w=1200'),
+   280.00, 'auto', 'Rifugio', 2, 3, '2027-07-13', '2027-07-13', 'libera', 'https://images.unsplash.com/photo-1519681393784-d120267933ba?w=1200'),
   (4, 5, 'Una settimana a Lisbona', 'Lisbona', 'Portogallo', '2027-07-10', '2027-07-16',
    'Una settimana tra i quartieri caratteristici, i tram e i panorami di Lisbona.',
-   NULL, 420.00, 'aereo', 'Ostello in Alfama', 2, 5, '2027-06-25', '2027-06-30', 'libera', 'https://images.unsplash.com/photo-1555881400-74d7acaacd8b?w=1200'),
+   NULL, 420.00, 'aereo', 'Ostello in Alfama', 2, 5, '2027-07-03', '2027-07-03', 'libera', 'https://images.unsplash.com/photo-1555881400-74d7acaacd8b?w=1200'),
   -- viaggio gia' concluso: compare tra i "Viaggi fatti" del profilo
   (5, 2, 'Una giornata fuori dai libri', 'Firenze', 'Italia', '2026-10-10', '2026-10-11',
    'Uffizi, Ponte Vecchio e una bistecca come si deve.', NULL,
-   90.00, 'treno', 'B&B vicino alla stazione', 2, 4, '2026-10-01', '2026-10-05', 'libera', NULL);
+   90.00, 'treno', 'B&B vicino alla stazione', 2, 4, '2026-10-03', '2026-10-03', 'libera', NULL);
 
 INSERT INTO viaggio_categoria (id_viaggio, id_categoria) VALUES
   (1, 1), (2, 3), (2, 7), (3, 2), (3, 4), (4, 3), (5, 7);

@@ -51,8 +51,7 @@ export default {
         etichettaStato(stato) {
             const stati = {
                 attivo: 'Attivo',
-                annullato: 'Annullato',
-                nascosto: 'Nascosto'
+                annullato: 'Annullato'
             };
 
             return stati[stato] || stato;
@@ -60,7 +59,7 @@ export default {
     },
 
     template: `
-        <main class="admin-dashboard">
+        <section class="admin-dashboard">
 
             <header class="dashboard-header">
                 <div>
@@ -228,6 +227,6 @@ export default {
 
             </template>
 
-        </main>
+        </section>
     `
 };

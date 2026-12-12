@@ -40,7 +40,7 @@
 }
 
 .admin-area-label {
-    color: #8994a5;
+    color: #5c6778;
     font-size: 10px;
     font-weight: 700;
     letter-spacing: 1.5px;
@@ -56,7 +56,7 @@
     display: block;
     padding: 0 12px;
     margin-bottom: 13px;
-    color: #9aa4b2;
+    color: #5c6778;
     font-size: 10px;
     font-weight: 700;
     letter-spacing: 1px;
@@ -144,7 +144,7 @@
 }
 
 .admin-profile-role {
-    color: #8994a5;
+    color: #5c6778;
     font-size: 11px;
 }
 
@@ -157,7 +157,7 @@
     border: none;
     border-radius: 8px;
     background: transparent;
-    color: #788496;
+    color: #5c6778;
     font-family: inherit;
     font-size: 13px;
     text-align: left;

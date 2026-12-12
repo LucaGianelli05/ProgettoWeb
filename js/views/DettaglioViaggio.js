@@ -1,4 +1,4 @@
-import { caricaViaggio, iscrivitiViaggio, esciViaggio, decidiRichiesta, dataDiOggi } from '../data.js';
+import { caricaViaggio, iscrivitiViaggio, esciViaggio, decidiRichiesta, annullaViaggio, dataDiOggi, formattaData } from '../data.js';
 import { auth } from '../auth.js';
 
 export default {
@@ -9,7 +9,9 @@ export default {
             errore: '',          // errore di caricamento della pagina
             erroreAzione: '',    // errore di iscrizione / uscita / decisione
             occupato: false,
-            auth: auth
+            auth: auth,
+            mostraAnnulla: false,   // form per annullare il viaggio (solo organizzatore)
+            motivo: ''
         };
     },
 
@@ -24,6 +26,15 @@ export default {
     computed: {
         sonoOrganizzatore() {
             return this.auth.utente !== null && this.viaggio.idOrganizzatore === Number(this.auth.utente.id);
+        },
+
+        sonoAdmin() {
+            return this.auth.utente !== null && this.auth.utente.ruolo === 'admin';
+        },
+
+        // Si puo' annullare solo un viaggio attivo e non ancora partito
+        possoAnnullare() {
+            return this.viaggio.statoViaggio === 'attivo' && this.viaggio.dataInizio > dataDiOggi();
         },
 
         iscrizioniAperte() {
@@ -85,6 +96,24 @@ export default {
 
         decidi(richiesta, azione) {
             this.esegui(() => decidiRichiesta(this.viaggio.id, richiesta.id, azione));
+        },
+
+        // L'organizzatore annulla il viaggio: gli iscritti ricevono una notifica.
+        // Non si puo' modificare un viaggio: si annulla e se ne crea uno nuovo.
+        annulla() {
+            if (!this.motivo.trim()) {
+                this.erroreAzione = "Scrivi il motivo dell'annullamento.";
+                return;
+            }
+            this.esegui(async () => {
+                await annullaViaggio(this.viaggio.id, this.motivo.trim());
+                this.mostraAnnulla = false;
+                this.motivo = '';
+            });
+        },
+
+        formattaData(data) {
+            return formattaData(data);
         },
 
         tornaEsplora() {
@@ -153,6 +182,15 @@ export default {
                         <p>
                             <strong>Mezzo:</strong> {{ viaggio.mezzo }} ·
                             <strong>Alloggio:</strong> {{ viaggio.alloggio }}
+                        </p>
+
+                        <p>
+                            <strong>Minimo partecipanti:</strong> {{ viaggio.minPartecipanti }} ·
+                            <strong>Iscrizioni entro il:</strong> {{ formattaData(viaggio.scadenzaIscrizioni) }}
+                        </p>
+
+                        <p class="trip-min-note">
+                            Se alla chiusura delle iscrizioni non si raggiunge il minimo, il viaggio viene annullato.
                         </p>
 
                     </div>
@@ -317,9 +355,39 @@ export default {
                             <p v-if="viaggio.motivoAnnullamento">{{ viaggio.motivoAnnullamento }}</p>
                         </div>
 
-                        <div v-else-if="sonoOrganizzatore" class="request-confirmation">
-                            Sei l'organizzatore di questo viaggio.
-                        </div>
+                        <template v-else-if="sonoOrganizzatore">
+                            <div class="request-confirmation">
+                                Sei l'organizzatore di questo viaggio.
+                            </div>
+
+                            <button
+                                v-if="!mostraAnnulla && possoAnnullare"
+                                type="button"
+                                class="leave-trip-button"
+                                @click="mostraAnnulla = true">
+                                Annulla viaggio
+                            </button>
+
+                            <div v-else-if="mostraAnnulla" class="cancel-trip-form">
+                                <label for="motivo-annullamento">Motivo dell'annullamento</label>
+                                <textarea
+                                    id="motivo-annullamento"
+                                    v-model="motivo"
+                                    rows="3"
+                                    maxlength="200"
+                                    placeholder="Es. non riesco più a partire in quelle date"
+                                ></textarea>
+                                <p>I partecipanti riceveranno una notifica.</p>
+                                <div class="cancel-trip-actions">
+                                    <button type="button" class="request-reject" :disabled="occupato" @click="mostraAnnulla = false">
+                                        Indietro
+                                    </button>
+                                    <button type="button" class="request-accept cancel-trip-confirm" :disabled="occupato" @click="annulla">
+                                        Conferma annullamento
+                                    </button>
+                                </div>
+                            </div>
+                        </template>
 
                         <template v-else-if="viaggio.miaIscrizione === 'confermata'">
                             <div class="request-confirmation">
@@ -354,6 +422,10 @@ export default {
 
                         <div v-else-if="viaggio.miaIscrizione === 'rimossa'" class="trip-full-message">
                             Sei stato rimosso da questo viaggio.
+                        </div>
+
+                        <div v-else-if="sonoAdmin" class="trip-full-message">
+                            Gli amministratori non partecipano ai viaggi.
                         </div>
 
                         <button

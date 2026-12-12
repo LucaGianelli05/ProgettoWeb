@@ -57,10 +57,8 @@ class AdminRepository
                  WHERE i.id_viaggio = v.id
                    AND i.stato = 'confermata') AS partecipanti
 
-            FROM viaggio v
-            INNER JOIN utente u
-                ON v.id_organizzatore = u.id
-
+            FROM viaggio v, utente u
+            WHERE v.id_organizzatore = u.id
             ORDER BY v.data_creazione DESC
             LIMIT 5
         ";
@@ -70,7 +68,8 @@ class AdminRepository
     }
 
 
-    // Recupera tutti i viaggi per la schermata amministrativa
+    // Recupera tutti i viaggi per la schermata amministrativa.
+    // I filtri vuoti ('') non vengono applicati.
     public function getViaggiAdmin($ricerca = '', $stato = '', $categoria = '')
     {
         $sql = "
@@ -90,32 +89,21 @@ class AdminRepository
                 u.nome AS nome_organizzatore,
                 u.cognome AS cognome_organizzatore,
 
-                COUNT(DISTINCT CASE
-                    WHEN i.stato = 'confermata' THEN i.id_utente
-                END) AS occupati,
+                (SELECT COUNT(*)
+                 FROM iscrizione i
+                 WHERE i.id_viaggio = v.id
+                   AND i.stato = 'confermata') AS occupati,
 
-                GROUP_CONCAT(
-                    DISTINCT c.nome
-                    ORDER BY c.nome
-                    SEPARATOR ', '
-                ) AS categorie
+                (SELECT GROUP_CONCAT(c.nome ORDER BY c.nome SEPARATOR ', ')
+                 FROM viaggio_categoria vc, categoria c
+                 WHERE vc.id_viaggio = v.id
+                   AND vc.id_categoria = c.id) AS categorie
 
-            FROM viaggio v
+            FROM viaggio v, utente u
 
-            INNER JOIN utente u
-                ON v.id_organizzatore = u.id
+            WHERE v.id_organizzatore = u.id
 
-            LEFT JOIN iscrizione i
-                ON i.id_viaggio = v.id
-
-            LEFT JOIN viaggio_categoria vc
-                ON vc.id_viaggio = v.id
-
-            LEFT JOIN categoria c
-                ON c.id = vc.id_categoria
-
-            WHERE
-                (
+                AND (
                     ? = ''
                     OR v.titolo LIKE ?
                     OR v.destinazione LIKE ?
@@ -130,15 +118,13 @@ class AdminRepository
                     ? = ''
                     OR EXISTS (
                         SELECT 1
-                        FROM viaggio_categoria vc2
-                        INNER JOIN categoria c2
-                            ON c2.id = vc2.id_categoria
+                        FROM viaggio_categoria vc2, categoria c2
                         WHERE vc2.id_viaggio = v.id
+                          AND vc2.id_categoria = c2.id
                           AND c2.nome = ?
                     )
                 )
 
-            GROUP BY v.id, u.id
             ORDER BY v.data_creazione DESC
         ";
 
@@ -175,13 +161,8 @@ class AdminRepository
         $sql = "
             SELECT
                 COUNT(*) AS totale,
-
                 SUM(stato = 'attivo') AS attivi,
-
-                SUM(stato = 'annullato') AS annullati,
-
-                SUM(stato = 'nascosto') AS nascosti
-
+                SUM(stato = 'annullato') AS annullati
             FROM viaggio
         ";
 
@@ -189,34 +170,4 @@ class AdminRepository
 
         return $result->fetch_assoc();
     }
-
-    // Recupera un viaggio per verificarne l'esistenza
-    public function getViaggioByIdAdmin($id){
-        $stmt = $this->db->prepare(
-            'SELECT id, stato FROM viaggio WHERE id = ?'
-        );
-
-        $stmt->bind_param('i', $id);
-        $stmt->execute();
-
-        $viaggio = $stmt->get_result()->fetch_assoc();
-
-        $stmt->close();
-
-        return $viaggio ?: null;
-    }
-
-    // Aggiorna lo stato di un viaggio
-    public function aggiornaStatoViaggio($id, $stato, $motivo = null){
-        $stmt = $this->db->prepare(
-            'UPDATE viaggio
-            SET stato = ?, motivo_annullamento = ?
-            WHERE id = ?'
-        );
-
-        $stmt->bind_param('ssi', $stato, $motivo, $id);
-
-        $stmt->execute();
-        $stmt->close();
-    } 
 }

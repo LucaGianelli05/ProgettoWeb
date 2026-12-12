@@ -133,6 +133,7 @@ export function adattaViaggio(v) {
         tipoPrezzo: 'stimato',
 
         postiMassimi: postiMassimi,
+        minPartecipanti: Number(v.min_partecipanti),
         partecipanti: partecipanti,
         postiLiberi: postiMassimi - partecipanti,
 
@@ -189,6 +190,25 @@ export function decidiRichiesta(idViaggio, idUtente, azione) {
     return richiestaAPI('viaggi/' + idViaggio + '/iscrizioni/' + idUtente, jsonOptions('PUT', { azione }));
 }
 
+// L'organizzatore (o un admin) annulla il viaggio: gli iscritti ricevono una notifica
+export function annullaViaggio(id, motivo) {
+    return richiestaAPI('viaggi/' + id + '/annulla', jsonOptions('POST', { motivo }));
+}
+
+export function caricaNotifiche() {
+    return richiestaAPI('notifiche');
+}
+
+export function segnaNotificheLette() {
+    return richiestaAPI('notifiche/lette', { method: 'PUT' });
+}
+
+// Giorni che mancano a una data AAAA-MM-GG (0 = oggi)
+export function giorniMancanti(data) {
+    const differenza = creaData(data) - creaData(dataDiOggi());
+    return Math.round(differenza / (1000 * 60 * 60 * 24));
+}
+
 export function caricaMieiViaggi() {
     return richiestaAPI('me/viaggi');
 }
@@ -225,5 +245,29 @@ export function aggiornaStatoUtenteAdmin(id, stato) {
     return richiestaAPI(
         'admin/utenti/' + id + '/stato',
         jsonOptions('PUT', { stato })
+    );
+}
+
+
+// ---------------------------------------------------------------------------
+// Funzioni amministratore - Gestione viaggi
+// ---------------------------------------------------------------------------
+
+// Carica i viaggi con i filtri e le statistiche della pagina admin
+export function caricaViaggiAdmin(ricerca = '', stato = '', categoria = '') {
+    const parametri = new URLSearchParams({
+        ricerca,
+        stato,
+        categoria
+    });
+
+    return richiestaAPI('admin/viaggi?' + parametri.toString());
+}
+
+// Toglie un partecipante da un viaggio
+export function rimuoviPartecipanteAdmin(idViaggio, idUtente) {
+    return richiestaAPI(
+        'admin/viaggi/' + idViaggio + '/partecipanti/' + idUtente,
+        { method: 'DELETE' }
     );
 }

@@ -162,4 +162,66 @@ class ViaggioRepository
         $stmt->close();
         return $viaggi;
     }
+
+    // Annulla un viaggio e avvisa con una notifica chi partecipa o ha chiesto di partecipare.
+    // $idEscluso: chi ha annullato non riceve la notifica (0 = avvisa tutti).
+    // Viaggio e notifiche vanno salvati insieme: usiamo una transazione.
+    public function annulla($id, $motivo, $idEscluso)
+    {
+        $this->db->begin_transaction();
+        try {
+            $stmt = $this->db->prepare(
+                "UPDATE viaggio SET stato = 'annullato', motivo_annullamento = ? WHERE id = ?"
+            );
+            $stmt->bind_param('si', $motivo, $id);
+            $stmt->execute();
+            $stmt->close();
+
+            // Testo della notifica, es: Il viaggio "Weekend a Roma" è stato annullato: maltempo
+            $stmt = $this->db->prepare('SELECT titolo FROM viaggio WHERE id = ?');
+            $stmt->bind_param('i', $id);
+            $stmt->execute();
+            $viaggio = $stmt->get_result()->fetch_assoc();
+            $stmt->close();
+            $testo = 'Il viaggio "' . $viaggio['titolo'] . '" è stato annullato: ' . $motivo;
+            $testo = mb_substr($testo, 0, 255);   // la colonna testo e' lunga al massimo 255 caratteri
+
+            // Una notifica per ogni iscritto confermato o in attesa (INSERT ... SELECT)
+            $stmt = $this->db->prepare(
+                "INSERT INTO notifica (id_utente, id_viaggio, tipo, testo)
+                 SELECT i.id_utente, i.id_viaggio, 'viaggio_annullato', ?
+                 FROM iscrizione i
+                 WHERE i.id_viaggio = ?
+                   AND i.stato IN ('confermata', 'in_attesa')
+                   AND i.id_utente <> ?"
+            );
+            $stmt->bind_param('sii', $testo, $id, $idEscluso);
+            $stmt->execute();
+            $stmt->close();
+
+            $this->db->commit();
+        } catch (Exception $e) {
+            $this->db->rollback();
+            throw $e;
+        }
+    }
+
+    // Non abbiamo un cron: questo metodo viene chiamato a ogni richiesta da api/index.php.
+    // Annulla i viaggi con le iscrizioni chiuse che non hanno raggiunto il minimo di partecipanti.
+    public function annullaSottoMinimo()
+    {
+        $result = $this->db->query(
+            "SELECT v.id
+             FROM viaggio v
+             WHERE v.stato = 'attivo'
+               AND v.scadenza_iscrizioni < CURDATE()
+               AND (SELECT COUNT(*) FROM iscrizione i
+                     WHERE i.id_viaggio = v.id AND i.stato = 'confermata') < v.min_partecipanti"
+        );
+        $viaggi = $result->fetch_all(MYSQLI_ASSOC);
+
+        foreach ($viaggi as $viaggio) {
+            $this->annulla((int) $viaggio['id'], 'Numero minimo di partecipanti non raggiunto', 0);
+        }
+    }
 }

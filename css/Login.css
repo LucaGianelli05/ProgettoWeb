@@ -73,7 +73,7 @@
     font-weight: 700;
     letter-spacing: 2px;
     text-transform: uppercase;
-    color: var(--color-accent);
+    color: var(--color-accent-text);
 }
 
 .auth-heading h1 {

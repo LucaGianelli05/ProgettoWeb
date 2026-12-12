@@ -28,12 +28,6 @@ class ViaggioController
         }
         $organizzatore = (int) $viaggio['id_organizzatore'] === $idUtente;
 
-        // I viaggi nascosti dagli amministratori li vede solo chi li ha organizzati.
-        if ($viaggio['stato'] === 'nascosto' && !$organizzatore) {
-            ResponseHelper::error('Viaggio non trovato', 404);
-            return;
-        }
-
         $viaggio['partecipanti'] = $this->iscrizioni->getPartecipanti($id);
 
         // Iscrizione dell'utente loggato (null se visitatore o non iscritto)
@@ -60,6 +54,11 @@ class ViaggioController
             return;
         }
 
+        if (AuthHelper::utente()['ruolo'] === 'admin') {
+            ResponseHelper::error('Gli amministratori non creano viaggi', 403);
+            return;
+        }
+
         $data = $this->readBody();
         if ($data === null) {
             return;   // readBody ha gia' risposto con 400
@@ -70,6 +69,55 @@ class ViaggioController
 
         $id = $this->repository->create($data);
         ResponseHelper::json($this->repository->getById($id), 201);
+    }
+
+    // POST /api/viaggi/{id}/annulla   body: {"motivo": "..."}
+    // Puo' annullare l'organizzatore oppure un amministratore. Gli iscritti ricevono una notifica.
+    // Non esiste la modifica di un viaggio: l'organizzatore lo annulla e ne crea uno nuovo.
+    public function annulla($id)
+    {
+        $utente = AuthHelper::utente();
+        if ($utente === null) {
+            ResponseHelper::error('Accesso richiesto', 401);
+            return;
+        }
+
+        $viaggio = $this->repository->getById($id);
+        if ($viaggio === null) {
+            ResponseHelper::error('Viaggio non trovato', 404);
+            return;
+        }
+
+        $organizzatore = (int) $viaggio['id_organizzatore'] === (int) $utente['id'];
+        $admin = $utente['ruolo'] === 'admin';
+        if (!$organizzatore && !$admin) {
+            ResponseHelper::error("Solo l'organizzatore o un amministratore possono annullare il viaggio", 403);
+            return;
+        }
+
+        if ($viaggio['stato'] !== 'attivo') {
+            ResponseHelper::error('Il viaggio è già annullato', 409);
+            return;
+        }
+        if ($viaggio['data_inizio'] <= date('Y-m-d')) {
+            ResponseHelper::error('Non si può annullare un viaggio già partito o concluso', 400);
+            return;
+        }
+
+        $data = RequestHelper::jsonBody();
+        $motivo = $data === null ? null : RequestHelper::testo($data, 'motivo');
+        if ($motivo === null || $motivo === '') {
+            ResponseHelper::error("Inserisci il motivo dell'annullamento", 400);
+            return;
+        }
+        if (strlen($motivo) > 200) {
+            ResponseHelper::error('Il motivo può avere al massimo 200 caratteri', 400);
+            return;
+        }
+
+        // chi annulla non riceve la notifica
+        $this->repository->annulla($id, $motivo, (int) $utente['id']);
+        ResponseHelper::json($this->repository->getById($id));
     }
 
     // GET /api/me/viaggi: le due liste della pagina "I miei viaggi"
@@ -109,10 +157,17 @@ class ViaggioController
         $mezzo = RequestHelper::testo($body, 'mezzo_trasporto');
         $tipo = RequestHelper::testo($body, 'tipo_iscrizione');
         $budget = $body['budget_indicativo'] ?? null;
+        $min = $body['min_partecipanti'] ?? null;
         $max = $body['max_partecipanti'] ?? null;
         $categoria = $body['categoria'] ?? null;
 
+        // Iscrizioni e uscite chiudono una settimana prima della partenza:
+        // quindi la partenza deve essere almeno tra 7 giorni.
         $oggi = date('Y-m-d');
+        $unaSettimanaPrima = null;
+        if (RequestHelper::dataValida($dataInizio)) {
+            $unaSettimanaPrima = date('Y-m-d', strtotime($dataInizio . ' -7 days'));
+        }
         $errori = [];
 
         if ($destinazione === null || $destinazione === '' || strlen($destinazione) > 100) {
@@ -127,8 +182,8 @@ class ViaggioController
         if ($alloggio === null || $alloggio === '' || strlen($alloggio) > 150) {
             $errori['alloggio'] = "Indica il tipo di alloggio.";
         }
-        if (!RequestHelper::dataValida($dataInizio) || $dataInizio <= $oggi) {
-            $errori['data_inizio'] = 'La partenza deve essere una data futura.';
+        if ($unaSettimanaPrima === null || $unaSettimanaPrima < $oggi) {
+            $errori['data_inizio'] = 'La partenza deve essere tra almeno 7 giorni: le iscrizioni chiudono una settimana prima.';
         }
         if (!RequestHelper::dataValida($dataFine) || $dataFine < $dataInizio) {
             $errori['data_fine'] = 'Il ritorno non può essere prima della partenza.';
@@ -138,6 +193,9 @@ class ViaggioController
         }
         if (!is_int($max) || $max < 2 || $max > 20) {
             $errori['max_partecipanti'] = 'I partecipanti devono essere tra 2 e 20.';
+        }
+        if (!is_int($min) || $min < 2 || (is_int($max) && $min > $max)) {
+            $errori['min_partecipanti'] = 'Il minimo deve essere almeno 2 e non superare il massimo.';
         }
         if (!is_int($categoria)) {
             $errori['categoria'] = 'Scegli una categoria.';
@@ -174,9 +232,6 @@ class ViaggioController
             $foto = null;
         }
 
-        // Le iscrizioni (e la possibilita' di uscire) chiudono il giorno prima della partenza.
-        $giornoPrima = date('Y-m-d', strtotime($dataInizio . ' -1 day'));
-
         return [
             'titolo' => $titolo,
             'destinazione' => $destinazione,
@@ -188,10 +243,10 @@ class ViaggioController
             'budget_indicativo' => (float) $budget,
             'mezzo_trasporto' => $mezzo,
             'alloggio' => $alloggio,
-            'min_partecipanti' => 2,          // serve almeno un compagno di viaggio
+            'min_partecipanti' => $min,       // se alla scadenza non si raggiunge, il viaggio si annulla
             'max_partecipanti' => $max,
-            'scadenza_iscrizioni' => $giornoPrima,
-            'data_limite_uscita' => $giornoPrima,
+            'scadenza_iscrizioni' => $unaSettimanaPrima,
+            'data_limite_uscita' => $unaSettimanaPrima,
             'tipo_iscrizione' => $tipo,
             'foto_copertina' => $foto,
             'categoria' => $categoria

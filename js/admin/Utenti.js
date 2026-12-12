@@ -129,7 +129,7 @@ export default {
     },
 
     template: `
-        <main class="admin-utenti">
+        <section class="admin-utenti">
 
             <section class="utenti-header">
                 <div>
@@ -382,6 +382,6 @@ export default {
                 </div>
             </div>
 
-        </main>
+        </section>
     `
 };

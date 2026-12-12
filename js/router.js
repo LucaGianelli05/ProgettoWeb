@@ -183,4 +183,31 @@ router.beforeEach(async (to) => {
 
 });
 
+// -------------------------
+// TITOLO DELLA PAGINA
+// -------------------------
+
+// Ogni pagina ha un titolo diverso (accessibilita': WCAG 2.4.2 "Titolo della pagina").
+const TITOLI = {
+    'home': 'Home',
+    'esplora': 'Esplora i viaggi',
+    'dettaglio-viaggio': 'Dettaglio viaggio',
+    'login': 'Accedi o registrati',
+    'crea-viaggio': 'Crea un viaggio',
+    'i-miei-viaggi': 'I miei viaggi',
+    'profilo': 'Il mio profilo',
+    'admin-dashboard': 'Dashboard amministratore',
+    'admin-utenti': 'Gestione utenti',
+    'admin-viaggi': 'Gestione viaggi',
+    'admin-segnalazioni': 'Gestione segnalazioni'
+};
+
+router.afterEach((to) => {
+    if (TITOLI[to.name]) {
+        document.title = TITOLI[to.name] + ' - UniTrip';
+    } else {
+        document.title = 'UniTrip';
+    }
+});
+
 export default router;

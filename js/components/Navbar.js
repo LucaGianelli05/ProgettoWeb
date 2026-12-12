@@ -1,8 +1,15 @@
 import { auth, logout } from '../auth.js';
+import { caricaNotifiche, segnaNotificheLette, formattaData } from '../data.js';
 
 export default {
     data() {
-        return { auth: auth, menuAperto: false };
+        return {
+            auth: auth,
+            menuAperto: false,
+            notificheAperte: false,
+            notifiche: [],
+            nonLette: 0
+        };
     },
 
     computed: {
@@ -12,8 +19,21 @@ export default {
     },
 
     watch: {
-        // chiude il menu quando si cambia pagina
-        '$route'() { this.menuAperto = false; }
+        // chiude i menu e ricarica le notifiche quando si cambia pagina
+        '$route'() {
+            this.menuAperto = false;
+            this.notificheAperte = false;
+            this.aggiornaNotifiche();
+        },
+
+        // dopo il login (o il logout) aggiorniamo le notifiche
+        'auth.utente'() {
+            this.aggiornaNotifiche();
+        }
+    },
+
+    mounted() {
+        this.aggiornaNotifiche();
     },
 
     methods: {
@@ -21,6 +41,46 @@ export default {
             this.menuAperto = false;
             await logout();
             this.$router.push('/');
+        },
+
+        // GET /api/notifiche (solo se l'utente ha fatto il login)
+        async aggiornaNotifiche() {
+            if (!this.auth.utente) {
+                this.notifiche = [];
+                this.nonLette = 0;
+                return;
+            }
+            try {
+                this.notifiche = await caricaNotifiche();
+                this.nonLette = this.notifiche.filter(n => !Number(n.letta)).length;
+            } catch (e) {
+                console.error('Errore nel caricamento delle notifiche:', e);
+            }
+        },
+
+        // Apre la campanella: le notifiche nuove restano evidenziate, ma il server le segna come lette
+        async apriNotifiche() {
+            this.notificheAperte = !this.notificheAperte;
+            this.menuAperto = false;
+
+            if (this.notificheAperte && this.nonLette > 0) {
+                this.nonLette = 0;
+                try {
+                    await segnaNotificheLette();
+                } catch (e) {
+                    console.error(e);
+                }
+            }
+        },
+
+        apriMenu() {
+            this.menuAperto = !this.menuAperto;
+            this.notificheAperte = false;
+        },
+
+        // "2026-12-12 16:28:14" -> "12 dic 2026"
+        dataNotifica(data) {
+            return formattaData(data.slice(0, 10));
         }
     },
 
@@ -38,22 +98,72 @@ export default {
                 <router-link to="/i-miei-viaggi">I miei viaggi</router-link>
             </nav>
 
-            <div class="profile-menu" v-if="auth.utente">
-                <button
-                    type="button"
-                    class="profile-link"
-                    aria-label="Menu utente"
-                    aria-haspopup="true"
-                    aria-controls="menu-utente"
-                    :aria-expanded="menuAperto"
-                    @click="menuAperto = !menuAperto">
-                    {{ iniziali }}
-                </button>
+            <div class="navbar-user" v-if="auth.utente">
 
-                <ul id="menu-utente" class="profile-dropdown" v-show="menuAperto">
-                    <li><router-link to="/profilo">Il mio profilo</router-link></li>
-                    <li><button type="button" @click="esci">Esci</button></li>
-                </ul>
+                <!-- NOTIFICHE -->
+                <div class="notifiche-menu">
+                    <button
+                        type="button"
+                        class="notifiche-button"
+                        :aria-label="nonLette > 0 ? 'Notifiche, ' + nonLette + ' nuove' : 'Notifiche'"
+                        aria-haspopup="true"
+                        aria-controls="lista-notifiche"
+                        :aria-expanded="notificheAperte"
+                        @click="apriNotifiche">
+
+                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <path d="M6 9C6 5.7 8.7 3 12 3C15.3 3 18 5.7 18 9V13.5L20 17H4L6 13.5V9Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                            <path d="M10 20C10.4 20.6 11.1 21 12 21C12.9 21 13.6 20.6 14 20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                        </svg>
+
+                        <span v-if="nonLette > 0" class="notifiche-badge">{{ nonLette }}</span>
+                    </button>
+
+                    <div id="lista-notifiche" class="notifiche-dropdown" v-show="notificheAperte">
+                        <strong class="notifiche-titolo">Notifiche</strong>
+
+                        <p v-if="notifiche.length === 0" class="notifiche-vuote">
+                            Nessuna notifica.
+                        </p>
+
+                        <ul v-else>
+                            <li
+                                v-for="notifica in notifiche"
+                                :key="notifica.id"
+                                :class="{ 'notifica-nuova': !Number(notifica.letta) }">
+
+                                <router-link
+                                    v-if="notifica.id_viaggio"
+                                    :to="{ name: 'dettaglio-viaggio', params: { id: notifica.id_viaggio } }">
+                                    {{ notifica.testo }}
+                                </router-link>
+                                <span v-else>{{ notifica.testo }}</span>
+
+                                <small>{{ dataNotifica(notifica.data_creazione) }}</small>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- PROFILO -->
+                <div class="profile-menu">
+                    <button
+                        type="button"
+                        class="profile-link"
+                        :aria-label="iniziali + ', menu utente'"
+                        aria-haspopup="true"
+                        aria-controls="menu-utente"
+                        :aria-expanded="menuAperto"
+                        @click="apriMenu">
+                        {{ iniziali }}
+                    </button>
+
+                    <ul id="menu-utente" class="profile-dropdown" v-show="menuAperto">
+                        <li><router-link to="/profilo">Il mio profilo</router-link></li>
+                        <li><button type="button" @click="esci">Esci</button></li>
+                    </ul>
+                </div>
+
             </div>
 
             <router-link v-else to="/login" class="login-link">

@@ -502,3 +502,47 @@
     }
 
 }
+
+
+/* =========================================
+   BANNER "MANCANO N GIORNI ALLA PARTENZA"
+   ========================================= */
+
+.departure-banner {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+
+    margin-bottom: 22px;
+    padding: 14px 18px;
+
+    border-radius: var(--radius-medium);
+    background-color: var(--color-primary);
+    color: var(--color-white);
+
+    font-size: 14px;
+    line-height: 1.4;
+}
+
+.departure-banner:hover {
+    background-color: var(--color-primary-hover);
+}
+
+.departure-banner-days {
+    flex-shrink: 0;
+    min-width: 46px;
+    height: 46px;
+    padding: 0 8px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: var(--radius-small);
+    background-color: var(--color-white);
+    color: var(--color-primary);
+
+    font-family: var(--font-heading);
+    font-size: 18px;
+    font-weight: 800;
+}

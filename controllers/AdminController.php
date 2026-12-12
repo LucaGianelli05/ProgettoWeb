@@ -3,11 +3,13 @@ class AdminController
 {
     private $repository;
     private $utenti;
+    private $iscrizioni;
 
-    public function __construct($repository, $utenti)
+    public function __construct($repository, $utenti, $iscrizioni)
     {
         $this->repository = $repository;
         $this->utenti = $utenti;
+        $this->iscrizioni = $iscrizioni;
     }
 
     // Verifica che l'utente sia amministratore
@@ -121,7 +123,7 @@ class AdminController
         $stato = $_GET['stato'] ?? '';
         $categoria = trim($_GET['categoria'] ?? '');
 
-        if (!in_array($stato, ['', 'attivo', 'annullato', 'nascosto'], true)) {
+        if (!in_array($stato, ['', 'attivo', 'annullato'], true)) {
             ResponseHelper::error('Filtro stato non valido', 400);
             return;
         }
@@ -136,61 +138,22 @@ class AdminController
         ]);
     }
 
-    // PUT /api/admin/viaggi/{id}/stato
-    public function aggiornaStatoViaggio($id) {
+    // DELETE /api/admin/viaggi/{id}/partecipanti/{idUtente}
+    // L'amministratore toglie un partecipante da un viaggio (la riga resta, con stato 'rimossa').
+    public function rimuoviPartecipante($idViaggio, $idUtente)
+    {
         if (!$this->verificaAdmin()) {
             return;
         }
 
-        $data = RequestHelper::jsonBody();
-
-        if ($data === null) {
-            ResponseHelper::error('Dati non validi', 400);
+        $iscrizione = $this->iscrizioni->getIscrizione($idUtente, $idViaggio);
+        if ($iscrizione === null || ($iscrizione['stato'] !== 'confermata' && $iscrizione['stato'] !== 'in_attesa')) {
+            ResponseHelper::error('Partecipante non trovato in questo viaggio', 404);
             return;
         }
 
-        $stato = $data['stato'] ?? null;
-        $motivo = trim($data['motivo'] ?? '');
-
-        if (!in_array($stato, ['attivo', 'annullato', 'nascosto'], true)) {
-            ResponseHelper::error('Stato del viaggio non valido', 400);
-            return;
-        }
-
-        // Il motivo è obbligatorio per annullare un viaggio
-        if ($stato === 'annullato' && $motivo === '') {
-            ResponseHelper::error('Inserisci il motivo dell\'annullamento', 400);
-            return;
-        }
-
-        if (strlen($motivo) > 200) {
-            ResponseHelper::error('Il motivo non può superare 200 caratteri', 400);
-            return;
-        }
-
-        $viaggio = $this->repository->getViaggioByIdAdmin($id);
-
-        if ($viaggio === null) {
-            ResponseHelper::error('Viaggio non trovato', 404);
-            return;
-        }
-
-        // Il motivo viene conservato solo se il viaggio è annullato
-        if ($stato !== 'annullato') {
-            $motivo = null;
-        }
-
-        $this->repository->aggiornaStatoViaggio(
-            $id,
-            $stato,
-            $motivo
-        );
-
-        ResponseHelper::json([
-            'messaggio' => 'Stato del viaggio aggiornato',
-            'id' => (int) $id,
-            'stato' => $stato,
-            'motivo_annullamento' => $motivo
-        ]);
+        // Se e' l'organizzatore il trigger blocca l'UPDATE e index.php risponde 409.
+        $this->iscrizioni->aggiornaStato($idUtente, $idViaggio, 'rimossa');
+        ResponseHelper::noContent();
     }
 }

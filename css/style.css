@@ -32,6 +32,7 @@
 
     /* ACCENTI */
     --color-accent: #C88D61;
+    --color-accent-text: #8A5A35;   /* accento per i testi: contrasto AA sullo sfondo */
 
     /* FEEDBACK */
     --color-error: #A83232;

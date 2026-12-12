@@ -1,11 +1,11 @@
-import { caricaMieiViaggi, formattaIntervalloDate, illustrazionePer } from '../data.js';
+import { caricaMieiViaggi, formattaIntervalloDate, illustrazionePer, giorniMancanti } from '../data.js';
 
 // Etichetta, classe CSS e descrizione per ogni stato dell'iscrizione
 const STATI_ISCRIZIONE = {
     confermata: ['Confermato', 'confirmed', 'Il tuo posto nel gruppo è confermato.'],
     in_attesa: ['In attesa', 'pending', 'L’organizzatore deve approvare la richiesta.'],
     rifiutata: ['Rifiutato', 'rejected', 'La tua richiesta non è stata accolta.'],
-    rimossa: ['Rimosso', 'rejected', 'L’organizzatore ti ha rimosso dal gruppo.'],
+    rimossa: ['Rimosso', 'rejected', 'Sei stato rimosso dal gruppo.'],
     annullata: ['Uscito', 'cancelled', 'Hai lasciato questo viaggio.']
 };
 
@@ -20,7 +20,9 @@ function adattaBase(v) {
         destinazione: v.destinazione,
         titolo: v.titolo,
         dataLabel: formattaIntervalloDate(v.data_inizio, v.data_fine),
-        illustrazione: illustrazione
+        dataInizio: v.data_inizio,
+        illustrazione: illustrazione,
+        parto: false   // true se l'utente parte davvero (serve al banner "mancano N giorni")
     };
 }
 
@@ -30,6 +32,7 @@ function adattaPartecipazione(v) {
     viaggio.stato = stato;
     viaggio.statoClasse = classe;
     viaggio.descrizioneStato = descrizione;
+    viaggio.parto = v.stato === 'attivo' && v.stato_iscrizione === 'confermata';
 
     if (v.stato === 'annullato') {
         viaggio.stato = 'Annullato';
@@ -42,15 +45,12 @@ function adattaPartecipazione(v) {
 function adattaOrganizzato(v) {
     const viaggio = adattaBase(v);
     const richieste = Number(v.richieste_in_attesa);
+    viaggio.parto = v.stato === 'attivo';
 
     if (v.stato === 'annullato') {
         viaggio.stato = 'Annullato';
         viaggio.statoClasse = 'cancelled';
         viaggio.descrizioneStato = v.motivo_annullamento;
-    } else if (v.stato === 'nascosto') {
-        viaggio.stato = 'Nascosto';
-        viaggio.statoClasse = 'rejected';
-        viaggio.descrizioneStato = 'Il viaggio è stato nascosto dagli amministratori.';
     } else if (richieste > 0) {
         viaggio.stato = 'Da gestire';
         viaggio.statoClasse = 'pending';
@@ -105,6 +105,25 @@ export default {
             return this.viaggiOrganizzati.length;
         },
 
+        // Il prossimo viaggio in cui l'utente parte davvero (per il banner "mancano N giorni")
+        prossimaPartenza() {
+            const viaggi = [...this.viaggiPartecipazione, ...this.viaggiOrganizzati]
+                .filter(v => v.parto && giorniMancanti(v.dataInizio) >= 0);
+
+            if (viaggi.length === 0) return null;
+
+            // il piu' vicino: le date AAAA-MM-GG si possono confrontare come stringhe
+            let prossimo = viaggi[0];
+            for (const viaggio of viaggi) {
+                if (viaggio.dataInizio < prossimo.dataInizio) prossimo = viaggio;
+            }
+            return {
+                id: prossimo.id,
+                destinazione: prossimo.destinazione,
+                giorni: giorniMancanti(prossimo.dataInizio)
+            };
+        },
+
         titoloSezione() {
             return this.sezioneAttiva === 'partecipo'
                 ? 'Le tue partecipazioni'
@@ -151,13 +170,39 @@ export default {
             </div>
 
 
+            <!-- BANNER: QUANTO MANCA ALLA PROSSIMA PARTENZA -->
+
+            <router-link
+                v-if="prossimaPartenza"
+                :to="{ name: 'dettaglio-viaggio', params: { id: prossimaPartenza.id } }"
+                class="departure-banner">
+
+                <span class="departure-banner-days">
+                    {{ prossimaPartenza.giorni === 0 ? 'Oggi' : prossimaPartenza.giorni }}
+                </span>
+
+                <span>
+                    <template v-if="prossimaPartenza.giorni === 0">
+                        Si parte oggi per <strong>{{ prossimaPartenza.destinazione }}</strong>!
+                    </template>
+                    <template v-else>
+                        {{ prossimaPartenza.giorni === 1 ? 'Manca 1 giorno' : 'Mancano ' + prossimaPartenza.giorni + ' giorni' }}
+                        alla partenza per <strong>{{ prossimaPartenza.destinazione }}</strong>
+                    </template>
+                </span>
+
+            </router-link>
+
+
             <!-- SELEZIONE PARTECIPAZIONI / ORGANIZZATI -->
 
             <div class="my-trips-tabs" role="tablist">
 
                 <button
                     type="button"
+                    id="tab-partecipo"
                     role="tab"
+                    aria-controls="pannello-viaggi"
                     :aria-selected="sezioneAttiva === 'partecipo'"
                     :class="{ active: sezioneAttiva === 'partecipo' }"
                     @click="cambiaSezione('partecipo')">
@@ -169,7 +214,9 @@ export default {
 
                 <button
                     type="button"
+                    id="tab-organizzo"
                     role="tab"
+                    aria-controls="pannello-viaggi"
                     :aria-selected="sezioneAttiva === 'organizzo'"
                     :class="{ active: sezioneAttiva === 'organizzo' }"
                     @click="cambiaSezione('organizzo')">
@@ -184,7 +231,11 @@ export default {
 
             <!-- CONTENUTO -->
 
-            <div class="my-trips-content">
+            <div
+                id="pannello-viaggi"
+                class="my-trips-content"
+                role="tabpanel"
+                :aria-labelledby="'tab-' + sezioneAttiva">
 
                 <div class="my-trips-list-heading">
 

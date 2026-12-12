@@ -1,4 +1,10 @@
-import { richiestaAPI, jsonOptions } from '../data.js';
+import {
+    caricaViaggiAdmin,
+    caricaCategorie,
+    caricaViaggio,
+    annullaViaggio,
+    rimuoviPartecipanteAdmin
+} from '../data.js';
 
 export default {
     data() {
@@ -7,8 +13,7 @@ export default {
             statistiche: {
                 totale: 0,
                 attivi: 0,
-                annullati: 0,
-                nascosti: 0
+                annullati: 0
             },
 
             ricerca: '',
@@ -17,7 +22,13 @@ export default {
 
             categorie: [],
 
+            // viaggio di cui stiamo guardando i partecipanti (null = nessuno)
+            viaggioAperto: null,
+            partecipanti: [],
+            idOrganizzatore: null,
+
             caricamento: false,
+            occupato: false,
             errore: '',
             messaggio: ''
         };
@@ -34,17 +45,12 @@ export default {
         async caricaViaggi() {
             this.caricamento = true;
             this.errore = '';
-            this.messaggio = '';
 
             try {
-                const parametri = new URLSearchParams({
-                    ricerca: this.ricerca,
-                    stato: this.statoFiltro,
-                    categoria: this.categoriaFiltro
-                });
-
-                const dati = await richiestaAPI(
-                    'admin/viaggi?' + parametri.toString()
+                const dati = await caricaViaggiAdmin(
+                    this.ricerca,
+                    this.statoFiltro,
+                    this.categoriaFiltro
                 );
 
                 this.viaggi = dati.viaggi || [];
@@ -60,8 +66,7 @@ export default {
         // Carica le categorie disponibili
         async caricaCategorie() {
             try {
-                const dati = await richiestaAPI('categorie');
-                this.categorie = Array.isArray(dati) ? dati : [];
+                this.categorie = await caricaCategorie();
             } catch (errore) {
                 console.error('Errore caricamento categorie:', errore);
             }
@@ -69,6 +74,7 @@ export default {
 
         // Applica i filtri
         applicaFiltri() {
+            this.messaggio = '';
             this.caricaViaggi();
         },
 
@@ -77,67 +83,86 @@ export default {
             this.ricerca = '';
             this.statoFiltro = '';
             this.categoriaFiltro = '';
-            this.caricaViaggi();
+            this.applicaFiltri();
         },
 
-        // Modifica lo stato di un viaggio
-        async modificaStato(viaggio, nuovoStato) {
-            let motivo = null;
+        // Annulla un viaggio: serve un motivo, gli iscritti ricevono una notifica
+        async annulla(viaggio) {
+            let motivo = window.prompt(
+                'Motivo dell\'annullamento di "' + viaggio.titolo + '":'
+            );
 
-            if (nuovoStato === 'annullato') {
-                motivo = window.prompt(
-                    'Inserisci il motivo dell\'annullamento:'
-                );
-
-                if (motivo === null) {
-                    return;
-                }
-
-                motivo = motivo.trim();
-
-                if (!motivo) {
-                    alert('Devi inserire un motivo per annullare il viaggio.');
-                    return;
-                }
-
-                if (motivo.length > 200) {
-                    alert('Il motivo non può superare 200 caratteri.');
-                    return;
-                }
-
-            } else {
-                const azione = nuovoStato === 'nascosto'
-                    ? 'nascondere'
-                    : 'riattivare';
-
-                const conferma = window.confirm(
-                    `Vuoi davvero ${azione} il viaggio "${viaggio.titolo}"?`
-                );
-
-                if (!conferma) {
-                    return;
-                }
+            if (motivo === null) {
+                return;   // l'admin ha premuto Annulla
             }
 
+            motivo = motivo.trim();
+            this.messaggio = '';
+
+            if (!motivo) {
+                this.errore = 'Devi inserire un motivo per annullare il viaggio.';
+                return;
+            }
+            if (motivo.length > 200) {
+                this.errore = 'Il motivo non può superare 200 caratteri.';
+                return;
+            }
+
+            this.occupato = true;
+            this.errore = '';
             try {
-                this.errore = '';
-                this.messaggio = '';
-
-                await richiestaAPI(
-                    'admin/viaggi/' + viaggio.id + '/stato',
-                    jsonOptions('PUT', {
-                        stato: nuovoStato,
-                        motivo: motivo
-                    })
-                );
-
-                this.messaggio = 'Stato del viaggio aggiornato correttamente.';
-
+                await annullaViaggio(viaggio.id, motivo);
+                this.messaggio = 'Viaggio annullato. I partecipanti hanno ricevuto una notifica.';
                 await this.caricaViaggi();
-
             } catch (errore) {
-                this.errore = errore.message ||
-                    'Non è stato possibile aggiornare il viaggio.';
+                this.errore = errore.message || 'Non è stato possibile annullare il viaggio.';
+            } finally {
+                this.occupato = false;
+            }
+        },
+
+        // Mostra / nasconde l'elenco dei partecipanti di un viaggio
+        async apriPartecipanti(viaggio) {
+            if (this.viaggioAperto === viaggio.id) {
+                this.viaggioAperto = null;
+                return;
+            }
+
+            this.errore = '';
+            try {
+                const dettaglio = await caricaViaggio(viaggio.id);
+                this.partecipanti = dettaglio.partecipantiLista;
+                this.idOrganizzatore = dettaglio.idOrganizzatore;
+                this.viaggioAperto = viaggio.id;
+            } catch (errore) {
+                this.errore = errore.message || 'Impossibile caricare i partecipanti.';
+            }
+        },
+
+        // Toglie un partecipante dal viaggio
+        async rimuovi(viaggio, persona) {
+            const conferma = window.confirm(
+                `Vuoi rimuovere ${persona.nome} ${persona.cognome} dal viaggio "${viaggio.titolo}"?`
+            );
+            if (!conferma) {
+                return;
+            }
+
+            this.occupato = true;
+            this.errore = '';
+            this.messaggio = '';
+            try {
+                await rimuoviPartecipanteAdmin(viaggio.id, persona.id);
+                this.messaggio = 'Partecipante rimosso.';
+
+                // ricarico l'elenco aggiornato
+                const dettaglio = await caricaViaggio(viaggio.id);
+                this.partecipanti = dettaglio.partecipantiLista;
+                await this.caricaViaggi();
+            } catch (errore) {
+                this.errore = errore.message || 'Non è stato possibile rimuovere il partecipante.';
+            } finally {
+                this.occupato = false;
             }
         },
 
@@ -164,8 +189,7 @@ export default {
         nomeStato(stato) {
             const stati = {
                 attivo: 'Attivo',
-                annullato: 'Annullato',
-                nascosto: 'Nascosto'
+                annullato: 'Annullato'
             };
 
             return stati[stato] || stato;
@@ -178,7 +202,7 @@ export default {
     },
 
     template: `
-        <main class="admin-page admin-viaggi">
+        <section class="admin-page admin-viaggi">
 
             <!-- Intestazione -->
             <header class="admin-page-header">
@@ -219,14 +243,6 @@ export default {
                     </div>
                 </article>
 
-                <article class="admin-stat-card">
-                    <div class="admin-stat-icon">◷</div>
-                    <div>
-                        <span>Nascosti</span>
-                        <strong>{{ statistiche.nascosti || 0 }}</strong>
-                    </div>
-                </article>
-
             </section>
 
             <!-- Messaggi -->
@@ -259,18 +275,18 @@ export default {
                             type="text"
                             v-model="ricerca"
                             placeholder="Cerca per titolo, destinazione o organizzatore..."
+                            aria-label="Cerca viaggi"
                             @keyup.enter="applicaFiltri"
                         >
                     </div>
 
-                    <select v-model="statoFiltro" @change="applicaFiltri">
+                    <select v-model="statoFiltro" @change="applicaFiltri" aria-label="Filtra per stato">
                         <option value="">Tutti gli stati</option>
                         <option value="attivo">Attivi</option>
                         <option value="annullato">Annullati</option>
-                        <option value="nascosto">Nascosti</option>
                     </select>
 
-                    <select v-model="categoriaFiltro" @change="applicaFiltri">
+                    <select v-model="categoriaFiltro" @change="applicaFiltri" aria-label="Filtra per categoria">
                         <option value="">Tutte le categorie</option>
                         <option
                             v-for="categoria in categorie"
@@ -324,10 +340,11 @@ export default {
                         </thead>
 
                         <tbody>
-                            <tr
+                            <template
                                 v-for="viaggio in viaggi"
                                 :key="viaggio.id"
                             >
+                            <tr>
                                 <td>
                                     <div class="admin-trip-info">
                                         <strong>{{ viaggio.titolo }}</strong>
@@ -380,42 +397,68 @@ export default {
                                     <div class="admin-trip-actions">
 
                                         <button
+                                            type="button"
+                                            class="admin-action-button"
+                                            :aria-expanded="viaggioAperto === viaggio.id"
+                                            @click="apriPartecipanti(viaggio)"
+                                        >
+                                            Partecipanti
+                                        </button>
+
+                                        <button
                                             v-if="viaggio.stato === 'attivo'"
                                             type="button"
-                                            class="admin-action-button"
-                                            @click="modificaStato(viaggio, 'nascosto')"
-                                        >
-                                            Nascondi
-                                        </button>
-
-                                        <button
-                                            v-if="viaggio.stato === 'nascosto'"
-                                            type="button"
-                                            class="admin-action-button"
-                                            @click="modificaStato(viaggio, 'attivo')"
-                                        >
-                                            Riattiva
-                                        </button>
-
-                                        <button
-                                            v-if="viaggio.stato !== 'annullato'"
-                                            type="button"
                                             class="admin-action-button admin-action-danger"
-                                            @click="modificaStato(viaggio, 'annullato')"
+                                            :disabled="occupato"
+                                            @click="annulla(viaggio)"
                                         >
                                             Annulla
                                         </button>
 
-                                        <span
-                                            v-if="viaggio.stato === 'annullato'"
-                                            class="admin-no-actions"
-                                        >
-                                            Nessuna azione
-                                        </span>
-
                                     </div>
                                 </td>
                             </tr>
+
+                            <!-- PARTECIPANTI DEL VIAGGIO (si apre con il pulsante "Partecipanti") -->
+                            <tr v-if="viaggioAperto === viaggio.id" class="admin-participants-row">
+                                <td colspan="7">
+
+                                    <p v-if="partecipanti.length === 0">
+                                        Nessun partecipante.
+                                    </p>
+
+                                    <ul v-else class="admin-participants">
+                                        <li
+                                            v-for="persona in partecipanti"
+                                            :key="persona.id"
+                                        >
+                                            <span>
+                                                <strong>{{ persona.nome }} {{ persona.cognome }}</strong>
+                                                {{ persona.corso }}
+                                            </span>
+
+                                            <span
+                                                v-if="persona.id === idOrganizzatore"
+                                                class="admin-no-actions"
+                                            >
+                                                Organizzatore
+                                            </span>
+
+                                            <button
+                                                v-else
+                                                type="button"
+                                                class="admin-action-button admin-action-danger"
+                                                :disabled="occupato"
+                                                @click="rimuovi(viaggio, persona)"
+                                            >
+                                                Rimuovi
+                                            </button>
+                                        </li>
+                                    </ul>
+
+                                </td>
+                            </tr>
+                            </template>
                         </tbody>
 
                     </table>
@@ -424,6 +467,6 @@ export default {
 
             </section>
 
-        </main>
+        </section>
     `
 };

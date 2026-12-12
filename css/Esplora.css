@@ -95,7 +95,7 @@
     width: 19px;
     height: 19px;
     margin-right: 10px;
-    color: #777777;
+    color: #5f5f5f;
 }
 
 .search-container input {
@@ -392,7 +392,7 @@
 
 .trip-status {
     flex-shrink: 0;
-    color: #777777;
+    color: #5f5f5f;
     font-size: 11px;
 }
 
@@ -488,7 +488,7 @@
 }
 
 .trip-price span {
-    color: #777777;
+    color: #5f5f5f;
     font-size: 10px;
 }
 

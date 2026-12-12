@@ -1,4 +1,4 @@
-import { caricaCategorie, creaViaggio, adattaViaggio, dataDiOggi } from '../data.js';
+import { caricaCategorie, creaViaggio, adattaViaggio } from '../data.js';
 
 function viaggioVuoto() {
     return {
@@ -8,6 +8,7 @@ function viaggioVuoto() {
         dataPartenza: '',
         dataRitorno: '',
         prezzo: '',
+        postiMinimi: 2,
         postiMassimi: 4,
         mezzo: '',
         alloggio: '',
@@ -57,6 +58,15 @@ export default {
     methods: {
         // Converte GG/MM/AAAA in AAAA-MM-GG
         // e controlla che la data esista davvero
+        // Data tra 7 giorni nel formato AAAA-MM-GG
+        traUnaSettimana() {
+            const data = new Date();
+            data.setDate(data.getDate() + 7);
+            const mese = String(data.getMonth() + 1).padStart(2, '0');
+            const giorno = String(data.getDate()).padStart(2, '0');
+            return `${data.getFullYear()}-${mese}-${giorno}`;
+        },
+
         convertiData(data) {
             if (!data) return null;
 
@@ -93,6 +103,7 @@ export default {
 
             const prezzo = Number(this.viaggio.prezzo);
             const posti = Number(this.viaggio.postiMassimi);
+            const minimo = Number(this.viaggio.postiMinimi);
             const dataPartenza = this.convertiData(this.viaggio.dataPartenza);
             const dataRitorno = this.convertiData(this.viaggio.dataRitorno);
 
@@ -101,8 +112,9 @@ export default {
                 this.errore = 'Inserisci date valide nel formato GG/MM/AAAA.';
                 return;
             }
-            if (dataPartenza <= dataDiOggi()) {
-                this.errore = 'La data di partenza deve essere futura.';
+            // le iscrizioni chiudono una settimana prima: la partenza deve essere tra almeno 7 giorni
+            if (dataPartenza < this.traUnaSettimana()) {
+                this.errore = 'La partenza deve essere tra almeno 7 giorni: le iscrizioni chiudono una settimana prima.';
                 return;
             }
             if (dataRitorno < dataPartenza) {
@@ -115,6 +127,10 @@ export default {
             }
             if (!Number.isInteger(posti) || posti < 2 || posti > 20) {
                 this.errore = 'Il numero di partecipanti deve essere compreso tra 2 e 20.';
+                return;
+            }
+            if (!Number.isInteger(minimo) || minimo < 2 || minimo > posti) {
+                this.errore = 'Il minimo di partecipanti deve essere almeno 2 e non superare il massimo.';
                 return;
             }
             if (
@@ -137,6 +153,7 @@ export default {
                 data_inizio: dataPartenza,
                 data_fine: dataRitorno,
                 budget_indicativo: prezzo,
+                min_partecipanti: minimo,
                 max_partecipanti: posti,
                 mezzo_trasporto: this.viaggio.mezzo,
                 alloggio: this.viaggio.alloggio.trim(),
@@ -326,7 +343,6 @@ export default {
                                 <select
                                     id="tipo-iscrizione"
                                     v-model="viaggio.tipoIscrizione"
-                                    required
                                 >
                                     <option value="libera">Iscrizione libera: chiunque entra subito</option>
                                     <option value="approvazione">Su approvazione: decido io chi accettare</option>
@@ -455,6 +471,28 @@ export default {
                                 </small>
                             </div>
 
+                            <div class="form-group">
+                                <label for="posti-minimi">
+                                    Numero minimo partecipanti *
+                                </label>
+
+                                <input
+                                    id="posti-minimi"
+                                    type="number"
+                                    v-model.number="viaggio.postiMinimi"
+                                    min="2"
+                                    :max="viaggio.postiMassimi"
+                                    step="1"
+                                    aria-describedby="posti-minimi-help"
+                                    required
+                                >
+
+                                <small id="posti-minimi-help">
+                                    Le iscrizioni chiudono una settimana prima della partenza:
+                                    se non si raggiunge il minimo, il viaggio viene annullato.
+                                </small>
+                            </div>
+
                         </div>
 
                     </div>
@@ -545,7 +583,7 @@ export default {
                         <div class="summary-row">
                             <span>Partecipanti</span>
                             <strong>
-                                {{ viaggio.postiMassimi }}
+                                {{ viaggio.postiMinimi }}–{{ viaggio.postiMassimi }}
                             </strong>
                         </div>
 

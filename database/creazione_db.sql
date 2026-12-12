@@ -45,7 +45,7 @@ CREATE TABLE viaggio (
   data_limite_uscita DATE NOT NULL,  -- [MOD] ultimo giorno utile per uscire
   tipo_iscrizione ENUM('libera','approvazione') NOT NULL DEFAULT 'libera',
   foto_copertina VARCHAR(255) NULL,
-  stato ENUM('attivo','annullato','nascosto') NOT NULL DEFAULT 'attivo',
+  stato ENUM('attivo','annullato') NOT NULL DEFAULT 'attivo',
   motivo_annullamento VARCHAR(200) NULL,
   data_creazione DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT fk_viaggio_org FOREIGN KEY (id_organizzatore)
