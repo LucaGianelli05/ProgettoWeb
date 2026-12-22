@@ -23,11 +23,7 @@ class AdminRepository
 
                 (SELECT COUNT(*)
                  FROM iscrizione
-                 WHERE stato = 'confermata') AS iscrizioni_confermate,
-
-                (SELECT COUNT(*)
-                 FROM segnalazione
-                 WHERE stato IN ('aperta', 'in_esame')) AS segnalazioni_aperte
+                 WHERE stato = 'confermata') AS iscrizioni_confermate
         ";
 
         $result = $this->db->query($sql);

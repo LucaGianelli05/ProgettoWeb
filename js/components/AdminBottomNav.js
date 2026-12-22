@@ -17,11 +17,6 @@ export default {
                     icona: '▣',
                     rotta: '/admin/viaggi'
                 },
-                {
-                    nome: 'Segnalazioni',
-                    icona: '⚑',
-                    rotta: '/admin/segnalazioni'
-                }
             ]
         };
     },

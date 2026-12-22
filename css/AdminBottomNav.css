@@ -1,49 +1,53 @@
 .admin-bottom-nav {
-    display: none;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 68px;
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    background: #ffffff;
+    border-top: 1px solid #e9edf2;
+    padding: 5px 8px;
+    box-sizing: border-box;
 }
 
-@media (max-width: 768px) {
+/* ========================================
+   DESKTOP AMMINISTRATORE
+======================================== */
 
-    .admin-bottom-nav {
+@media (min-width: 769px) {
+
+    .admin-sidebar {
+        width: 250px;
+        min-width: 250px;
+        height: 100vh;
         position: fixed;
-        bottom: 0;
+        top: 0;
         left: 0;
-        width: 100%;
-        height: 68px;
-        z-index: 200;
+        z-index: 100;
         display: flex;
-        align-items: center;
-        justify-content: space-around;
+        flex-direction: column;
         background: #ffffff;
-        border-top: 1px solid #e9edf2;
-        padding: 5px 8px;
+        border-right: 1px solid #e9edf2;
+        padding: 28px 18px 20px;
         box-sizing: border-box;
     }
 
-    .admin-bottom-link {
-        flex: 1;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 5px;
-        height: 100%;
-        color: #5c6778;
-        text-decoration: none;
+    .admin-mobile-header {
+        display: none;
     }
 
-    .admin-bottom-icon {
-        font-size: 19px;
+    .admin-bottom-nav {
+        display: none;
     }
 
-    .admin-bottom-label {
-        font-size: 11px;
-        font-weight: 500;
+    .admin-main {
+        margin-left: 250px;
+        width: calc(100% - 250px);
+        min-height: 100vh;
+        padding: 0;
     }
-
-    .admin-bottom-link-active {
-        color: #4567c5;
-        font-weight: 700;
-    }
-
 }

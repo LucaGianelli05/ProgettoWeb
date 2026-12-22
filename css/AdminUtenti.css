@@ -2,7 +2,7 @@
     width: 100%;
     max-width: 1400px;
     margin: 0 auto;
-    padding: 36px 40px 50px;
+    padding: 23px 15px 100px;
     color: #252525;
 }
 
@@ -23,7 +23,7 @@
 
 .utenti-header h1 {
     margin: 0;
-    font-size: 32px;
+    font-size: 25px;
     font-weight: 700;
     letter-spacing: -0.8px;
 }
@@ -38,8 +38,8 @@
 
 .utenti-statistiche {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 18px;
+    grid-template-columns: 1fr;
+    gap: 10px;
     margin-bottom: 30px;
 }
 
@@ -48,7 +48,7 @@
     align-items: center;
     gap: 16px;
     min-width: 0;
-    padding: 22px;
+    padding: 15px 17px;
     border: 1px solid #ededed;
     border-radius: 13px;
     background: #fff;
@@ -59,8 +59,8 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 43px;
-    height: 43px;
+    width: 38px;
+    height: 38px;
     flex-shrink: 0;
     border-radius: 11px;
     background: #f4f1ed;
@@ -87,7 +87,7 @@
 
 .utenti-stat-card strong {
     color: #252525;
-    font-size: 26px;
+    font-size: 22px;
     font-weight: 700;
 }
 
@@ -95,19 +95,21 @@
 
 .utenti-filtri {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 18px;
+    align-items: stretch;
+    flex-direction: column;
+    gap: 12px;
     margin-bottom: 22px;
 }
 
 .utenti-ricerca {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 8px;
     flex: 1;
-    max-width: 600px;
-    padding: 0 14px;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    padding: 0 10px;
     border: 1px solid #e8e8e8;
     border-radius: 9px;
     background: white;
@@ -127,7 +129,7 @@
     background: transparent;
     color: #333;
     font-family: inherit;
-    font-size: 12px;
+    font-size: 11px;
 }
 
 .utenti-ricerca input::placeholder {
@@ -135,7 +137,7 @@
 }
 
 .utenti-ricerca button {
-    padding: 9px 15px;
+    padding: 9px 10px;
     border: none;
     border-radius: 7px;
     background: #6b5846;
@@ -154,6 +156,7 @@
 .utenti-filtro-ruolo {
     display: flex;
     align-items: center;
+    justify-content: flex-end;
     gap: 10px;
 }
 
@@ -214,7 +217,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 23px 25px;
+    padding: 19px;
     border-bottom: 1px solid #eee;
 }
 
@@ -528,25 +531,11 @@
 }
 
 /* =========================================
-   RESPONSIVE
+   RESPONSIVE - TABLET
 ========================================= */
 
-@media (max-width: 1000px) {
-    .utenti-statistiche {
-        gap: 13px;
-    }
+@media (min-width: 481px) {
 
-    .utenti-stat-card {
-        padding: 17px;
-    }
-
-    .utenti-tabella th,
-    .utenti-tabella td {
-        padding: 14px;
-    }
-}
-
-@media (max-width: 768px) {
     .admin-utenti {
         padding: 28px 22px 40px;
     }
@@ -555,19 +544,24 @@
         font-size: 27px;
     }
 
+    .utenti-statistiche {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 13px;
+    }
+
     .utenti-stat-card {
         gap: 11px;
         padding: 15px;
-    }
-
-    .utenti-stat-card strong {
-        font-size: 23px;
     }
 
     .utenti-stat-icon {
         width: 37px;
         height: 37px;
         font-size: 16px;
+    }
+
+    .utenti-stat-card strong {
+        font-size: 23px;
     }
 
     .utenti-filtri {
@@ -582,62 +576,71 @@
     .utenti-filtro-ruolo {
         justify-content: flex-end;
     }
+
+    .utenti-tabella th,
+    .utenti-tabella td {
+        padding: 14px;
+    }
 }
 
-@media (max-width: 480px) {
+/* =========================================
+   RESPONSIVE - DESKTOP
+========================================= */
+
+@media (min-width: 769px) {
+
     .admin-utenti {
-        padding: 23px 15px 35px;
+        padding: 36px 40px 50px;
     }
 
     .utenti-header h1 {
-        font-size: 25px;
-    }
-
-    .utenti-header p {
-        max-width: 280px;
-        line-height: 1.5;
+        font-size: 32px;
     }
 
     .utenti-statistiche {
-        grid-template-columns: 1fr;
-        gap: 10px;
+        gap: 18px;
     }
 
     .utenti-stat-card {
-        padding: 15px 17px;
+        gap: 16px;
+        padding: 22px;
     }
 
     .utenti-stat-icon {
-        width: 38px;
-        height: 38px;
+        width: 43px;
+        height: 43px;
+        font-size: 18px;
     }
 
     .utenti-stat-card strong {
-        font-size: 22px;
+        font-size: 26px;
+    }
+
+    .utenti-filtri {
+        align-items: center;
+        flex-direction: row;
+        justify-content: space-between;
+        gap: 18px;
     }
 
     .utenti-ricerca {
-        gap: 8px;
-        padding: 0 10px;
+        max-width: 600px;
     }
 
-    .utenti-ricerca input {
-        font-size: 11px;
+    .utenti-filtro-ruolo {
+        justify-content: flex-start;
     }
 
-    .utenti-ricerca button {
-        padding: 9px 10px;
+    .utenti-tabella th,
+    .utenti-tabella td {
+        padding: 15px 18px;
     }
 
     .utenti-tabella-header {
-        padding: 19px;
+        padding: 23px 25px;
     }
 
     .utenti-tabella-header h2 {
-        font-size: 15px;
-    }
-
-    .utenti-modal {
-        padding: 25px 20px;
+        font-size: 17px;
     }
 }
