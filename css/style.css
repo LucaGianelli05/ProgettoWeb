@@ -3,6 +3,7 @@
    ========================================= */
 
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+
 @import url('./navbar.css');
 @import url('./Home.css');
 @import url('./bottom-nav.css');
@@ -15,24 +16,28 @@
 
 :root {
     /* BRAND */
-    --color-primary: #244E52;
-    --color-primary-hover: #1B3D40;
-    --color-primary-light: #DCE8DF;
-
-    /* TESTI */
-    --color-black: #282D2B;
-    --color-dark: #39433E;
-    --color-gray: #626B66;
-    --color-light-gray: #E5E1D8;
-
-    /* SFONDI */
-    --color-background: #F7F5EF;
-    --color-white: #FFFFFF;
-    --color-surface-soft: #F1F0E9;
+    --color-primary: #205B5B;
+    --color-primary-hover: #174747;
+    --color-primary-light: #DDF0E5;
 
     /* ACCENTI */
-    --color-accent: #C88D61;
-    --color-accent-text: #8A5A35;   /* accento per i testi: contrasto AA sullo sfondo */
+    --color-accent: #E8A64A;
+    --color-coral: #D97855;
+    --color-accent-text: #8F4933;
+
+    /* TESTI */
+    --color-black: #29312E;
+    --color-dark: #39433E;
+    --color-gray: #65716A;
+
+    /* SFONDI */
+    --color-background: #FAF7F0;
+    --color-white: #FFFFFF;
+    --color-surface-soft: #F1F2EA;
+
+    /* BORDI */
+    --color-light-gray: #E5E1D8;
+    --color-border-strong: #B8C2BA;
 
     /* FEEDBACK */
     --color-error: #A83232;
@@ -48,10 +53,10 @@
     --radius-large: 22px;
 
     /* OMBRE */
-    --shadow-light: 0 4px 20px rgba(40, 45, 43, 0.06);
+    --shadow-light: 0 4px 20px rgba(41, 49, 46, 0.07);
 
     /* TRANSIZIONI */
-    --transition: all 0.25s ease;
+    --transition: all 0.2s ease;
 }
 
 *,

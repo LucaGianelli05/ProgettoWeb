@@ -27,34 +27,27 @@ export default {
 
                 </div>
 
-                <!-- ILLUSTRAZIONE (solo decorativa) -->
+                <!-- VIDEO DECORATIVO -->
 
                 <div class="home-visual" aria-hidden="true">
 
-                    <svg
-                        viewBox="0 0 400 320"
-                        preserveAspectRatio="xMidYMid slice"
-                        xmlns="http://www.w3.org/2000/svg">
-
-                        <circle cx="300" cy="80" r="38" class="home-sun"/>
-
-                        <path class="home-mountain-back" d="M0 230L90 120L170 210L250 100L400 240V320H0Z"/>
-                        <path class="home-mountain-front" d="M0 260L120 170L230 250L320 190L400 240V320H0Z"/>
-
-                        <g class="home-houses">
-                            <path d="M70 262V232L90 216L110 232V262Z"/>
-                            <path d="M115 262V222L137 204L159 222V262Z"/>
-                            <path d="M164 262V236L182 222L200 236V262Z"/>
-                        </g>
-
-                        <path class="home-road" d="M0 300C90 270 170 290 250 296C320 301 360 286 400 276"/>
-
-                    </svg>
+                    <video
+                        autoplay
+                        muted
+                        loop
+                        playsinline
+                        preload="metadata"
+                        tabindex="-1"
+                    >
+                        <source
+                            src="/ProgettoWeb/videos/home-travel.mp4"
+                            type="video/mp4"
+                        >
+                    </video>
 
                 </div>
 
             </div>
-
 
             <!-- COME FUNZIONA -->
 
@@ -67,19 +60,28 @@ export default {
                 <li class="home-step">
                     <span class="home-step-number">01</span>
                     <h3>Trova una meta</h3>
-                    <p>Cerca tra i viaggi proposti dagli altri studenti e filtra per categoria.</p>
+                    <p>
+                        Cerca tra i viaggi proposti dagli altri studenti
+                        e filtra per categoria.
+                    </p>
                 </li>
 
                 <li class="home-step">
                     <span class="home-step-number">02</span>
                     <h3>Unisciti al gruppo</h3>
-                    <p>Partecipa subito o chiedi all'organizzatore di entrare nel gruppo.</p>
+                    <p>
+                        Partecipa subito o chiedi all'organizzatore
+                        di entrare nel gruppo.
+                    </p>
                 </li>
 
                 <li class="home-step">
                     <span class="home-step-number">03</span>
                     <h3>Parti insieme</h3>
-                    <p>Hai già un'idea? Crea il tuo viaggio e trova chi parte con te.</p>
+                    <p>
+                        Hai già un'idea? Crea il tuo viaggio
+                        e trova chi parte con te.
+                    </p>
                 </li>
 
             </ol>
