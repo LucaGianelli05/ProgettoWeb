@@ -11,7 +11,7 @@
     width: 100%;
     max-width: 1200px;
     margin: 0 auto;
-    padding: 38px 48px 60px;
+    padding: 24px 15px 100px;
     color: var(--color-black);
 }
 
@@ -28,24 +28,24 @@
     display: block;
     margin-bottom: 8px;
     color: var(--color-gray);
-    font-size: 11px;
+    font-size: 10px;
     font-weight: 600;
-    letter-spacing: 1.8px;
+    letter-spacing: 1.5px;
     text-transform: uppercase;
 }
 
 .explore-heading h1 {
     margin-bottom: 8px;
     font-family: var(--font-heading);
-    font-size: 36px;
+    font-size: 26px;
     font-weight: 700;
     line-height: 1.2;
-    letter-spacing: -1.2px;
+    letter-spacing: -0.7px;
 }
 
 .explore-heading p {
     color: var(--color-gray);
-    font-size: 15px;
+    font-size: 13px;
     line-height: 1.6;
 }
 
@@ -56,20 +56,20 @@
 
 .explore-search-section {
     position: relative;
-    margin-bottom: 34px;
+    margin-bottom: 27px;
 }
 
 .explore-search-section > label {
     display: block;
-    margin-bottom: 9px;
-    font-size: 13px;
+    margin-bottom: 8px;
+    font-size: 12px;
     font-weight: 600;
 }
 
 .explore-search-row {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 7px;
 }
 
 .search-container {
@@ -77,10 +77,10 @@
     align-items: center;
     flex: 1;
     min-width: 0;
-    height: 48px;
-    padding: 0 14px;
+    height: 42px;
+    padding: 0 11px;
     border: 1px solid #dedede;
-    border-radius: 12px;
+    border-radius: 11px;
     background-color: var(--color-white);
     transition: var(--transition);
 }
@@ -92,9 +92,9 @@
 
 .search-container svg {
     flex-shrink: 0;
-    width: 19px;
-    height: 19px;
-    margin-right: 10px;
+    width: 17px;
+    height: 17px;
+    margin-right: 7px;
     color: #5f5f5f;
 }
 
@@ -106,7 +106,7 @@
     outline: none;
     background: transparent;
     color: var(--color-black);
-    font-size: 14px;
+    font-size: 12px;
 }
 
 .search-container input::placeholder {
@@ -124,20 +124,20 @@
     justify-content: center;
     gap: 8px;
     flex-shrink: 0;
-    height: 48px;
-    padding: 0 16px;
+    height: 42px;
+    padding: 0 11px;
     border: 1px solid #dedede;
-    border-radius: 12px;
+    border-radius: 11px;
     background-color: var(--color-white);
     color: var(--color-black);
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 600;
     transition: var(--transition);
 }
 
 .filter-button svg {
-    width: 17px;
-    height: 17px;
+    width: 15px;
+    height: 15px;
 }
 
 .filter-button:hover,
@@ -156,9 +156,9 @@
     position: relative;
     z-index: 5;
     margin-top: 12px;
-    padding: 18px;
+    padding: 14px;
     border: 1px solid var(--color-light-gray);
-    border-radius: 14px;
+    border-radius: 12px;
     background-color: var(--color-white);
     box-shadow: var(--shadow-light);
     animation: filterAppear 0.2s ease;
@@ -229,12 +229,12 @@
     align-items: center;
     justify-content: space-between;
     gap: 15px;
-    margin-bottom: 16px;
+    margin-bottom: 13px;
 }
 
 .trips-heading h2 {
     font-family: var(--font-heading);
-    font-size: 17px;
+    font-size: 14px;
     font-weight: 700;
     letter-spacing: -0.3px;
 }
@@ -242,7 +242,7 @@
 .trips-heading > span {
     flex-shrink: 0;
     color: var(--color-gray);
-    font-size: 12px;
+    font-size: 11px;
 }
 
 
@@ -252,8 +252,8 @@
 
 .trips-list {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 22px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 17px;
 }
 
 
@@ -282,7 +282,7 @@
 .trip-image {
     position: relative;
     width: 100%;
-    height: 220px;
+    height: 155px;
     overflow: hidden;
     background-color: #ededed;
 }
@@ -361,7 +361,7 @@
    ========================================= */
 
 .trip-content {
-    padding: 15px 16px 16px;
+    padding: 12px 13px 13px;
 }
 
 
@@ -372,7 +372,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    margin-bottom: 11px;
+    margin-bottom: 9px;
 }
 
 .trip-location {
@@ -381,7 +381,7 @@
     gap: 6px;
     min-width: 0;
     color: #666666;
-    font-size: 12px;
+    font-size: 11px;
 }
 
 .trip-location svg {
@@ -393,17 +393,17 @@
 .trip-status {
     flex-shrink: 0;
     color: #5f5f5f;
-    font-size: 11px;
+    font-size: 10px;
 }
 
 
 /* Titolo */
 
 .trip-title {
-    margin-bottom: 14px;
+    margin-bottom: 12px;
     color: var(--color-black);
     font-family: var(--font-heading);
-    font-size: 17px;
+    font-size: 15px;
     font-weight: 700;
     line-height: 1.35;
 }
@@ -416,23 +416,23 @@
 .trip-details {
     display: flex;
     flex-direction: column;
-    gap: 9px;
-    margin-bottom: 15px;
+    gap: 8px;
+    margin-bottom: 13px;
 }
 
 .trip-detail {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 7px;
     color: #666666;
-    font-size: 12px;
+    font-size: 11px;
     line-height: 1.4;
 }
 
 .trip-detail svg {
     flex-shrink: 0;
-    width: 17px;
-    height: 17px;
+    width: 16px;
+    height: 16px;
     color: #666666;
 }
 
@@ -467,7 +467,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    padding-top: 14px;
+    padding-top: 12px;
     border-top: 1px solid #eeeeee;
 }
 
@@ -475,31 +475,31 @@
     display: flex;
     align-items: baseline;
     flex-wrap: wrap;
-    gap: 4px;
+    gap: 3px;
     min-width: 0;
 }
 
 .trip-price strong {
     color: var(--color-black);
     font-family: var(--font-heading);
-    font-size: 19px;
+    font-size: 17px;
     font-weight: 700;
     white-space: nowrap;
 }
 
 .trip-price span {
     color: #5f5f5f;
-    font-size: 10px;
+    font-size: 9px;
 }
 
 .trip-discover-button {
     flex-shrink: 0;
-    padding: 7px 12px;
+    padding: 7px 9px;
     border: none;
     border-radius: 8px;
     background-color: transparent;
     color: var(--color-black);
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 700;
     transition: var(--transition);
 }
@@ -550,13 +550,84 @@
 
 
 /* =========================================
-   14. TABLET
+   14. TABLET (da 601px)
    ========================================= */
 
-@media (max-width: 900px) {
+@media (min-width: 601px) {
 
     .explore-page {
         padding: 32px 28px 50px;
+    }
+
+    .explore-heading .eyebrow {
+        font-size: 11px;
+        letter-spacing: 1.8px;
+    }
+
+    .explore-heading h1 {
+        font-size: 36px;
+        letter-spacing: -1.2px;
+    }
+
+    .explore-heading p {
+        font-size: 15px;
+    }
+
+    .explore-search-section {
+        margin-bottom: 34px;
+    }
+
+    .explore-search-section > label {
+        font-size: 13px;
+    }
+
+    .explore-search-row {
+        gap: 10px;
+    }
+
+    .search-container {
+        height: 48px;
+        padding: 0 14px;
+        border-radius: 12px;
+    }
+
+    .search-container svg {
+        width: 19px;
+        height: 19px;
+        margin-right: 10px;
+    }
+
+    .search-container input {
+        font-size: 14px;
+    }
+
+    .filter-button {
+        height: 48px;
+        padding: 0 16px;
+        border-radius: 12px;
+        font-size: 13px;
+    }
+
+    .filter-button svg {
+        width: 17px;
+        height: 17px;
+    }
+
+    .filter-panel {
+        padding: 18px;
+        border-radius: 14px;
+    }
+
+    .trips-heading {
+        margin-bottom: 16px;
+    }
+
+    .trips-heading h2 {
+        font-size: 17px;
+    }
+
+    .trips-heading > span {
+        font-size: 12px;
     }
 
     .trips-list {
@@ -572,215 +643,80 @@
         padding: 14px;
     }
 
-}
-
-
-/* =========================================
-   15. SMARTPHONE
-   ========================================= */
-
-@media (max-width: 600px) {
-
-    .explore-page {
-        max-width: 100%;
-        padding: 24px 15px 100px;
-    }
-
-    /* Introduzione */
-
-    .explore-heading {
-        margin-bottom: 24px;
-    }
-
-    .explore-heading .eyebrow {
-        margin-bottom: 7px;
-        font-size: 10px;
-        letter-spacing: 1.5px;
-    }
-
-    .explore-heading h1 {
-        margin-bottom: 7px;
-        font-size: 26px;
-        letter-spacing: -0.7px;
-    }
-
-    .explore-heading p {
-        font-size: 13px;
-    }
-
-
-    /* Ricerca */
-
-    .explore-search-section {
-        margin-bottom: 27px;
-    }
-
-    .explore-search-section > label {
-        margin-bottom: 8px;
-        font-size: 12px;
-    }
-
-    .explore-search-row {
-        gap: 7px;
-    }
-
-    .search-container {
-        height: 42px;
-        padding: 0 11px;
-        border-radius: 11px;
-    }
-
-    .search-container svg {
-        width: 17px;
-        height: 17px;
-        margin-right: 7px;
-    }
-
-    .search-container input {
-        font-size: 12px;
-    }
-
-    .filter-button {
-        height: 42px;
-        gap: 6px;
-        padding: 0 11px;
-        border-radius: 11px;
-        font-size: 12px;
-    }
-
-    .filter-button svg {
-        width: 15px;
-        height: 15px;
-    }
-
-
-    /* Filtri */
-
-    .filter-panel {
-        padding: 14px;
-        border-radius: 12px;
-    }
-
-
-    /* Risultati */
-
-    .trips-heading {
-        margin-bottom: 13px;
-    }
-
-    .trips-heading h2 {
-        font-size: 14px;
-    }
-
-    .trips-heading > span {
-        font-size: 11px;
-    }
-
-
-    /* Lista card */
-
-    .trips-list {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 17px;
-    }
-
-
-    /* Immagine */
-
-    .trip-image {
-        height: 155px;
-    }
-
-
-    /* Contenuto */
-
-    .trip-content {
-        padding: 12px 13px 13px;
-    }
-
     .trip-location-row {
-        margin-bottom: 9px;
+        margin-bottom: 11px;
     }
 
     .trip-location {
-        font-size: 11px;
+        font-size: 12px;
     }
 
     .trip-status {
-        font-size: 10px;
+        font-size: 11px;
     }
 
     .trip-title {
-        margin-bottom: 12px;
-        font-size: 15px;
-    }
-
-
-    /* Dettagli */
-
-    .trip-details {
-        gap: 8px;
-        margin-bottom: 13px;
-    }
-
-    .trip-detail {
-        gap: 7px;
-        font-size: 11px;
-    }
-
-    .trip-detail svg {
-        width: 16px;
-        height: 16px;
-    }
-
-
-    /* Prezzo */
-
-    .trip-card-footer {
-        padding-top: 12px;
-    }
-
-    .trip-price {
-        gap: 3px;
-    }
-
-    .trip-price strong {
+        margin-bottom: 14px;
         font-size: 17px;
     }
 
+    .trip-details {
+        gap: 9px;
+        margin-bottom: 15px;
+    }
+
+    .trip-detail {
+        gap: 8px;
+        font-size: 12px;
+    }
+
+    .trip-detail svg {
+        width: 17px;
+        height: 17px;
+    }
+
+    .trip-card-footer {
+        padding-top: 14px;
+    }
+
+    .trip-price {
+        gap: 4px;
+    }
+
+    .trip-price strong {
+        font-size: 19px;
+    }
+
     .trip-price span {
-        font-size: 9px;
+        font-size: 10px;
     }
 
     .trip-discover-button {
-        padding: 7px 9px;
-        font-size: 11px;
+        padding: 7px 12px;
+        font-size: 12px;
     }
-
 }
 
 
 /* =========================================
-   16. SMARTPHONE PICCOLI
+   15. DESKTOP (da 901px)
    ========================================= */
 
-@media (max-width: 360px) {
+@media (min-width: 901px) {
 
     .explore-page {
-        padding-right: 12px;
-        padding-left: 12px;
+        padding: 38px 48px 60px;
     }
 
-    .explore-heading h1 {
-        font-size: 24px;
+    .trips-list {
+        gap: 22px;
     }
 
-    .trip-price strong {
-        font-size: 16px;
+    .trip-image {
+        height: 220px;
     }
 
-    .trip-price span {
-        font-size: 8px;
+    .trip-content {
+        padding: 15px 16px 16px;
     }
-
 }

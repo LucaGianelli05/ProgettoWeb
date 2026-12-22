@@ -560,7 +560,7 @@
    DESKTOP
    ========================================= */
 
-@media (min-width: 769px) {
+@media (min-width: 768px) {
 
     .profile-page {
         padding: 42px 4% 70px;

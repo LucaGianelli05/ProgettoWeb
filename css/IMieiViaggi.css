@@ -383,7 +383,7 @@
    DESKTOP
    ========================================= */
 
-@media (min-width: 769px) {
+@media (min-width: 768px) {
 
     .my-trips-page {
         padding: 42px 32px 70px;
