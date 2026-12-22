@@ -10,7 +10,6 @@ import Profilo from './views/Profilo.js';
 import Dashboard from './admin/Dashboard.js';
 import Utenti from './admin/Utenti.js';
 import Viaggi from './admin/Viaggi.js';
-import Segnalazioni from './admin/Segnalazioni.js';
 
 import { auth, ripristinaSessione } from './auth.js';
 
@@ -108,15 +107,6 @@ const routes = [
         }
     },
 
-    {
-        path: '/admin/segnalazioni',
-        name: 'admin-segnalazioni',
-        component: Segnalazioni,
-        meta: {
-            requiresAdmin: true
-        }
-    },
-
     // -------------------------
     // ROTTA NON TROVATA
     // -------------------------
@@ -199,7 +189,6 @@ const TITOLI = {
     'admin-dashboard': 'Dashboard amministratore',
     'admin-utenti': 'Gestione utenti',
     'admin-viaggi': 'Gestione viaggi',
-    'admin-segnalazioni': 'Gestione segnalazioni'
 };
 
 router.afterEach((to) => {

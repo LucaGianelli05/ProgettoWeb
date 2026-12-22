@@ -132,20 +132,6 @@ export default {
                             Partecipazioni confermate
                         </span>
                     </article>
-
-                    <article class="stat-card">
-                        <div class="stat-card-top">
-                            <span class="stat-label">Segnalazioni aperte</span>
-                            <span class="stat-icon">!</span>
-                        </div>
-                        <strong class="stat-valore">
-                            {{ formattaNumero(statistiche.segnalazioni_aperte) }}
-                        </strong>
-                        <span class="stat-descrizione">
-                            Segnalazioni da gestire
-                        </span>
-                    </article>
-
                 </section>
 
                 <!-- Ultimi viaggi -->
