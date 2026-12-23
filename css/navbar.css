@@ -52,9 +52,10 @@
     border-radius: var(--radius-small);
     background-color: var(--color-primary);
     color: var(--color-white);
-    font-size: 12px;
+    font-size: 0.875rem;
     font-weight: 600;
     white-space: nowrap;
+    min-height: 44px;
 }
 
 .login-link:hover {
@@ -78,8 +79,8 @@
 
 .notifiche-button {
     position: relative;
-    width: 36px;
-    height: 36px;
+    width: 44px;
+    height: 44px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -112,7 +113,7 @@
     border-radius: 9px;
     background-color: var(--color-error);
     color: var(--color-white);
-    font-size: 10px;
+    font-size: 0.75rem;
     font-weight: 700;
 }
 
@@ -134,11 +135,11 @@
 .notifiche-titolo {
     display: block;
     margin-bottom: 8px;
-    font-size: 13px;
+    font-size: 0.9375rem;
 }
 
 .notifiche-vuote {
-    font-size: 13px;
+    font-size: 0.9375rem;
 }
 
 .notifiche-dropdown ul {
@@ -148,7 +149,7 @@
 .notifiche-dropdown li {
     padding: 9px 10px;
     border-radius: 6px;
-    font-size: 13px;
+    font-size: 0.9375rem;
     line-height: 1.4;
     color: var(--color-dark);
 }
@@ -173,7 +174,7 @@
     display: block;
     margin-top: 3px;
     color: var(--color-dark);
-    font-size: 11px;
+    font-size: 0.8125rem;
 }
 
 /* PROFILO UTENTE */
@@ -183,8 +184,8 @@
 }
 
 .profile-link {
-    width: 36px;
-    height: 36px;
+    width: 44px;
+    height: 44px;
     flex-shrink: 0;
     display: flex;
     align-items: center;
@@ -193,7 +194,7 @@
     border-radius: 50%;
     background-color: var(--color-primary-light);
     color: var(--color-primary);
-    font-size: 12px;
+    font-size: 0.875rem;
     font-weight: 700;
 }
 
@@ -226,7 +227,7 @@
     border-radius: 6px;
     background-color: var(--color-white);
     text-align: left;
-    font-size: 13px;
+    font-size: 0.9375rem;
     font-weight: 600;
     color: var(--color-dark);
 }
@@ -261,7 +262,7 @@
 
     .navbar-links a {
         position: relative;
-        font-size: 14px;
+        font-size: 1rem;
         font-weight: 500;
         color: var(--color-gray);
     }
@@ -290,12 +291,10 @@
 
     .login-link {
         padding: 11px 22px;
-        font-size: 13px;
+        font-size: 0.9375rem;
     }
 
     .profile-link {
-        width: 42px;
-        height: 42px;
-        font-size: 13px;
+        font-size: 0.9375rem;
     }
 }

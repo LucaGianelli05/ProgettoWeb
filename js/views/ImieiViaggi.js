@@ -79,7 +79,9 @@ export default {
     async mounted() {
         try {
             const dati = await caricaMieiViaggi();
-            this.viaggiPartecipazione = dati.partecipo.map(adattaPartecipazione);
+            this.viaggiPartecipazione = dati.partecipo
+                .filter(v => v.stato_iscrizione !== 'annullata')
+                .map(adattaPartecipazione);
             this.viaggiOrganizzati = dati.organizzo.map(adattaOrganizzato);
         } catch (e) {
             this.errore = e.message;
@@ -245,7 +247,7 @@ export default {
 
                 <!-- ELENCO VIAGGI -->
 
-                <p v-if="caricamento" class="my-trip-description">
+                <p v-if="caricamento" class="my-trip-description" role="status">
                     Caricamento dei tuoi viaggi...
                 </p>
 

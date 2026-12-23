@@ -145,7 +145,8 @@ export default {
                         class="filter-button"
                         :class="{ active: filtriAperti }"
                         @click="apriFiltri"
-                        :aria-expanded="filtriAperti">
+                        :aria-expanded="filtriAperti"
+                        aria-controls="pannello-filtri">
 
                         <svg role="presentation" aria-hidden="true"
                             viewBox="0 0 24 24"
@@ -189,7 +190,8 @@ export default {
                 <!-- PANNELLO FILTRI -->
 
                 <div
-                    v-if="filtriAperti"
+                    v-show="filtriAperti"
+                    id="pannello-filtri"
                     class="filter-panel">
 
                     <div class="filter-panel-heading">
@@ -247,7 +249,7 @@ export default {
 
             <!-- ELENCO VIAGGI -->
 
-            <p v-if="caricamento" class="no-trips">
+            <p v-if="caricamento" class="no-trips" role="status">
                 Caricamento dei viaggi...
             </p>
 

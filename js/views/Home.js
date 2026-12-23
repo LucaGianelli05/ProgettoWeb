@@ -29,15 +29,24 @@ export default {
 
                 <!-- VIDEO DECORATIVO -->
 
-                <div class="home-visual" aria-hidden="true">
+                <button
+                    type="button"
+                    class="home-visual"
+                    :aria-label="inPausa ? 'Riproduci il video' : 'Metti in pausa il video'"
+                    @click="alternaVideo"
+                >
 
                     <video
-                        autoplay
+                        ref="video"
                         muted
                         loop
                         playsinline
+                        disablepictureinpicture
                         preload="metadata"
+                        aria-hidden="true"
                         tabindex="-1"
+                        @play="inPausa = false"
+                        @pause="inPausa = true"
                     >
                         <source
                             src="/ProgettoWeb/videos/home-travel.mp4"
@@ -45,7 +54,9 @@ export default {
                         >
                     </video>
 
-                </div>
+                    <span v-if="inPausa" class="video-play" aria-hidden="true">&#9654;</span>
+
+                </button>
 
             </div>
 
@@ -55,10 +66,10 @@ export default {
                 <h2>Come funziona</h2>
             </div>
 
-            <ol class="home-steps">
+            <ol class="home-steps" role="list">
 
                 <li class="home-step">
-                    <span class="home-step-number">01</span>
+                    <span class="home-step-number" aria-hidden="true">01</span>
                     <h3>Trova una meta</h3>
                     <p>
                         Cerca tra i viaggi proposti dagli altri studenti
@@ -67,7 +78,7 @@ export default {
                 </li>
 
                 <li class="home-step">
-                    <span class="home-step-number">02</span>
+                    <span class="home-step-number" aria-hidden="true">02</span>
                     <h3>Unisciti al gruppo</h3>
                     <p>
                         Partecipa subito o chiedi all'organizzatore
@@ -76,7 +87,7 @@ export default {
                 </li>
 
                 <li class="home-step">
-                    <span class="home-step-number">03</span>
+                    <span class="home-step-number" aria-hidden="true">03</span>
                     <h3>Parti insieme</h3>
                     <p>
                         Hai già un'idea? Crea il tuo viaggio
@@ -87,5 +98,23 @@ export default {
             </ol>
 
         </section>
-    `
+    `,
+
+    data() {
+        return { inPausa: true };
+    },
+
+    mounted() {
+        // Il video parte da solo solo se l'utente non ha chiesto meno movimento.
+        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            this.$refs.video.play().catch(() => {});
+        }
+    },
+
+    methods: {
+        alternaVideo() {
+            const video = this.$refs.video;
+            video.paused ? video.play() : video.pause();
+        }
+    }
 };

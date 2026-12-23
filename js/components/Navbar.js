@@ -101,10 +101,12 @@ export default {
             <div class="navbar-user" v-if="auth.utente">
 
                 <!-- NOTIFICHE -->
-                <div class="notifiche-menu">
+                <div class="notifiche-menu"
+                    @keydown.esc="notificheAperte = false; $refs.campanella.focus()">
                     <button
                         type="button"
                         class="notifiche-button"
+                        ref="campanella"
                         :aria-label="nonLette > 0 ? 'Notifiche, ' + nonLette + ' nuove' : 'Notifiche'"
                         aria-controls="lista-notifiche"
                         :aria-expanded="notificheAperte"
@@ -145,10 +147,12 @@ export default {
                 </div>
 
                 <!-- PROFILO -->
-                <div class="profile-menu">
+                <div class="profile-menu"
+                    @keydown.esc="menuAperto = false; $refs.profilo.focus()">
                     <button
                         type="button"
                         class="profile-link"
+                        ref="profilo"
                         :aria-label="iniziali + ', menu utente'"
                         aria-controls="menu-utente"
                         :aria-expanded="menuAperto"

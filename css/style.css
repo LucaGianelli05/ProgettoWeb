@@ -20,7 +20,7 @@
     --color-primary-hover: #174747;
     --color-primary-light: #DDF0E5;
 
-    /* ACCENTI */
+    /* ACCENTI (solo decorazioni, mai per il testo) */
     --color-accent: #E8A64A;
     --color-coral: #D97855;
     --color-accent-text: #8F4933;
@@ -28,7 +28,7 @@
     /* TESTI */
     --color-black: #29312E;
     --color-dark: #39433E;
-    --color-gray: #65716A;
+    --color-gray: #5E6A63;
 
     /* SFONDI */
     --color-background: #FAF7F0;
@@ -37,7 +37,7 @@
 
     /* BORDI */
     --color-light-gray: #E5E1D8;
-    --color-border-field: #828B84;   /* bordo dei campi: contrasto almeno 3:1 */
+    --color-border-field: #7A847D;   /* bordo dei campi: contrasto almeno 3:1 */
 
     /* FEEDBACK */
     --color-error: #A83232;
@@ -151,4 +151,18 @@ textarea:focus-visible,
 select:focus-visible {
     outline: 3px solid var(--color-primary);
     outline-offset: 3px;
+}
+
+/* MOVIMENTO RIDOTTO */
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+        transition: none !important;
+        animation: none !important;
+    }
 }

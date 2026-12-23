@@ -48,6 +48,16 @@ export default {
         }
     },
 
+    // porta il focus sul messaggio, così lo vede (e lo sente) chiunque
+    watch: {
+        errore(testo) {
+            if (testo) this.$nextTick(() => this.$refs.messaggioErrore?.focus());
+        },
+        viaggioCreato(creato) {
+            if (creato) this.$nextTick(() => this.$refs.titoloConferma.focus());
+        }
+    },
+
     computed: {
         nomeCategoria() {
             const trovata = this.categorie.find(c => Number(c.id) === this.viaggio.categoria);
@@ -194,6 +204,10 @@ export default {
                     Hai già una meta in mente?
                     Condividila con altri studenti e trova
                     persone con cui partire.
+                </p>
+
+                <p class="create-required-note">
+                    I campi con * sono obbligatori.
                 </p>
 
             </div>
@@ -555,9 +569,9 @@ export default {
                             IL TUO VIAGGIO
                         </span>
 
-                        <h3>
+                        <h2>
                             {{ viaggio.destinazione || 'La tua prossima meta' }}
-                        </h3>
+                        </h2>
 
                         <p>
                             {{ viaggio.paese || 'Paese da definire' }}
@@ -595,6 +609,8 @@ export default {
                 <p
                     v-if="errore"
                     class="create-form-error"
+                    ref="messaggioErrore"
+                    tabindex="-1"
                     role="alert"
                 >
                     {{ errore }}
@@ -617,7 +633,7 @@ export default {
                         class="create-publish-button"
                         :disabled="occupato"
                     >
-                        Salva viaggio
+                        {{ occupato ? 'Salvataggio...' : 'Salva viaggio' }}
                         <span aria-hidden="true">→</span>
                     </button>
 
@@ -641,7 +657,7 @@ export default {
                     TUTTO PRONTO
                 </span>
 
-                <h2>
+                <h2 ref="titoloConferma" tabindex="-1">
                     Il tuo viaggio è stato salvato!
                 </h2>
 
