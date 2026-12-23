@@ -234,7 +234,7 @@
 
     resize: vertical;
 
-    border: 1px solid var(--color-light-gray);
+    border: 1px solid var(--color-border-field);
     border-radius: var(--radius-medium);
 
     background-color: var(--color-white);
@@ -245,11 +245,11 @@
 }
 
 .profile-section textarea::placeholder {
-    color: #A0A09B;
+    color: var(--color-gray);
 }
 
 .profile-section textarea:focus {
-    outline: none;
+    box-shadow: 0 0 0 3px rgba(36, 78, 82, 0.08);
     border-color: var(--color-primary);
 }
 
@@ -336,7 +336,7 @@
     min-height: 42px;
     padding: 10px 12px;
 
-    border: 1px solid var(--color-light-gray);
+    border: 1px solid var(--color-border-field);
     border-radius: var(--radius-small);
 
     background-color: var(--color-white);
@@ -347,7 +347,7 @@
 
 .profile-form input:focus,
 .profile-form select:focus {
-    outline: none;
+    box-shadow: 0 0 0 3px rgba(36, 78, 82, 0.08);
     border-color: var(--color-primary);
 }
 

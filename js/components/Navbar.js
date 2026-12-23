@@ -88,11 +88,11 @@ export default {
         <header class="navbar">
 
             <router-link to="/" class="logo">
-                <span class="logo-icon">◈</span>
+                <span class="logo-icon" aria-hidden="true">◈</span>
                 UNITRIP.
             </router-link>
 
-            <nav class="navbar-links" v-if="auth.utente">
+            <nav class="navbar-links" aria-label="Menu principale" v-if="auth.utente">
                 <router-link to="/esplora">Esplora viaggi</router-link>
                 <router-link to="/crea-viaggio">Crea viaggio</router-link>
                 <router-link to="/i-miei-viaggi">I miei viaggi</router-link>
@@ -106,12 +106,11 @@ export default {
                         type="button"
                         class="notifiche-button"
                         :aria-label="nonLette > 0 ? 'Notifiche, ' + nonLette + ' nuove' : 'Notifiche'"
-                        aria-haspopup="true"
                         aria-controls="lista-notifiche"
                         :aria-expanded="notificheAperte"
                         @click="apriNotifiche">
 
-                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" role="presentation" aria-hidden="true">
                             <path d="M6 9C6 5.7 8.7 3 12 3C15.3 3 18 5.7 18 9V13.5L20 17H4L6 13.5V9Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
                             <path d="M10 20C10.4 20.6 11.1 21 12 21C12.9 21 13.6 20.6 14 20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
                         </svg>
@@ -151,7 +150,6 @@ export default {
                         type="button"
                         class="profile-link"
                         :aria-label="iniziali + ', menu utente'"
-                        aria-haspopup="true"
                         aria-controls="menu-utente"
                         :aria-expanded="menuAperto"
                         @click="apriMenu">

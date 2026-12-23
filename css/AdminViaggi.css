@@ -165,12 +165,11 @@
     height: 42px;
     padding: 0 13px;
     background: #fff;
-    border: 1px solid #e6e6e6;
+    border: 1px solid var(--color-border-field);
     border-radius: 8px;
     color: #333;
     font-family: inherit;
     font-size: 12px;
-    outline: none;
     transition: border-color 0.2s;
 }
 
@@ -185,6 +184,7 @@
 
 .admin-viaggi .admin-filters input:focus,
 .admin-viaggi .admin-filters select:focus {
+    box-shadow: 0 0 0 3px rgba(36, 78, 82, 0.08);
     border-color: #aa927b;
 }
 

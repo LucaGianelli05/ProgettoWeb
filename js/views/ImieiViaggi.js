@@ -2,11 +2,11 @@ import { caricaMieiViaggi, formattaIntervalloDate, illustrazionePer, giorniManca
 
 // Etichetta, classe CSS e descrizione per ogni stato dell'iscrizione
 const STATI_ISCRIZIONE = {
-    confermata: ['Confermato', 'confirmed', 'Il tuo posto nel gruppo è confermato.'],
-    in_attesa: ['In attesa', 'pending', 'L’organizzatore deve approvare la richiesta.'],
-    rifiutata: ['Rifiutato', 'rejected', 'La tua richiesta non è stata accolta.'],
-    rimossa: ['Rimosso', 'rejected', 'Sei stato rimosso dal gruppo.'],
-    annullata: ['Uscito', 'cancelled', 'Hai lasciato questo viaggio.']
+    confermata: { nome: 'Confermato', classe: 'confirmed', descrizione: 'Il tuo posto nel gruppo è confermato.' },
+    in_attesa: { nome: 'In attesa', classe: 'pending', descrizione: 'L’organizzatore deve approvare la richiesta.' },
+    rifiutata: { nome: 'Rifiutato', classe: 'rejected', descrizione: 'La tua richiesta non è stata accolta.' },
+    rimossa: { nome: 'Rimosso', classe: 'rejected', descrizione: 'Sei stato rimosso dal gruppo.' },
+    annullata: { nome: 'Uscito', classe: 'cancelled', descrizione: 'Hai lasciato questo viaggio.' }
 };
 
 // Dati comuni alle due liste (destinazione, date, illustrazione)
@@ -28,10 +28,10 @@ function adattaBase(v) {
 
 function adattaPartecipazione(v) {
     const viaggio = adattaBase(v);
-    const [stato, classe, descrizione] = STATI_ISCRIZIONE[v.stato_iscrizione];
-    viaggio.stato = stato;
-    viaggio.statoClasse = classe;
-    viaggio.descrizioneStato = descrizione;
+    const stato = STATI_ISCRIZIONE[v.stato_iscrizione];
+    viaggio.stato = stato.nome;
+    viaggio.statoClasse = stato.classe;
+    viaggio.descrizioneStato = stato.descrizione;
     viaggio.parto = v.stato === 'attivo' && v.stato_iscrizione === 'confermata';
 
     if (v.stato === 'annullato') {
@@ -107,16 +107,20 @@ export default {
 
         // Il prossimo viaggio in cui l'utente parte davvero (per il banner "mancano N giorni")
         prossimaPartenza() {
-            const viaggi = [...this.viaggiPartecipazione, ...this.viaggiOrganizzati]
-                .filter(v => v.parto && giorniMancanti(v.dataInizio) >= 0);
+            const viaggi = this.viaggiPartecipazione.concat(this.viaggiOrganizzati);
+            let prossimo = null;
 
-            if (viaggi.length === 0) return null;
-
-            // il piu' vicino: le date AAAA-MM-GG si possono confrontare come stringhe
-            let prossimo = viaggi[0];
             for (const viaggio of viaggi) {
-                if (viaggio.dataInizio < prossimo.dataInizio) prossimo = viaggio;
+                if (viaggio.parto && giorniMancanti(viaggio.dataInizio) >= 0) {
+                    // il piu' vicino: le date AAAA-MM-GG si possono confrontare come stringhe
+                    if (prossimo === null || viaggio.dataInizio < prossimo.dataInizio) {
+                        prossimo = viaggio;
+                    }
+                }
             }
+
+            if (prossimo === null) return null;
+
             return {
                 id: prossimo.id,
                 destinazione: prossimo.destinazione,
@@ -196,14 +200,11 @@ export default {
 
             <!-- SELEZIONE PARTECIPAZIONI / ORGANIZZATI -->
 
-            <div class="my-trips-tabs" role="tablist">
+            <div class="my-trips-tabs" role="group" aria-label="Quali viaggi mostrare">
 
                 <button
                     type="button"
-                    id="tab-partecipo"
-                    role="tab"
-                    aria-controls="pannello-viaggi"
-                    :aria-selected="sezioneAttiva === 'partecipo'"
+                    :aria-pressed="sezioneAttiva === 'partecipo'"
                     :class="{ active: sezioneAttiva === 'partecipo' }"
                     @click="cambiaSezione('partecipo')">
 
@@ -214,10 +215,7 @@ export default {
 
                 <button
                     type="button"
-                    id="tab-organizzo"
-                    role="tab"
-                    aria-controls="pannello-viaggi"
-                    :aria-selected="sezioneAttiva === 'organizzo'"
+                    :aria-pressed="sezioneAttiva === 'organizzo'"
                     :class="{ active: sezioneAttiva === 'organizzo' }"
                     @click="cambiaSezione('organizzo')">
 
@@ -231,11 +229,7 @@ export default {
 
             <!-- CONTENUTO -->
 
-            <div
-                id="pannello-viaggi"
-                class="my-trips-content"
-                role="tabpanel"
-                :aria-labelledby="'tab-' + sezioneAttiva">
+            <div class="my-trips-content">
 
                 <div class="my-trips-list-heading">
 
@@ -278,7 +272,7 @@ export default {
                                 class="my-trip-image"
                                 :class="'illustration-' + viaggio.illustrazione">
 
-                                <svg
+                                <svg role="presentation" aria-hidden="true"
                                     viewBox="0 0 120 80"
                                     preserveAspectRatio="xMidYMid meet"
                                     xmlns="http://www.w3.org/2000/svg">
@@ -376,25 +370,25 @@ export default {
 
                                 <span
                                     v-if="viaggio.statoClasse === 'confirmed'"
-                                    class="status-icon">
+                                    class="status-icon" aria-hidden="true">
                                     ✓
                                 </span>
 
                                 <span
                                     v-else-if="viaggio.statoClasse === 'pending'"
-                                    class="status-icon">
+                                    class="status-icon" aria-hidden="true">
                                     ◷
                                 </span>
 
                                 <span
                                     v-else-if="viaggio.statoClasse === 'rejected'"
-                                    class="status-icon">
+                                    class="status-icon" aria-hidden="true">
                                     ×
                                 </span>
 
                                 <span
                                     v-else
-                                    class="status-icon">
+                                    class="status-icon" aria-hidden="true">
                                     !
                                 </span>
 
@@ -405,6 +399,7 @@ export default {
                             <button
                                 type="button"
                                 class="my-trip-detail-button"
+                                :aria-label="'Dettagli di ' + viaggio.titolo"
                                 @click="apriDettaglio(viaggio)">
 
                                 Dettagli

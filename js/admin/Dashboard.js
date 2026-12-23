@@ -10,8 +10,8 @@ export default {
         };
     },
 
-    async mounted() {
-        await this.caricaDati();
+    mounted() {
+        this.caricaDati();
     },
 
     methods: {
@@ -27,34 +27,16 @@ export default {
                 this.ultimiViaggi = dati.ultimi_viaggi;
 
             } catch (errore) {
-                console.error('Errore caricamento dashboard:', errore);
-                this.errore = errore.message || 'Impossibile caricare i dati della dashboard.';
+                this.errore = errore.message;
             } finally {
                 this.caricamento = false;
             }
         },
 
-        // Formatta i numeri secondo lo standard italiano
-        formattaNumero(valore) {
-            return new Intl.NumberFormat('it-IT').format(Number(valore) || 0);
-        },
-
-        // Converte una data SQL nel formato italiano
+        // Da "2027-06-15" a "15/06/2027"
         formattaData(data) {
-            if (!data) return '-';
-
-            const [anno, mese, giorno] = data.split('-');
-            return `${giorno}/${mese}/${anno}`;
-        },
-
-        // Traduce lo stato del viaggio in una dicitura leggibile
-        etichettaStato(stato) {
-            const stati = {
-                attivo: 'Attivo',
-                annullato: 'Annullato'
-            };
-
-            return stati[stato] || stato;
+            const parti = data.split('-');
+            return parti[2] + '/' + parti[1] + '/' + parti[0];
         }
     },
 
@@ -69,70 +51,71 @@ export default {
                 </div>
 
                 <button
+                    type="button"
                     class="dashboard-refresh"
                     @click="caricaDati"
                     :disabled="caricamento"
                 >
-                    <span>↻</span>
+                    <span aria-hidden="true">↻</span>
                     Aggiorna
                 </button>
             </header>
 
             <!-- Caricamento -->
-            <div v-if="caricamento" class="dashboard-messaggio">
+            <div v-if="caricamento" class="dashboard-messaggio" role="status">
                 Caricamento dei dati...
             </div>
 
             <!-- Errore -->
-            <div v-else-if="errore" class="dashboard-errore">
+            <div v-else-if="errore" class="dashboard-errore" role="alert">
                 <p>{{ errore }}</p>
-                <button @click="caricaDati">Riprova</button>
+                <button type="button" @click="caricaDati">Riprova</button>
             </div>
 
             <template v-else>
 
                 <!-- Statistiche -->
-                <section class="dashboard-statistiche">
+                <div class="dashboard-statistiche">
 
-                    <article class="stat-card">
+                    <div class="stat-card">
                         <div class="stat-card-top">
                             <span class="stat-label">Utenti registrati</span>
-                            <span class="stat-icon">♙</span>
+                            <span class="stat-icon" aria-hidden="true">♙</span>
                         </div>
                         <strong class="stat-valore">
-                            {{ formattaNumero(statistiche.utenti_registrati) }}
+                            {{ statistiche.utenti_registrati }}
                         </strong>
                         <span class="stat-descrizione">
                             Utenti presenti sulla piattaforma
                         </span>
-                    </article>
+                    </div>
 
-                    <article class="stat-card">
+                    <div class="stat-card">
                         <div class="stat-card-top">
                             <span class="stat-label">Viaggi attivi</span>
-                            <span class="stat-icon">⌖</span>
+                            <span class="stat-icon" aria-hidden="true">⌖</span>
                         </div>
                         <strong class="stat-valore">
-                            {{ formattaNumero(statistiche.viaggi_attivi) }}
+                            {{ statistiche.viaggi_attivi }}
                         </strong>
                         <span class="stat-descrizione">
                             Viaggi attualmente disponibili
                         </span>
-                    </article>
+                    </div>
 
-                    <article class="stat-card">
+                    <div class="stat-card">
                         <div class="stat-card-top">
                             <span class="stat-label">Iscrizioni confermate</span>
-                            <span class="stat-icon">✓</span>
+                            <span class="stat-icon" aria-hidden="true">✓</span>
                         </div>
                         <strong class="stat-valore">
-                            {{ formattaNumero(statistiche.iscrizioni_confermate) }}
+                            {{ statistiche.iscrizioni_confermate }}
                         </strong>
                         <span class="stat-descrizione">
                             Partecipazioni confermate
                         </span>
-                    </article>
-                </section>
+                    </div>
+                </div>
 
                 <!-- Ultimi viaggi -->
                 <section class="dashboard-sezione">
@@ -148,16 +131,22 @@ export default {
                         </span>
                     </div>
 
-                    <div class="dashboard-tabella-wrapper">
+                    <!-- tabindex: su mobile la tabella si scorre anche con la tastiera -->
+                    <div
+                        class="dashboard-tabella-wrapper"
+                        tabindex="0"
+                        role="region"
+                        aria-label="Tabella degli ultimi viaggi"
+                    >
 
                         <table class="dashboard-tabella">
                             <thead>
                                 <tr>
-                                    <th>Viaggio</th>
-                                    <th>Organizzatore</th>
-                                    <th>Periodo</th>
-                                    <th>Partecipanti</th>
-                                    <th>Stato</th>
+                                    <th scope="col">Viaggio</th>
+                                    <th scope="col">Organizzatore</th>
+                                    <th scope="col">Periodo</th>
+                                    <th scope="col">Partecipanti</th>
+                                    <th scope="col">Stato</th>
                                 </tr>
                             </thead>
 
@@ -186,7 +175,7 @@ export default {
                                     </td>
 
                                     <td>
-                                        {{ formattaNumero(viaggio.partecipanti) }}
+                                        {{ viaggio.partecipanti }}
                                     </td>
 
                                     <td>
@@ -194,7 +183,7 @@ export default {
                                             class="viaggio-stato"
                                             :class="'stato-' + viaggio.stato"
                                         >
-                                            {{ etichettaStato(viaggio.stato) }}
+                                            {{ viaggio.stato === 'attivo' ? 'Attivo' : 'Annullato' }}
                                         </span>
                                     </td>
 

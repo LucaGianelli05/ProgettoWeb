@@ -66,7 +66,7 @@ class AdminRepository
 
     // Recupera tutti i viaggi per la schermata amministrativa.
     // I filtri vuoti ('') non vengono applicati.
-    public function getViaggiAdmin($ricerca = '', $stato = '', $categoria = '')
+    public function getViaggiAdmin($ricerca, $stato, $categoria)
     {
         $sql = "
             SELECT

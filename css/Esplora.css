@@ -79,7 +79,7 @@
     min-width: 0;
     height: 42px;
     padding: 0 11px;
-    border: 1px solid #dedede;
+    border: 1px solid var(--color-border-field);
     border-radius: 11px;
     background-color: var(--color-white);
     transition: var(--transition);
@@ -103,14 +103,13 @@
     min-width: 0;
     height: 100%;
     border: none;
-    outline: none;
     background: transparent;
     color: var(--color-black);
     font-size: 12px;
 }
 
 .search-container input::placeholder {
-    color: #a3a3a3;
+    color: var(--color-gray);
 }
 
 
@@ -438,7 +437,7 @@
 
 .detail-separator {
     margin: 0 3px;
-    color: #a0a0a0;
+    color: var(--color-gray);
 }
 
 .trip-detail span {

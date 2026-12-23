@@ -13,12 +13,15 @@ export default {
         };
     },
 
-    // Viaggi e categorie arrivano dalle API PHP: le due richieste partono insieme.
+    // Viaggi e categorie arrivano dalle API PHP
     async mounted() {
         try {
-            const [viaggi, categorie] = await Promise.all([caricaViaggi(), caricaCategorie()]);
-            this.viaggi = viaggi;
-            this.categorie = ['Tutti', ...categorie.map(c => c.nome)];
+            this.viaggi = await caricaViaggi();
+
+            const categorie = await caricaCategorie();
+            for (const categoria of categorie) {
+                this.categorie.push(categoria.nome);
+            }
         } catch (e) {
             this.errore = e.message;
         } finally {
@@ -106,7 +109,7 @@ export default {
 
                     <div class="search-container">
 
-                        <svg
+                        <svg role="presentation" aria-hidden="true"
                             viewBox="0 0 24 24"
                             fill="none"
                             xmlns="http://www.w3.org/2000/svg">
@@ -144,7 +147,7 @@ export default {
                         @click="apriFiltri"
                         :aria-expanded="filtriAperti">
 
-                        <svg
+                        <svg role="presentation" aria-hidden="true"
                             viewBox="0 0 24 24"
                             fill="none"
                             xmlns="http://www.w3.org/2000/svg">
@@ -212,6 +215,7 @@ export default {
                             :class="{
                                 active: categoriaSelezionata === categoria
                             }"
+                            :aria-pressed="categoriaSelezionata === categoria"
                             @click="selezionaCategoria(categoria)">
 
                             {{ categoria }}
@@ -233,7 +237,7 @@ export default {
                     In cerca di compagni
                 </h2>
 
-                <span>
+                <span role="status">
                     {{ viaggiFiltrati.length }}
                     {{ viaggiFiltrati.length === 1 ? 'viaggio' : 'viaggi' }}
                 </span>
@@ -274,7 +278,7 @@ export default {
                             @error="viaggio.immagine = ''"
                         >
 
-                        <svg
+                        <svg role="presentation" aria-hidden="true"
                             v-else
                             viewBox="0 0 600 250"
                             preserveAspectRatio="xMidYMid slice"
@@ -341,7 +345,7 @@ export default {
 
                             <span class="trip-location">
 
-                                <svg
+                                <svg role="presentation" aria-hidden="true"
                                     viewBox="0 0 24 24"
                                     fill="none"
                                     xmlns="http://www.w3.org/2000/svg">
@@ -386,7 +390,7 @@ export default {
 
                             <div class="trip-detail">
 
-                                <svg
+                                <svg role="presentation" aria-hidden="true"
                                     viewBox="0 0 24 24"
                                     fill="none"
                                     xmlns="http://www.w3.org/2000/svg">
@@ -423,7 +427,7 @@ export default {
 
                             <div class="trip-detail">
 
-                                <svg
+                                <svg role="presentation" aria-hidden="true"
                                     viewBox="0 0 24 24"
                                     fill="none"
                                     xmlns="http://www.w3.org/2000/svg">
@@ -483,6 +487,7 @@ export default {
                             <button
                                 type="button"
                                 class="trip-discover-button"
+                                :aria-label="'Scopri ' + viaggio.titolo"
                                 @click="apriDettaglio(viaggio)">
 
                                 Scopri

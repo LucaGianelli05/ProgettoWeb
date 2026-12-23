@@ -47,13 +47,14 @@ if ($resource === 'index.php') {
 $utenteRepository = new UtenteRepository($db);
 $viaggioRepository = new ViaggioRepository($db);
 $iscrizioneRepository = new IscrizioneRepository($db);
+$notificaRepository = new NotificaRepository($db);
 
 $authController = new AuthController($utenteRepository);
 $categoriaController = new CategoriaController(new CategoriaRepository($db));
 $viaggioController = new ViaggioController($viaggioRepository, $iscrizioneRepository);
-$iscrizioneController = new IscrizioneController($iscrizioneRepository, $viaggioRepository);
+$iscrizioneController = new IscrizioneController($iscrizioneRepository, $viaggioRepository, $notificaRepository);
 $utenteController = new UtenteController($utenteRepository, $viaggioRepository);
-$notificaController = new NotificaController(new NotificaRepository($db));
+$notificaController = new NotificaController($notificaRepository);
 
 $adminController = new AdminController(
     new AdminRepository($db),

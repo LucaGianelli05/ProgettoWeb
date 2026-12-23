@@ -306,7 +306,7 @@
     padding: 5px 0;
 
     border: none;
-    background: transparent;
+    background-color: var(--color-white);
 
     color: var(--color-black);
     font-size: 12px;
@@ -321,7 +321,7 @@
 }
 
 .my-trip-detail-button:hover {
-    opacity: 0.65;
+    color: var(--color-primary);
 }
 
 

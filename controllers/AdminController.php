@@ -114,7 +114,8 @@ class AdminController
     }
 
     // GET /api/admin/viaggi
-    public function viaggi() {
+    public function viaggi()
+    {
         if (!$this->verificaAdmin()) {
             return;
         }
@@ -130,11 +131,7 @@ class AdminController
 
         ResponseHelper::json([
             'statistiche' => $this->repository->getStatisticheViaggiAdmin(),
-            'viaggi' => $this->repository->getViaggiAdmin(
-                $ricerca,
-                $stato,
-                $categoria
-            )
+            'viaggi' => $this->repository->getViaggiAdmin($ricerca, $stato, $categoria)
         ]);
     }
 
@@ -147,7 +144,11 @@ class AdminController
         }
 
         $iscrizione = $this->iscrizioni->getIscrizione($idUtente, $idViaggio);
-        if ($iscrizione === null || ($iscrizione['stato'] !== 'confermata' && $iscrizione['stato'] !== 'in_attesa')) {
+        if ($iscrizione === null) {
+            ResponseHelper::error('Partecipante non trovato in questo viaggio', 404);
+            return;
+        }
+        if ($iscrizione['stato'] !== 'confermata' && $iscrizione['stato'] !== 'in_attesa') {
             ResponseHelper::error('Partecipante non trovato in questo viaggio', 404);
             return;
         }

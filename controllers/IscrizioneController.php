@@ -3,11 +3,13 @@ class IscrizioneController
 {
     private $repository;
     private $viaggi;
+    private $notifiche;
 
-    public function __construct($repository, $viaggi)
+    public function __construct($repository, $viaggi, $notifiche)
     {
         $this->repository = $repository;
         $this->viaggi = $viaggi;
+        $this->notifiche = $notifiche;
     }
 
     // POST /api/viaggi/{id}/iscrizione
@@ -54,6 +56,15 @@ class IscrizioneController
             return;
         }
         // Se il viaggio e' pieno il trigger lancia "Viaggio completo" e index.php risponde 409.
+
+        // Avvisiamo l'organizzatore, es: Nuova iscrizione al viaggio "Weekend a Roma": Marco Rossi
+        $utente = AuthHelper::utente();
+        $testo = 'Nuova iscrizione al viaggio "';
+        if ($nuovoStato === 'in_attesa') {
+            $testo = 'Nuova richiesta per il viaggio "';
+        }
+        $testo = $testo . $viaggio['titolo'] . '": ' . $utente['nome'] . ' ' . $utente['cognome'];
+        $this->notifiche->crea($viaggio['id_organizzatore'], $idViaggio, 'nuova_iscrizione', $testo);
 
         ResponseHelper::json(['stato' => $nuovoStato], 201);
     }
@@ -107,12 +118,15 @@ class IscrizioneController
             return;
         }
         if ((int) $viaggio['id_organizzatore'] !== $idUtente) {
-            ResponseHelper::error('Solo l\'organizzatore può gestire le richieste', 403);
+            ResponseHelper::error("Solo l'organizzatore può gestire le richieste", 403);
             return;
         }
 
         $data = RequestHelper::jsonBody();
-        $azione = $data === null ? null : RequestHelper::testo($data, 'azione');
+        $azione = null;
+        if ($data !== null) {
+            $azione = RequestHelper::testo($data, 'azione');
+        }
         if ($azione !== 'accetta' && $azione !== 'rifiuta') {
             ResponseHelper::error('Azione non valida', 400);
             return;

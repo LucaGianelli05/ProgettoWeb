@@ -105,7 +105,10 @@ class ViaggioController
         }
 
         $data = RequestHelper::jsonBody();
-        $motivo = $data === null ? null : RequestHelper::testo($data, 'motivo');
+        $motivo = null;
+        if ($data !== null) {
+            $motivo = RequestHelper::testo($data, 'motivo');
+        }
         if ($motivo === null || $motivo === '') {
             ResponseHelper::error("Inserisci il motivo dell'annullamento", 400);
             return;

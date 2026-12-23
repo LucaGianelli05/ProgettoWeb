@@ -122,7 +122,8 @@ con `getimagesize()` / `finfo` (non fidarsi dell'estensione né del nome), salva
 - **Admin**: blocco utenti, rimozione di un partecipante da un viaggio, statistiche, annullamento.
   Non esistono i viaggi "nascosti".
 - **Notifiche**: quando un viaggio viene annullato tutti gli iscritti (confermati o in attesa) ricevono
-  una notifica, visibile dalla campanella nella navbar. In "I miei viaggi" un banner mostra quanti
+  una notifica, visibile dalla campanella nella navbar. Quando qualcuno si iscrive (o chiede di
+  partecipare) la notifica arriva all'organizzatore. In "I miei viaggi" un banner mostra quanti
   giorni mancano alla prossima partenza.
 - **Chi è stato rifiutato** (o rimosso) non può più iscriversi a quel viaggio.
 - **Scadenza**: iscrizioni e uscite chiudono **una settimana prima** della partenza. Il minimo di
@@ -131,9 +132,6 @@ con `getimagesize()` / `finfo` (non fidarsi dell'estensione né del nome), salva
   `api/index.php` a ogni richiesta, perché non c'è un cron).
 - **Foto**: solo link, nessun upload di file.
 - Gli amministratori non partecipano e non creano viaggi (controllato sia dal router Vue sia dal PHP).
-
-Da decidere: le **segnalazioni** (tabella `segnalazione` e pagina admin vuota) non sono nelle decisioni
-sopra e manca l'endpoint per crearle.
 
 ## Cose da sapere sullo schema
 

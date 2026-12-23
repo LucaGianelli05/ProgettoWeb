@@ -22,7 +22,7 @@ export default {
     },
 
     template: `
-        <nav class="admin-bottom-nav">
+        <nav class="admin-bottom-nav" aria-label="Menu amministratore">
 
             <router-link
                 v-for="voce in vociMenu"
@@ -31,7 +31,7 @@ export default {
                 class="admin-bottom-link"
                 :class="{ 'admin-bottom-link-active': $route.path === voce.rotta }"
             >
-                <span class="admin-bottom-icon">{{ voce.icona }}</span>
+                <span class="admin-bottom-icon" aria-hidden="true">{{ voce.icona }}</span>
                 <span class="admin-bottom-label">{{ voce.nome }}</span>
             </router-link>
 

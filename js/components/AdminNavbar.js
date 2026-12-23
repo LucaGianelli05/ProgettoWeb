@@ -31,16 +31,13 @@ export default {
         nomeAdmin() {
             if (!this.utente) return 'Amministratore';
 
-            return `${this.utente.nome} ${this.utente.cognome}`;
+            return this.utente.nome + ' ' + this.utente.cognome;
         },
 
         inizialiAdmin() {
             if (!this.utente) return 'A';
 
-            return (
-                (this.utente.nome?.charAt(0) || '') +
-                (this.utente.cognome?.charAt(0) || '')
-            ).toUpperCase();
+            return this.utente.nome.charAt(0) + this.utente.cognome.charAt(0);
         }
     },
 
@@ -62,15 +59,15 @@ export default {
             <!-- HEADER VISIBILE SOLO SU MOBILE -->
             <header class="admin-mobile-header">
                 <router-link to="/admin" class="admin-logo">
-                    <span class="admin-logo-symbol">◈</span>
+                    <span class="admin-logo-symbol" aria-hidden="true">◈</span>
                     <span>UniTrip</span>
                 </router-link>
 
                 <span class="admin-mobile-badge">Admin</span>
 
-                <div class="admin-mobile-avatar">
-                    {{ inizialiAdmin }}
-                </div>
+                <button type="button" class="admin-mobile-logout" @click="esci">
+                    Esci
+                </button>
             </header>
 
             <!-- SIDEBAR DESKTOP -->
@@ -78,18 +75,18 @@ export default {
 
                 <div class="admin-sidebar-header">
                     <router-link to="/admin" class="admin-logo">
-                        <span class="admin-logo-symbol">◈</span>
+                        <span class="admin-logo-symbol" aria-hidden="true">◈</span>
                         <span>UniTrip</span>
                     </router-link>
 
-                    <span class="admin-area-label">ADMINISTRATION</span>
+                    <span class="admin-area-label">AMMINISTRAZIONE</span>
                 </div>
 
                 <div class="admin-sidebar-content">
 
                     <span class="admin-menu-heading">MENU PRINCIPALE</span>
 
-                    <nav class="admin-menu">
+                    <nav class="admin-menu" aria-label="Menu amministratore">
                         <router-link
                             v-for="voce in vociMenu"
                             :key="voce.rotta"
@@ -97,7 +94,7 @@ export default {
                             class="admin-menu-link"
                             :class="{ 'admin-menu-link-active': $route.path === voce.rotta }"
                         >
-                            <span class="admin-menu-icon">{{ voce.icona }}</span>
+                            <span class="admin-menu-icon" aria-hidden="true">{{ voce.icona }}</span>
                             <span>{{ voce.nome }}</span>
                         </router-link>
                     </nav>
@@ -107,7 +104,7 @@ export default {
                 <div class="admin-sidebar-footer">
 
                     <div class="admin-profile">
-                        <div class="admin-avatar">
+                        <div class="admin-avatar" aria-hidden="true">
                             {{ inizialiAdmin }}
                         </div>
 
@@ -117,8 +114,8 @@ export default {
                         </div>
                     </div>
 
-                    <button class="admin-logout" @click="esci">
-                        <span class="admin-logout-icon">↪</span>
+                    <button type="button" class="admin-logout" @click="esci">
+                        <span class="admin-logout-icon" aria-hidden="true">↪</span>
                         <span>Esci dall'account</span>
                     </button>
 

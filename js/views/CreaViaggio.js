@@ -1,4 +1,4 @@
-import { caricaCategorie, creaViaggio, adattaViaggio } from '../data.js';
+import { caricaCategorie, creaViaggio, adattaViaggio, giorniMancanti } from '../data.js';
 
 function viaggioVuoto() {
     return {
@@ -56,45 +56,23 @@ export default {
     },
 
     methods: {
-        // Converte GG/MM/AAAA in AAAA-MM-GG
-        // e controlla che la data esista davvero
-        // Data tra 7 giorni nel formato AAAA-MM-GG
-        traUnaSettimana() {
-            const data = new Date();
-            data.setDate(data.getDate() + 7);
-            const mese = String(data.getMonth() + 1).padStart(2, '0');
-            const giorno = String(data.getDate()).padStart(2, '0');
-            return `${data.getFullYear()}-${mese}-${giorno}`;
-        },
-
+        // Converte GG/MM/AAAA in AAAA-MM-GG. Restituisce null se la data non e' valida.
         convertiData(data) {
-            if (!data) return null;
+            if (!/^\d{2}\/\d{2}\/\d{4}$/.test(data)) return null;
 
             const parti = data.split('/');
+            const giorno = Number(parti[0]);
+            const mese = Number(parti[1]);
+            const anno = Number(parti[2]);
 
-            if (parti.length !== 3) return null;
-
-            const [giorno, mese, anno] = parti;
-
-            if (
-                !/^\d{2}$/.test(giorno) ||
-                !/^\d{2}$/.test(mese) ||
-                !/^\d{4}$/.test(anno)
-            ) {
+            // Date corregge da sola le date sbagliate (31/02 diventa 03/03):
+            // se giorno o mese cambiano vuol dire che la data non esiste.
+            const verifica = new Date(anno, mese - 1, giorno);
+            if (verifica.getDate() !== giorno || verifica.getMonth() !== mese - 1) {
                 return null;
             }
 
-            const dataVerificata = new Date(Number(anno), Number(mese) - 1, Number(giorno));
-
-            if (
-                dataVerificata.getFullYear() !== Number(anno) ||
-                dataVerificata.getMonth() !== Number(mese) - 1 ||
-                dataVerificata.getDate() !== Number(giorno)
-            ) {
-                return null;
-            }
-
-            return `${anno}-${mese}-${giorno}`;
+            return parti[2] + '-' + parti[1] + '-' + parti[0];
         },
 
         // Controlla il form e invia il viaggio al server (POST /api/viaggi)
@@ -113,7 +91,7 @@ export default {
                 return;
             }
             // le iscrizioni chiudono una settimana prima: la partenza deve essere tra almeno 7 giorni
-            if (dataPartenza < this.traUnaSettimana()) {
+            if (giorniMancanti(dataPartenza) < 7) {
                 this.errore = 'La partenza deve essere tra almeno 7 giorni: le iscrizioni chiudono una settimana prima.';
                 return;
             }
@@ -169,7 +147,11 @@ export default {
                 this.viaggioCreato = true;
             } catch (e) {
                 // se il server ha segnalato errori sui singoli campi li mostriamo tutti
-                this.errore = e.campi ? Object.values(e.campi).join(' ') : e.message;
+                if (e.campi) {
+                    this.errore = Object.values(e.campi).join(' ');
+                } else {
+                    this.errore = e.message;
+                }
             } finally {
                 this.occupato = false;
             }
@@ -232,7 +214,7 @@ export default {
                     <div class="create-form-section">
 
                         <div class="create-section-heading">
-                            <span class="create-section-number">01</span>
+                            <span class="create-section-number" aria-hidden="true">01</span>
 
                             <div>
                                 <h2>Informazioni generali</h2>
@@ -249,6 +231,7 @@ export default {
 
                                 <input
                                     id="destinazione"
+                                    autocomplete="off"
                                     type="text"
                                     v-model.trim="viaggio.destinazione"
                                     placeholder="Es. Barcellona"
@@ -264,6 +247,7 @@ export default {
 
                                 <input
                                     id="paese"
+                                    autocomplete="off"
                                     type="text"
                                     v-model.trim="viaggio.paese"
                                     placeholder="Es. Spagna"
@@ -279,6 +263,7 @@ export default {
 
                                 <select
                                     id="categoria"
+                                    autocomplete="off"
                                     v-model="viaggio.categoria"
                                     required
                                 >
@@ -303,6 +288,7 @@ export default {
 
                                 <select
                                     id="mezzo"
+                                    autocomplete="off"
                                     v-model="viaggio.mezzo"
                                     required
                                 >
@@ -327,6 +313,7 @@ export default {
 
                                 <input
                                     id="alloggio"
+                                    autocomplete="off"
                                     type="text"
                                     v-model.trim="viaggio.alloggio"
                                     placeholder="Es. Ostello in centro"
@@ -342,6 +329,7 @@ export default {
 
                                 <select
                                     id="tipo-iscrizione"
+                                    autocomplete="off"
                                     v-model="viaggio.tipoIscrizione"
                                 >
                                     <option value="libera">Iscrizione libera: chiunque entra subito</option>
@@ -356,6 +344,7 @@ export default {
 
                                 <input
                                     id="immagine"
+                                    autocomplete="off"
                                     type="url"
                                     v-model.trim="viaggio.immagine"
                                     placeholder="https://..."
@@ -389,7 +378,7 @@ export default {
                     <div class="create-form-section">
 
                         <div class="create-section-heading">
-                            <span class="create-section-number">02</span>
+                            <span class="create-section-number" aria-hidden="true">02</span>
 
                             <div>
                                 <h2>Date e budget</h2>
@@ -401,11 +390,12 @@ export default {
 
                             <div class="form-group">
                                 <label for="data-partenza">
-                                    Data di partenza *
+                                    Data di partenza (GG/MM/AAAA) *
                                 </label>
 
                                 <input
                                     id="data-partenza"
+                                    autocomplete="off"
                                     type="text"
                                     v-model.trim="viaggio.dataPartenza"
                                     placeholder="GG/MM/AAAA"
@@ -417,11 +407,12 @@ export default {
 
                             <div class="form-group">
                                 <label for="data-ritorno">
-                                    Data di ritorno *
+                                    Data di ritorno (GG/MM/AAAA) *
                                 </label>
 
                                 <input
                                     id="data-ritorno"
+                                    autocomplete="off"
                                     type="text"
                                     v-model.trim="viaggio.dataRitorno"
                                     placeholder="GG/MM/AAAA"
@@ -438,15 +429,17 @@ export default {
 
                                 <input
                                     id="prezzo"
+                                    autocomplete="off"
                                     type="number"
                                     v-model="viaggio.prezzo"
                                     min="1"
                                     step="1"
                                     placeholder="Es. 350"
+                                    aria-describedby="prezzo-help"
                                     required
                                 >
 
-                                <small>
+                                <small id="prezzo-help">
                                     Inserisci una stima del costo complessivo.
                                 </small>
                             </div>
@@ -458,15 +451,17 @@ export default {
 
                                 <input
                                     id="posti"
+                                    autocomplete="off"
                                     type="number"
                                     v-model.number="viaggio.postiMassimi"
                                     min="2"
                                     max="20"
                                     step="1"
+                                    aria-describedby="posti-help"
                                     required
                                 >
 
-                                <small>
+                                <small id="posti-help">
                                     Il numero comprende anche te.
                                 </small>
                             </div>
@@ -478,6 +473,7 @@ export default {
 
                                 <input
                                     id="posti-minimi"
+                                    autocomplete="off"
                                     type="number"
                                     v-model.number="viaggio.postiMinimi"
                                     min="2"
@@ -502,7 +498,7 @@ export default {
                     <div class="create-form-section">
 
                         <div class="create-section-heading">
-                            <span class="create-section-number">03</span>
+                            <span class="create-section-number" aria-hidden="true">03</span>
 
                             <div>
                                 <h2>Racconta il tuo viaggio</h2>
@@ -517,6 +513,7 @@ export default {
 
                             <textarea
                                 id="descrizione"
+                                autocomplete="off"
                                 v-model.trim="viaggio.descrizione"
                                 placeholder="Descrivi la tua idea di viaggio, le attività previste e cosa ti piacerebbe fare..."
                                 rows="5"
@@ -532,12 +529,14 @@ export default {
 
                             <textarea
                                 id="programma"
+                                autocomplete="off"
                                 v-model="viaggio.programma"
                                 placeholder="Inserisci un'attività per ogni riga..."
                                 rows="4"
+                                aria-describedby="programma-help"
                             ></textarea>
 
-                            <small>
+                            <small id="programma-help">
                                 Facoltativo. Puoi inserire un'attività per ogni riga.
                             </small>
                         </div>
@@ -548,7 +547,7 @@ export default {
 
                 <!-- COLONNA LATERALE: RIEPILOGO -->
 
-                <aside class="create-trip-sidebar">
+                <div class="create-trip-sidebar">
 
                     <div class="create-trip-summary">
 
@@ -589,7 +588,7 @@ export default {
 
                     </div>
 
-                </aside>
+                </div>
 
                 <!-- MESSAGGIO DI ERRORE -->
 
@@ -619,7 +618,7 @@ export default {
                         :disabled="occupato"
                     >
                         Salva viaggio
-                        <span>→</span>
+                        <span aria-hidden="true">→</span>
                     </button>
 
                 </div>
@@ -631,9 +630,10 @@ export default {
             <div
                 v-else
                 class="trip-created-confirmation"
+                role="status"
             >
 
-                <div class="created-success-icon">
+                <div class="created-success-icon" aria-hidden="true">
                     ✓
                 </div>
 

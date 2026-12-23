@@ -141,14 +141,13 @@
     min-height: 46px;
     padding: 12px 14px;
 
-    border: 1px solid var(--color-light-gray);
+    border: 1px solid var(--color-border-field);
     border-radius: var(--radius-small);
 
     background-color: #FDFCFA;
     color: var(--color-black);
     font-size: 13px;
 
-    outline: none;
     transition: var(--transition);
 }
 
@@ -160,7 +159,7 @@
 
 .form-group input::placeholder,
 .form-group textarea::placeholder {
-    color: #A0A39F;
+    color: var(--color-gray);
 }
 
 .form-group input:focus,
@@ -222,7 +221,7 @@
     display: block;
     margin-bottom: 14px;
 
-    color: rgba(255, 255, 255, 0.7);
+    color: var(--color-primary-light);
     font-size: 10px;
     font-weight: 700;
     letter-spacing: 1.5px;
@@ -236,7 +235,7 @@
 }
 
 .create-trip-summary > p {
-    color: rgba(255, 255, 255, 0.75);
+    color: var(--color-primary-light);
     font-size: 13px;
 }
 
@@ -263,7 +262,7 @@
 }
 
 .summary-row span {
-    color: rgba(255, 255, 255, 0.7);
+    color: var(--color-primary-light);
 }
 
 .summary-row strong {

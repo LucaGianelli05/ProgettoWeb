@@ -19,6 +19,14 @@ export default {
     computed: {
         isLogin() {
             return this.modalita === 'login';
+        },
+
+        // id dei testi che descrivono il campo password (letti dai lettori di schermo)
+        descrizionePassword() {
+            if (this.isLogin) {
+                return this.errori.password ? 'password-errore' : null;
+            }
+            return this.errori.password ? 'password-help password-errore' : 'password-help';
         }
     },
 
@@ -28,11 +36,6 @@ export default {
             this.mostraPassword = false;
             this.errori = {};
             this.successo = '';
-        },
-
-        // aria-describedby deve puntare solo a id esistenti: gli id falsi vengono scartati
-        descrizione(...id) {
-            return id.filter(Boolean).join(' ') || null;
         },
 
         validaForm() {
@@ -74,12 +77,10 @@ export default {
                     // Se esiste una destinazione richiesta in precedenza, la rispettiamo.
                     if (this.$route.query.redirect) {
                         this.$router.push(this.$route.query.redirect);
-                    } 
-                    // Altrimenti scegliamo la pagina in base al ruolo.
-                    else if (auth.utente.ruolo === 'admin') {
+                    } else if (auth.utente.ruolo === 'admin') {
+                        // Altrimenti scegliamo la pagina in base al ruolo.
                         this.$router.push('/admin');
-                    } 
-                    else {
+                    } else {
                         this.$router.push('/esplora');
                     }
                 } else {
@@ -97,7 +98,11 @@ export default {
                 }
             } catch (e) {
                 // errori per campo dal server (es. email gia' registrata), altrimenti messaggio generale
-                this.errori = e.campi ? { ...e.campi } : { generale: e.message };
+                if (e.campi) {
+                    this.errori = e.campi;
+                } else {
+                    this.errori = { generale: e.message };
+                }
             } finally {
                 this.occupato = false;
             }
@@ -109,7 +114,7 @@ export default {
             <header class="auth-header">
                 <router-link to="/" class="auth-logo">
                     <span class="auth-logo-icon">
-                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" role="presentation" aria-hidden="true">
                             <path d="M12 21C12 21 19 14.5 19 9.5C19 5.634 15.866 2.5 12 2.5C8.134 2.5 5 5.634 5 9.5C5 14.5 12 21 12 21Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                             <circle cx="12" cy="9.5" r="2.5" stroke="currentColor" stroke-width="2"/>
                         </svg>
@@ -146,7 +151,7 @@ export default {
                                 v-model="nome"
                                 placeholder="Inserisci il tuo nome"
                                 autocomplete="given-name"
-                                :aria-describedby="descrizione(errori.nome && 'nome-errore')"
+                                :aria-describedby="errori.nome ? 'nome-errore' : null"
                                 required
                             >
                             <p id="nome-errore" class="errore" role="alert" v-if="errori.nome">{{ errori.nome }}</p>
@@ -160,7 +165,7 @@ export default {
                                 v-model="cognome"
                                 placeholder="Inserisci il tuo cognome"
                                 autocomplete="family-name"
-                                :aria-describedby="descrizione(errori.cognome && 'cognome-errore')"
+                                :aria-describedby="errori.cognome ? 'cognome-errore' : null"
                                 required
                             >
                             <p id="cognome-errore" class="errore" role="alert" v-if="errori.cognome">{{ errori.cognome }}</p>
@@ -175,7 +180,7 @@ export default {
                             v-model="email"
                             placeholder="nome.cognome@studio.unibo.it"
                             autocomplete="username"
-                            :aria-describedby="descrizione('email-help', errori.email && 'email-errore')"
+                            :aria-describedby="errori.email ? 'email-help email-errore' : 'email-help'"
                             required
                         >
                         <small id="email-help">Riservato agli studenti dell'Università di Bologna.</small>
@@ -192,7 +197,7 @@ export default {
                                 :placeholder="isLogin ? 'Inserisci la tua password' : 'Crea una password'"
                                 :autocomplete="isLogin ? 'current-password' : 'new-password'"
                                 minlength="8"
-                                :aria-describedby="descrizione(!isLogin && 'password-help', errori.password && 'password-errore')"
+                                :aria-describedby="descrizionePassword"
                                 required
                             >
                             <button
@@ -201,11 +206,11 @@ export default {
                                 @click="mostraPassword = !mostraPassword"
                                 :aria-label="mostraPassword ? 'Nascondi password' : 'Mostra password'"
                                 :aria-pressed="mostraPassword">
-                                <svg v-if="!mostraPassword" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                <svg v-if="!mostraPassword" viewBox="0 0 24 24" fill="none" role="presentation" aria-hidden="true">
                                     <path d="M2 12C2 12 5.5 5 12 5C18.5 5 22 12 22 12C22 12 18.5 19 12 19C5.5 19 2 12 2 12Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
                                     <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8"/>
                                 </svg>
-                                <svg v-else viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                <svg v-else viewBox="0 0 24 24" fill="none" role="presentation" aria-hidden="true">
                                     <path d="M3 3L21 21" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
                                     <path d="M10.6 10.6C10.2 11 10 11.5 10 12C10 13.1 10.9 14 12 14C12.5 14 13 13.8 13.4 13.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
                                     <path d="M9.9 5.2C10.6 5.1 11.3 5 12 5C18.5 5 22 12 22 12C22 12 20.8 14.4 18.7 16.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
@@ -219,7 +224,7 @@ export default {
 
                     <div class="form-group" v-if="!isLogin">
                         <label class="checkbox-label">
-                            <input type="checkbox" v-model="accettaRegole" :aria-describedby="descrizione(errori.regole && 'regole-errore')" required>
+                            <input type="checkbox" v-model="accettaRegole" :aria-describedby="errori.regole ? 'regole-errore' : null" required>
                             <span>Accetto le regole di condotta di UniTrip</span>
                         </label>
                         <p id="regole-errore" class="errore" role="alert" v-if="errori.regole">{{ errori.regole }}</p>

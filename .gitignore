@@ -5,10 +5,6 @@
 *.swp
 *~
 
-# Assistenti AI / configurazioni locali
-.claude/
-CLAUDE.local.md
-
 # File di sistema
 .DS_Store
 Thumbs.db

@@ -6,28 +6,28 @@ export default {
     },
 
     template: `
-        <footer class="bottom-nav" v-if="auth.utente">
+        <nav class="bottom-nav" aria-label="Menu principale" v-if="auth.utente">
 
             <router-link to="/esplora">
-                <span class="nav-icon">⌕</span>
+                <span class="nav-icon" aria-hidden="true">⌕</span>
                 Esplora
             </router-link>
 
             <router-link to="/crea-viaggio">
-                <span class="nav-icon">＋</span>
+                <span class="nav-icon" aria-hidden="true">＋</span>
                 Crea
             </router-link>
 
             <router-link to="/i-miei-viaggi">
-                <span class="nav-icon">▣</span>
+                <span class="nav-icon" aria-hidden="true">▣</span>
                 I miei viaggi
             </router-link>
 
             <router-link to="/profilo">
-                <span class="nav-icon">♙</span>
+                <span class="nav-icon" aria-hidden="true">♙</span>
                 Profilo
             </router-link>
 
-        </footer>
+        </nav>
     `
 };

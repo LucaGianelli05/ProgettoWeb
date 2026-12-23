@@ -29,7 +29,9 @@ export default {
 
     async mounted() {
         try {
-            const [dati, categorie] = await Promise.all([caricaProfilo(), caricaCategorie()]);
+            const dati = await caricaProfilo();
+            const categorie = await caricaCategorie();
+
             this.interessiDisponibili = categorie.map(c => ({ id: Number(c.id), nome: c.nome }));
             this.profilo = {
                 nome: dati.nome,
@@ -185,11 +187,11 @@ export default {
 
                 <!-- SCHEDA PERSONALE -->
 
-                <aside class="profile-card">
+                <div class="profile-card">
 
                     <div class="profile-cover"></div>
 
-                    <div class="profile-avatar">
+                    <div class="profile-avatar" aria-hidden="true">
                         <span>{{ iniziali }}</span>
                     </div>
 
@@ -252,6 +254,7 @@ export default {
                                     id="profile-name"
                                     type="text"
                                     v-model="profilo.nome"
+                                    autocomplete="given-name"
                                     placeholder="Il tuo nome"
                                 >
 
@@ -263,6 +266,7 @@ export default {
                                     id="profile-surname"
                                     type="text"
                                     v-model="profilo.cognome"
+                                    autocomplete="family-name"
                                     placeholder="Il tuo cognome"
                                 >
 
@@ -272,6 +276,7 @@ export default {
 
                                 <input
                                     id="profile-course"
+                                    autocomplete="off"
                                     type="text"
                                     v-model="profilo.corso"
                                     placeholder="Il tuo corso di studi"
@@ -283,6 +288,7 @@ export default {
 
                                 <select
                                     id="profile-year"
+                                    autocomplete="off"
                                     v-model="profilo.anno">
 
                                     <option value="">
@@ -308,7 +314,7 @@ export default {
 
                     </div>
 
-                </aside>
+                </div>
 
 
                 <!-- INFORMAZIONI -->
@@ -335,13 +341,17 @@ export default {
 
                         </template>
 
-                        <textarea
-                            v-else
-                            v-model="profilo.bio"
-                            rows="4"
-                            maxlength="300"
-                            placeholder="Racconta qualcosa di te, dei tuoi viaggi e delle esperienze che vorresti vivere..."
-                        ></textarea>
+                        <template v-else>
+                            <label for="profile-bio" class="testo-nascosto">Qualcosa su di me</label>
+                            <textarea
+                                id="profile-bio"
+                                autocomplete="off"
+                                v-model="profilo.bio"
+                                rows="4"
+                                maxlength="300"
+                                placeholder="Racconta qualcosa di te, dei tuoi viaggi e delle esperienze che vorresti vivere..."
+                            ></textarea>
+                        </template>
 
                     </section>
 
@@ -396,6 +406,7 @@ export default {
                                     :class="{
                                         selected: profilo.interessi.includes(interesse.id)
                                     }"
+                                    :aria-pressed="profilo.interessi.includes(interesse.id)"
                                     @click="toggleInteresse(interesse.id)">
 
                                     {{ interesse.nome }}
@@ -427,7 +438,7 @@ export default {
                             v-if="viaggiCompletati.length === 0"
                             class="empty-trips">
 
-                            <div class="empty-trips-icon">
+                            <div class="empty-trips-icon" aria-hidden="true">
                                 <span>♧</span>
                             </div>
 
@@ -447,7 +458,7 @@ export default {
                                 @click="vaiEsplora">
 
                                 Trova la prossima meta
-                                <span>→</span>
+                                <span aria-hidden="true">→</span>
 
                             </button>
 
@@ -502,7 +513,8 @@ export default {
 
                     <p
                         v-if="messaggio"
-                        class="profile-message">
+                        class="profile-message"
+                        role="status">
 
                         {{ messaggio }}
 

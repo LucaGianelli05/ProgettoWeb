@@ -64,13 +64,18 @@ export default {
             }
         },
 
-        // Esegue un'azione sul server e poi ricarica il viaggio aggiornato
-        async esegui(azione) {
+        // Iscrizione al viaggio (chi non ha fatto il login va prima alla pagina di accesso)
+        async partecipa() {
+            if (!this.auth.utente) {
+                this.$router.push({ name: 'login', query: { redirect: this.$route.fullPath } });
+                return;
+            }
+
             this.occupato = true;
             this.erroreAzione = '';
             try {
-                await azione();
-                await this.carica();
+                await iscrivitiViaggio(this.viaggio.id);
+                this.viaggio = await caricaViaggio(this.viaggio.id);
             } catch (e) {
                 this.erroreAzione = e.message;
             } finally {
@@ -78,38 +83,60 @@ export default {
             }
         },
 
-        partecipa() {
-            if (!this.auth.utente) {
-                this.$router.push({ name: 'login', query: { redirect: this.$route.fullPath } });
-                return;
+        // Lascia il viaggio oppure ritira la richiesta
+        async esci() {
+            let messaggio = 'Vuoi davvero lasciare questo viaggio?';
+            if (this.viaggio.miaIscrizione === 'in_attesa') {
+                messaggio = 'Vuoi ritirare la richiesta di partecipazione?';
             }
-            this.esegui(() => iscrivitiViaggio(this.viaggio.id));
-        },
-
-        esci() {
-            const messaggio = this.viaggio.miaIscrizione === 'in_attesa'
-                ? 'Vuoi ritirare la richiesta di partecipazione?'
-                : 'Vuoi davvero lasciare questo viaggio?';
             if (!confirm(messaggio)) return;
-            this.esegui(() => esciViaggio(this.viaggio.id));
+
+            this.occupato = true;
+            this.erroreAzione = '';
+            try {
+                await esciViaggio(this.viaggio.id);
+                this.viaggio = await caricaViaggio(this.viaggio.id);
+            } catch (e) {
+                this.erroreAzione = e.message;
+            } finally {
+                this.occupato = false;
+            }
         },
 
-        decidi(richiesta, azione) {
-            this.esegui(() => decidiRichiesta(this.viaggio.id, richiesta.id, azione));
+        // L'organizzatore accetta o rifiuta una richiesta
+        async decidi(richiesta, azione) {
+            this.occupato = true;
+            this.erroreAzione = '';
+            try {
+                await decidiRichiesta(this.viaggio.id, richiesta.id, azione);
+                this.viaggio = await caricaViaggio(this.viaggio.id);
+            } catch (e) {
+                this.erroreAzione = e.message;
+            } finally {
+                this.occupato = false;
+            }
         },
 
         // L'organizzatore annulla il viaggio: gli iscritti ricevono una notifica.
         // Non si puo' modificare un viaggio: si annulla e se ne crea uno nuovo.
-        annulla() {
+        async annulla() {
             if (!this.motivo.trim()) {
                 this.erroreAzione = "Scrivi il motivo dell'annullamento.";
                 return;
             }
-            this.esegui(async () => {
+
+            this.occupato = true;
+            this.erroreAzione = '';
+            try {
                 await annullaViaggio(this.viaggio.id, this.motivo.trim());
                 this.mostraAnnulla = false;
                 this.motivo = '';
-            });
+                this.viaggio = await caricaViaggio(this.viaggio.id);
+            } catch (e) {
+                this.erroreAzione = e.message;
+            } finally {
+                this.occupato = false;
+            }
         },
 
         formattaData(data) {
@@ -128,10 +155,10 @@ export default {
                 type="button"
                 class="back-button"
                 @click="tornaEsplora">
-                ← Torna a Esplora
+                <span aria-hidden="true">←</span> Torna a Esplora
             </button>
 
-            <p v-if="caricamento" class="trip-not-found">Caricamento del viaggio...</p>
+            <p v-if="caricamento" class="trip-not-found" role="status">Caricamento del viaggio...</p>
 
             <div v-else-if="errore" class="trip-not-found" role="alert">
                 <h2>Qualcosa è andato storto</h2>
@@ -217,7 +244,7 @@ export default {
 
                         <div class="organizer-info">
 
-                            <div class="organizer-avatar">
+                            <div class="organizer-avatar" aria-hidden="true">
                                 {{ viaggio.organizzatore.charAt(0) }}
                             </div>
 
@@ -242,7 +269,7 @@ export default {
                             :key="persona.id"
                             class="organizer-info">
 
-                            <div class="organizer-avatar">
+                            <div class="organizer-avatar" aria-hidden="true">
                                 {{ persona.nome.charAt(0) }}
                             </div>
 
@@ -270,7 +297,7 @@ export default {
                             :key="richiesta.id"
                             class="organizer-info">
 
-                            <div class="organizer-avatar">
+                            <div class="organizer-avatar" aria-hidden="true">
                                 {{ richiesta.nome.charAt(0) }}
                             </div>
 
@@ -284,6 +311,7 @@ export default {
                                 <button
                                     type="button"
                                     class="request-accept"
+                                    :aria-label="'Accetta ' + richiesta.nome + ' ' + richiesta.cognome"
                                     :disabled="occupato"
                                     @click="decidi(richiesta, 'accetta')">
                                     Accetta
@@ -292,6 +320,7 @@ export default {
                                 <button
                                     type="button"
                                     class="request-reject"
+                                    :aria-label="'Rifiuta ' + richiesta.nome + ' ' + richiesta.cognome"
                                     :disabled="occupato"
                                     @click="decidi(richiesta, 'rifiuta')">
                                     Rifiuta
@@ -305,7 +334,7 @@ export default {
 
                 </div>
 
-                <aside class="trip-detail-sidebar">
+                <div class="trip-detail-sidebar">
 
                     <div class="trip-booking-card">
 
@@ -372,6 +401,7 @@ export default {
                                 <label for="motivo-annullamento">Motivo dell'annullamento</label>
                                 <textarea
                                     id="motivo-annullamento"
+                                    autocomplete="off"
                                     v-model="motivo"
                                     rows="3"
                                     maxlength="200"
@@ -390,7 +420,7 @@ export default {
                         </template>
 
                         <template v-else-if="viaggio.miaIscrizione === 'confermata'">
-                            <div class="request-confirmation">
+                            <div class="request-confirmation" role="status">
                                 Partecipi a questo viaggio!
                             </div>
                             <button
@@ -403,7 +433,7 @@ export default {
                         </template>
 
                         <template v-else-if="viaggio.miaIscrizione === 'in_attesa'">
-                            <div class="request-confirmation">
+                            <div class="request-confirmation" role="status">
                                 Richiesta inviata!
                                 <p>L'organizzatore dovrà confermare la tua partecipazione.</p>
                             </div>
@@ -461,7 +491,7 @@ export default {
 
                     </div>
 
-                </aside>
+                </div>
 
             </div>
 

@@ -25,6 +25,18 @@ class NotificaRepository
         return $notifiche;
     }
 
+    // Crea una notifica per un utente.
+    public function crea($idUtente, $idViaggio, $tipo, $testo)
+    {
+        $testo = mb_substr($testo, 0, 255);   // la colonna testo e' lunga al massimo 255 caratteri
+        $stmt = $this->db->prepare(
+            'INSERT INTO notifica (id_utente, id_viaggio, tipo, testo) VALUES (?, ?, ?, ?)'
+        );
+        $stmt->bind_param('iiss', $idUtente, $idViaggio, $tipo, $testo);
+        $stmt->execute();
+        $stmt->close();
+    }
+
     // Segna come lette tutte le notifiche dell'utente (quando apre la campanella).
     public function segnaTutteLette($idUtente)
     {

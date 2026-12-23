@@ -37,7 +37,7 @@
 
     /* BORDI */
     --color-light-gray: #E5E1D8;
-    --color-border-strong: #B8C2BA;
+    --color-border-field: #828B84;   /* bordo dei campi: contrasto almeno 3:1 */
 
     /* FEEDBACK */
     --color-error: #A83232;
@@ -132,6 +132,16 @@ a {
 ::selection {
     background-color: var(--color-primary);
     color: var(--color-white);
+}
+
+/* Etichette lette solo dai lettori di schermo */
+.testo-nascosto {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
 }
 
 a:focus-visible,

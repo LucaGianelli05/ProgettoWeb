@@ -1,6 +1,7 @@
 // Unico punto di accesso alle API: gestione degli errori centralizzata.
 export async function richiestaAPI(path, options = {}) {
-    const risposta = await fetch('./api/' + path, { cache: 'no-store', ...options });
+    options.cache = 'no-store';                          // dati sempre aggiornati dal server
+    const risposta = await fetch('./api/' + path, options);
 
     if (risposta.status === 204) return null;            // 204 non ha body JSON
 

@@ -103,7 +103,7 @@ class UtenteRepository
 
 
     // Recupera gli utenti per la schermata amministrativa
-    public function getUtentiAdmin($ricerca = '', $ruolo = '')
+    public function getUtentiAdmin($ricerca, $ruolo)
     {
         $sql = "
             SELECT
