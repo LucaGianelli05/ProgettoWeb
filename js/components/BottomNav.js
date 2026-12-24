@@ -31,15 +31,6 @@ export default {
                 </svg>
                 I miei viaggi
             </router-link>
-
-            <router-link to="/profilo">
-                <svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24"
-                    fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="12" cy="8" r="4"/><path d="M4 21C4 16.6 7.6 14 12 14S20 16.6 20 21"/>
-                </svg>
-                Profilo
-            </router-link>
-
         </nav>
     `
 };
