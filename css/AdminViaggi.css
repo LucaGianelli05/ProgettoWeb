@@ -508,3 +508,136 @@
         width: auto;
     }
 }
+
+/* =========================================
+   POPUP CONFERMA ANNULLAMENTO
+========================================= */
+
+.admin-danger-dialog {
+    width: calc(100% - 32px);
+    max-width: 430px;
+    padding: 0;
+    border: 1px solid #e7b5b5;
+    border-radius: 15px;
+    background: #fff;
+    color: #252525;
+
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    margin: 0;
+}
+
+.admin-danger-dialog::backdrop {
+    background: rgba(0, 0, 0, 0.45);
+}
+
+.admin-danger-dialog-content {
+    padding: 27px 22px;
+    text-align: center;
+}
+
+.admin-danger-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 43px;
+    height: 43px;
+    margin: 0 auto 17px;
+    border-radius: 50%;
+    background: #fff0ef;
+    color: #a33b35;
+    font-size: 23px;
+    font-weight: 700;
+}
+
+.admin-danger-dialog-content h2 {
+    margin: 0 0 10px;
+    color: #a33b35;
+    font-size: 19px;
+    font-weight: 650;
+}
+
+.admin-danger-dialog-content p {
+    margin: 0;
+    color: #5f5f5f;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.admin-danger-dialog-actions {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 10px;
+    margin-top: 25px;
+}
+
+.admin-danger-cancel,
+.admin-danger-confirm {
+    min-height: 44px;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.admin-danger-cancel {
+    background: #fff;
+    border: 1px solid #ddd;
+    color: #555;
+}
+
+.admin-danger-confirm {
+    background: #a33b35;
+    border: 1px solid #a33b35;
+    color: #fff;
+}
+
+.admin-danger-confirm:hover {
+    background: #852e29;
+}
+
+.admin-danger-cancel:disabled,
+.admin-danger-confirm:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+@media (min-width: 500px) {
+    .admin-danger-dialog-actions {
+        flex-direction: row;
+        justify-content: center;
+    }
+}
+
+/* CAMPO MOTIVO ANNULLAMENTO */
+
+.admin-danger-textarea {
+    display: block;
+    width: 100%;
+    min-height: 100px;
+    margin-top: 20px;
+    padding: 12px;
+    resize: vertical;
+    border: 1px solid #e5dada;
+    border-radius: 8px;
+    background: #fff;
+    color: #252525;
+    font-family: inherit;
+    font-size: 13px;
+    line-height: 1.5;
+    box-sizing: border-box;
+}
+
+.admin-danger-textarea:focus {
+    outline: none;
+    border-color: #a33b35;
+    box-shadow: 0 0 0 3px rgba(163, 59, 53, 0.08);
+}
+
+.admin-danger-textarea::placeholder {
+    color: #999;
+}

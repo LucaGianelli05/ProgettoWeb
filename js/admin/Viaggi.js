@@ -30,8 +30,34 @@ export default {
             caricamento: false,
             occupato: false,
             errore: '',
-            messaggio: ''
+            messaggio: '',
+            viaggioDaAnnullare: null,
+            mostraConfermaAnnullamento: false,
+            motivoAnnullamento: '',
+            mostraMotivoAnnullamento: false
         };
+    },
+
+    watch: {
+        mostraConfermaAnnullamento(aperta) {
+            if (aperta) {
+                this.$nextTick(() => {
+                    this.$refs.dialogConfermaAnnullamento?.showModal();
+                });
+            } else if (this.$refs.dialogConfermaAnnullamento?.open) {
+                this.$refs.dialogConfermaAnnullamento.close();
+            }
+        },
+
+        mostraMotivoAnnullamento(aperta) {
+            if (aperta) {
+                this.$nextTick(() => {
+                    this.$refs.dialogMotivoAnnullamento?.showModal();
+                });
+            } else if (this.$refs.dialogMotivoAnnullamento?.open) {
+                this.$refs.dialogMotivoAnnullamento.close();
+            }
+        }
     },
 
     methods: {
@@ -80,21 +106,48 @@ export default {
             this.applicaFiltri();
         },
 
-        // Annulla un viaggio: serve un motivo, gli iscritti ricevono una notifica
-        async annulla(viaggio) {
-            const motivo = prompt('Motivo dell\'annullamento di "' + viaggio.titolo + '":');
+        // Mostra il popup di conferma dell'annullamento
+        apriConfermaAnnullamento(viaggio) {
+            this.viaggioDaAnnullare = viaggio;
+            this.mostraConfermaAnnullamento = true;
+        },
 
-            if (motivo === null) {
-                return;   // l'admin ha premuto Annulla
+        // Passa alla richiesta del motivo
+        apriInserimentoMotivo() {
+            this.mostraConfermaAnnullamento = false;
+            this.motivoAnnullamento = '';
+            this.mostraMotivoAnnullamento = true;
+        },
+
+        // Annulla il viaggio dopo aver inserito il motivo
+        async annulla() {
+            const motivo = this.motivoAnnullamento.trim();
+
+            if (!motivo) {
+                this.errore = 'Inserisci un motivo per annullare il viaggio.';
+                return;
             }
 
+            const viaggio = this.viaggioDaAnnullare;
+
+            if (!viaggio) {
+                return;
+            }
+
+            this.mostraMotivoAnnullamento = false;
             this.occupato = true;
             this.errore = '';
             this.messaggio = '';
+
             try {
                 await annullaViaggio(viaggio.id, motivo);
+
                 this.messaggio = 'Viaggio annullato. I partecipanti hanno ricevuto una notifica.';
+                this.viaggioDaAnnullare = null;
+                this.motivoAnnullamento = '';
+
                 await this.caricaViaggi();
+
             } catch (errore) {
                 this.errore = errore.message;
             } finally {
@@ -372,7 +425,7 @@ export default {
                                             class="admin-action-button admin-action-danger"
                                             :aria-label="'Annulla ' + viaggio.titolo"
                                             :disabled="occupato"
-                                            @click="annulla(viaggio)"
+                                            @click="apriConfermaAnnullamento(viaggio)"
                                         >
                                             Annulla
                                         </button>
@@ -430,6 +483,107 @@ export default {
 
             </section>
 
+            <!-- POPUP INSERIMENTO MOTIVO ANNULLAMENTO -->
+            <dialog
+                ref="dialogMotivoAnnullamento"
+                class="admin-danger-dialog"
+                aria-labelledby="titoloMotivoAnnullamento"
+                @cancel.prevent="mostraMotivoAnnullamento = false"
+            >
+                <div class="admin-danger-dialog-content">
+
+                    <div class="admin-danger-icon" aria-hidden="true">
+                        !
+                    </div>
+
+                    <h2 id="titoloMotivoAnnullamento">
+                        Motivo dell'annullamento
+                    </h2>
+
+                    <p>
+                        Inserisci il motivo per cui hai deciso di annullare
+                        questo viaggio.
+                    </p>
+
+                    <textarea
+                        v-model="motivoAnnullamento"
+                        class="admin-danger-textarea"
+                        placeholder="Scrivi il motivo dell'annullamento..."
+                        rows="4"
+                        maxlength="500"
+                    ></textarea>
+
+                        <div class="admin-danger-dialog-actions">
+
+                        <button
+                            type="button"
+                            class="admin-danger-cancel"
+                            :disabled="occupato"
+                            @click="mostraMotivoAnnullamento = false"
+                        >
+                            Torna indietro
+                        </button>
+
+                        <button
+                            type="button"
+                            class="admin-danger-confirm"
+                            :disabled="occupato || !motivoAnnullamento.trim()"
+                            @click="annulla"
+                        >
+                            Conferma annullamento
+                        </button>
+
+                    </div>
+
+                </div>
+            </dialog>
+
+
+            <!-- POPUP CONFERMA ANNULLAMENTO VIAGGIO -->
+            <dialog
+                ref="dialogConfermaAnnullamento"
+                class="admin-danger-dialog"
+                aria-labelledby="titoloConfermaAnnullamento"
+                @cancel.prevent="mostraConfermaAnnullamento = false"
+            >
+                <div class="admin-danger-dialog-content">
+
+                    <div class="admin-danger-icon" aria-hidden="true">
+                        !
+                    </div>
+
+                    <h2 id="titoloConfermaAnnullamento">
+                        Annullare il viaggio?
+                    </h2>
+
+                    <p>
+                        Sei sicuro di voler annullare questo viaggio?
+                    </p>
+
+                    <div class="admin-danger-dialog-actions">
+
+                        <button
+                            type="button"
+                            class="admin-danger-cancel"
+                            :disabled="occupato"
+                            @click="mostraConfermaAnnullamento = false"
+                        >
+                            Torna indietro
+                        </button>
+
+                        <button
+                            type="button"
+                            class="admin-danger-confirm"
+                            :disabled="occupato"
+                            @click="apriInserimentoMotivo"
+                        >
+                            Conferma annullamento
+                        </button>
+
+                    </div>
+
+                </div>
+            </dialog>
         </section>
     `
 };
