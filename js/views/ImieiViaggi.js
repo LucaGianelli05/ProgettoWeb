@@ -1,4 +1,4 @@
-import { caricaMieiViaggi, formattaIntervalloDate, illustrazionePer, giorniMancanti } from '../data.js';
+import { caricaMieiViaggi, formattaIntervalloDate, illustrazionePer, giorniMancanti, dataDiOggi } from '../data.js';
 
 // Etichetta, classe CSS e descrizione per ogni stato dell'iscrizione
 const STATI_ISCRIZIONE = {
@@ -22,47 +22,60 @@ function adattaBase(v) {
         dataLabel: formattaIntervalloDate(v.data_inizio, v.data_fine),
         dataInizio: v.data_inizio,
         illustrazione: illustrazione,
+        immagine: v.foto_copertina || '',
+        concluso: v.data_fine < dataDiOggi(),
+        annullato: v.stato === 'annullato',
+        organizzato: false,
         parto: false   // true se l'utente parte davvero (serve al banner "mancano N giorni")
     };
 }
 
-function adattaPartecipazione(v) {
-    const viaggio = adattaBase(v);
-    const stato = STATI_ISCRIZIONE[v.stato_iscrizione];
-    viaggio.stato = stato.nome;
-    viaggio.statoClasse = stato.classe;
-    viaggio.descrizioneStato = stato.descrizione;
-    viaggio.parto = v.stato === 'attivo' && v.stato_iscrizione === 'confermata';
-
-    if (v.stato === 'annullato') {
-        viaggio.stato = 'Annullato';
-        viaggio.statoClasse = 'cancelled';
-        viaggio.descrizioneStato = v.motivo_annullamento;
-    }
+// Imposta etichetta, colore e frase sotto il titolo
+function conStato(viaggio, stato, classe, descrizione) {
+    viaggio.stato = stato;
+    viaggio.statoClasse = classe;
+    viaggio.descrizioneStato = descrizione;
     return viaggio;
 }
 
+// Viaggi organizzati da altri
+function adattaPartecipazione(v) {
+    const viaggio = adattaBase(v);
+    const stato = STATI_ISCRIZIONE[v.stato_iscrizione];
+
+    if (viaggio.annullato) {
+        return conStato(viaggio, 'Annullato', 'cancelled', v.motivo_annullamento);
+    }
+    if (viaggio.concluso && v.stato_iscrizione === 'confermata') {
+        return conStato(viaggio, 'Concluso', 'done', 'Hai partecipato a questo viaggio.');
+    }
+    if (viaggio.concluso && v.stato_iscrizione === 'in_attesa') {
+        return conStato(viaggio, 'Scaduta', 'done', 'La richiesta non è stata approvata in tempo.');
+    }
+    viaggio.parto = v.stato_iscrizione === 'confermata';
+    return conStato(viaggio, stato.nome, stato.classe, stato.descrizione);
+}
+
+// Viaggi creati dall'utente
 function adattaOrganizzato(v) {
     const viaggio = adattaBase(v);
     const richieste = Number(v.richieste_in_attesa);
-    viaggio.parto = v.stato === 'attivo';
+    viaggio.organizzato = true;
+    viaggio.partecipanti = Number(v.partecipanti);
 
-    if (v.stato === 'annullato') {
-        viaggio.stato = 'Annullato';
-        viaggio.statoClasse = 'cancelled';
-        viaggio.descrizioneStato = v.motivo_annullamento;
-    } else if (richieste > 0) {
-        viaggio.stato = 'Da gestire';
-        viaggio.statoClasse = 'pending';
-        viaggio.descrizioneStato = richieste === 1
-            ? 'Hai 1 richiesta di partecipazione da valutare.'
-            : `Hai ${richieste} richieste di partecipazione da valutare.`;
-    } else {
-        viaggio.stato = 'Pubblicato';
-        viaggio.statoClasse = 'confirmed';
-        viaggio.descrizioneStato = 'Il tuo viaggio è pubblicato e visibile agli altri studenti.';
+    if (viaggio.annullato) {
+        return conStato(viaggio, 'Annullato', 'cancelled', v.motivo_annullamento);
     }
-    return viaggio;
+    if (viaggio.concluso) {
+        return conStato(viaggio, 'Concluso', 'done', 'Hai organizzato questo viaggio.');
+    }
+    viaggio.parto = true;
+    if (richieste > 0) {
+        return conStato(viaggio, 'Richieste in attesa', 'pending', richieste === 1
+            ? 'Hai 1 richiesta di partecipazione da valutare.'
+            : `Hai ${richieste} richieste di partecipazione da valutare.`);
+    }
+    return conStato(viaggio, 'Confermato', 'confirmed', 'Il tuo viaggio è pubblicato.');
 }
 
 export default {
@@ -79,10 +92,16 @@ export default {
     async mounted() {
         try {
             const dati = await caricaMieiViaggi();
+            // un viaggio annullato senza altri partecipanti non viene mostrato
+            this.viaggiOrganizzati = dati.organizzo
+                .map(adattaOrganizzato)
+                .filter(v => !v.annullato || v.partecipanti > 0);
+
+            // "Partecipo" contiene tutto: anche i viaggi che organizzo
             this.viaggiPartecipazione = dati.partecipo
                 .filter(v => v.stato_iscrizione !== 'annullata')
-                .map(adattaPartecipazione);
-            this.viaggiOrganizzati = dati.organizzo.map(adattaOrganizzato);
+                .map(adattaPartecipazione)
+                .concat(this.viaggiOrganizzati);
         } catch (e) {
             this.errore = e.message;
         } finally {
@@ -99,17 +118,9 @@ export default {
             return this.viaggiOrganizzati;
         },
 
-        numeroPartecipazioni() {
-            return this.viaggiPartecipazione.length;
-        },
-
-        numeroOrganizzati() {
-            return this.viaggiOrganizzati.length;
-        },
-
         // Il prossimo viaggio in cui l'utente parte davvero (per il banner "mancano N giorni")
         prossimaPartenza() {
-            const viaggi = this.viaggiPartecipazione.concat(this.viaggiOrganizzati);
+            const viaggi = this.viaggiPartecipazione;
             let prossimo = null;
 
             for (const viaggio of viaggi) {
@@ -128,6 +139,23 @@ export default {
                 destinazione: prossimo.destinazione,
                 giorni: giorniMancanti(prossimo.dataInizio)
             };
+        },
+
+        // Prima i viaggi ancora da fare, poi quelli conclusi o annullati
+        gruppi() {
+            const passato = v => v.concluso || v.annullato;
+            const perData = (a, b) => a.dataInizio.localeCompare(b.dataInizio);
+
+            return [
+                {
+                    titolo: 'In programma',
+                    viaggi: this.viaggiVisualizzati.filter(v => !passato(v)).sort(perData)
+                },
+                {
+                    titolo: 'Conclusi e annullati',
+                    viaggi: this.viaggiVisualizzati.filter(passato).sort((a, b) => perData(b, a))
+                }
+            ].filter(g => g.viaggi.length > 0);
         },
 
         titoloSezione() {
@@ -169,10 +197,6 @@ export default {
 
                 <h1>I miei viaggi</h1>
 
-                <p>
-                    Progetti, compagni e ricordi. Tutto qui.
-                </p>
-
             </div>
 
 
@@ -211,7 +235,6 @@ export default {
                     @click="cambiaSezione('partecipo')">
 
                     Partecipo
-                    <span>{{ numeroPartecipazioni }}</span>
 
                 </button>
 
@@ -222,7 +245,6 @@ export default {
                     @click="cambiaSezione('organizzo')">
 
                     Organizzo
-                    <span>{{ numeroOrganizzati }}</span>
 
                 </button>
 
@@ -233,16 +255,7 @@ export default {
 
             <div class="my-trips-content">
 
-                <div class="my-trips-list-heading">
-
-                    <h2>{{ titoloSezione }}</h2>
-
-                    <span class="my-trips-count">
-                        {{ viaggiVisualizzati.length }}
-                        {{ viaggiVisualizzati.length === 1 ? 'viaggio' : 'viaggi' }}
-                    </span>
-
-                </div>
+                <h2 class="testo-nascosto">{{ titoloSezione }}</h2>
 
 
                 <!-- ELENCO VIAGGI -->
@@ -255,28 +268,32 @@ export default {
                     {{ errore }}
                 </p>
 
-                <div
-                    v-else-if="viaggiVisualizzati.length > 0"
-                    class="my-trips-list">
+                <div v-else-if="gruppi.length > 0">
 
-                    <article
-                        v-for="viaggio in viaggiVisualizzati"
-                        :key="viaggio.id"
-                        class="my-trip-card">
+                    <section v-for="gruppo in gruppi" :key="gruppo.titolo" class="my-trips-group">
 
-                        <!-- INFORMAZIONI PRINCIPALI -->
+                        <h3 class="my-trips-group-title">{{ gruppo.titolo }}</h3>
 
-                        <div class="my-trip-main">
+                        <div class="my-trips-list">
 
-                            <!-- MINI ILLUSTRAZIONE -->
+                            <article
+                                v-for="viaggio in gruppo.viaggi"
+                                :key="viaggio.id"
+                                class="my-trip-card"
+                                :class="{ passato: viaggio.concluso || viaggio.annullato }">
 
-                            <div
-                                class="my-trip-image"
-                                :class="'illustration-' + viaggio.illustrazione">
+                                <!-- FOTO, oppure illustrazione -->
+                                <div class="my-trip-image">
 
-                                <svg role="presentation" aria-hidden="true"
+                                    <img
+                                        v-if="viaggio.immagine"
+                                        :src="viaggio.immagine"
+                                        alt=""
+                                        @error="viaggio.immagine = ''">
+
+                                    <svg v-else role="presentation" aria-hidden="true"
                                     viewBox="0 0 120 80"
-                                    preserveAspectRatio="xMidYMid meet"
+                                    preserveAspectRatio="xMidYMid slice"
                                     xmlns="http://www.w3.org/2000/svg">
 
                                     <!-- Sole -->
@@ -338,88 +355,44 @@ export default {
 
                                 </svg>
 
-                            </div>
+                                </div>
 
+                                <div class="my-trip-info">
 
-                            <!-- DESTINAZIONE E TITOLO -->
+                                    <p class="my-trip-tags">
+                                        <span class="my-trip-status" :class="'status-' + viaggio.statoClasse">
+                                            {{ viaggio.stato }}
+                                        </span>
+                                        <span v-if="viaggio.organizzato" class="my-trip-role">
+                                            Organizzi tu
+                                        </span>
+                                    </p>
 
-                            <div class="my-trip-info">
+                                    <h4>{{ viaggio.titolo }}</h4>
 
-                                <span class="my-trip-destination">
-                                    {{ viaggio.destinazione }}
-                                </span>
+                                    <p class="my-trip-date">
+                                        {{ viaggio.destinazione }} · {{ viaggio.dataLabel }}
+                                    </p>
 
-                                <h3>
-                                    {{ viaggio.titolo }}
-                                </h3>
+                                    <p class="my-trip-description">
+                                        {{ viaggio.descrizioneStato }}
+                                    </p>
 
-                                <p class="my-trip-date">
-                                    {{ viaggio.dataLabel }}
-                                </p>
+                                    <button
+                                        type="button"
+                                        class="my-trip-detail-button"
+                                        :aria-label="'Dettagli di ' + viaggio.titolo"
+                                        @click="apriDettaglio(viaggio)">
+                                        Dettagli <span aria-hidden="true">→</span>
+                                    </button>
 
-                            </div>
+                                </div>
 
-                        </div>
-
-
-                        <!-- STATO E DETTAGLI -->
-
-                        <div class="my-trip-actions">
-
-                            <span
-                                class="my-trip-status"
-                                :class="'status-' + viaggio.statoClasse">
-
-                                <span
-                                    v-if="viaggio.statoClasse === 'confirmed'"
-                                    class="status-icon" aria-hidden="true">
-                                    ✓
-                                </span>
-
-                                <span
-                                    v-else-if="viaggio.statoClasse === 'pending'"
-                                    class="status-icon" aria-hidden="true">
-                                    ◷
-                                </span>
-
-                                <span
-                                    v-else-if="viaggio.statoClasse === 'rejected'"
-                                    class="status-icon" aria-hidden="true">
-                                    ×
-                                </span>
-
-                                <span
-                                    v-else
-                                    class="status-icon" aria-hidden="true">
-                                    !
-                                </span>
-
-                                {{ viaggio.stato }}
-
-                            </span>
-
-                            <button
-                                type="button"
-                                class="my-trip-detail-button"
-                                :aria-label="'Dettagli di ' + viaggio.titolo"
-                                @click="apriDettaglio(viaggio)">
-
-                                Dettagli
-
-                                <span aria-hidden="true">›</span>
-
-                            </button>
+                            </article>
 
                         </div>
 
-
-                        <!-- DESCRIZIONE DELLO STATO -->
-
-                        <p class="my-trip-description">
-                            {{ viaggio.descrizioneStato }}
-                        </p>
-
-                    </article>
+                    </section>
 
                 </div>
 

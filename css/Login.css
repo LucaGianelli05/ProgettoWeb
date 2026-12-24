@@ -181,8 +181,9 @@
 }
 
 .form-group input:focus {
-    border-color: var(--color-primary);
-    box-shadow: 0 0 0 3px rgba(32, 91, 91, 0.12);
+    border-color: #333333;
+    outline: 1px solid #333333;
+    outline-offset: 0;
 }
 
 .form-group small {

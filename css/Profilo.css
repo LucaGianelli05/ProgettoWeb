@@ -14,7 +14,7 @@
     margin-bottom: 7px;
 
     color: var(--color-gray);
-    font-size: 10px;
+    font-size: 0.8125rem;
     font-weight: 600;
     letter-spacing: 1.5px;
 }
@@ -28,7 +28,7 @@
 }
 
 .profile-heading p {
-    font-size: 13px;
+    font-size: 0.9375rem;
 }
 
 
@@ -112,7 +112,7 @@
 
 .profile-course {
     margin-bottom: 20px;
-    font-size: 13px;
+    font-size: 0.9375rem;
 }
 
 
@@ -131,12 +131,12 @@
 
 .profile-email span {
     color: var(--color-gray);
-    font-size: 11px;
+    font-size: 0.8125rem;
 }
 
 .profile-email strong {
     color: var(--color-dark);
-    font-size: 12px;
+    font-size: 0.875rem;
     font-weight: 500;
     overflow-wrap: anywhere;
 }
@@ -155,7 +155,7 @@
     background-color: var(--color-black);
     color: var(--color-white);
 
-    font-size: 13px;
+    font-size: 0.9375rem;
     font-weight: 600;
 }
 
@@ -177,7 +177,7 @@
     background-color: var(--color-white);
     color: var(--color-dark);
 
-    font-size: 13px;
+    font-size: 0.9375rem;
     font-weight: 600;
 }
 
@@ -209,12 +209,12 @@
     margin-bottom: 12px;
 
     color: var(--color-black);
-    font-size: 17px;
+    font-size: 1.1875rem;
     letter-spacing: -0.3px;
 }
 
 .profile-section > p {
-    font-size: 13px;
+    font-size: 0.9375rem;
     line-height: 1.8;
 }
 
@@ -240,7 +240,7 @@
     background-color: var(--color-white);
     color: var(--color-black);
 
-    font-size: 13px;
+    font-size: 0.9375rem;
     line-height: 1.6;
 }
 
@@ -249,7 +249,7 @@
 }
 
 .profile-section textarea:focus {
-    box-shadow: 0 0 0 3px rgba(36, 78, 82, 0.08);
+    box-shadow: 0 0 0 3px rgba(143, 73, 51, 0.15);
     border-color: var(--color-primary);
 }
 
@@ -271,7 +271,7 @@
     background-color: var(--color-primary-light);
 
     color: var(--color-primary-hover);
-    font-size: 12px;
+    font-size: 0.875rem;
     font-weight: 500;
 }
 
@@ -280,7 +280,7 @@
 
 .interest-selection > p {
     margin-bottom: 13px;
-    font-size: 12px;
+    font-size: 0.875rem;
 }
 
 .interest-options {
@@ -298,7 +298,7 @@
     background-color: var(--color-white);
     color: var(--color-gray);
 
-    font-size: 12px;
+    font-size: 0.875rem;
 }
 
 .interest-options button:hover {
@@ -326,7 +326,7 @@
     margin-top: 7px;
 
     color: var(--color-dark);
-    font-size: 12px;
+    font-size: 0.875rem;
     font-weight: 600;
 }
 
@@ -342,18 +342,18 @@
     background-color: var(--color-white);
     color: var(--color-black);
 
-    font-size: 13px;
+    font-size: 0.9375rem;
 }
 
 .profile-form input:focus,
 .profile-form select:focus {
-    box-shadow: 0 0 0 3px rgba(36, 78, 82, 0.08);
+    box-shadow: 0 0 0 3px rgba(143, 73, 51, 0.15);
     border-color: var(--color-primary);
 }
 
 .profile-email-note {
     margin-top: 8px;
-    font-size: 11px;
+    font-size: 0.8125rem;
     overflow-wrap: anywhere;
 }
 
@@ -392,14 +392,14 @@
     background-color: var(--color-surface-soft);
 
     color: var(--color-dark);
-    font-size: 12px;
+    font-size: 0.875rem;
     font-weight: 600;
 }
 
 
 /* STATO VUOTO */
 
-.empty-trips {
+.profile-page .empty-trips {
     min-height: 220px;
     padding: 22px 15px;
 
@@ -414,7 +414,7 @@
     text-align: center;
 }
 
-.empty-trips-icon {
+.profile-page .empty-trips-icon {
     width: 43px;
     height: 43px;
     margin-bottom: 13px;
@@ -430,18 +430,18 @@
     font-size: 20px;
 }
 
-.empty-trips h3 {
+.profile-page .empty-trips h3 {
     margin-bottom: 8px;
 
     color: var(--color-black);
-    font-size: 14px;
+    font-size: 1rem;
 }
 
-.empty-trips p {
+.profile-page .empty-trips p {
     max-width: 420px;
     margin-bottom: 15px;
 
-    font-size: 12px;
+    font-size: 0.875rem;
     line-height: 1.7;
 }
 
@@ -459,14 +459,14 @@
     background: transparent;
 
     color: var(--color-dark);
-    font-size: 12px;
+    font-size: 0.875rem;
     font-weight: 600;
     text-decoration: underline;
     text-underline-offset: 4px;
 }
 
 .explore-profile-button span {
-    font-size: 17px;
+    font-size: 1.1875rem;
     text-decoration: none;
 }
 
@@ -494,11 +494,11 @@
 
 .completed-trip-card h3 {
     margin-bottom: 5px;
-    font-size: 15px;
+    font-size: 1.0625rem;
 }
 
 .completed-trip-card p {
-    font-size: 12px;
+    font-size: 0.875rem;
 }
 
 
@@ -521,7 +521,7 @@
 
     border-radius: var(--radius-medium);
 
-    font-size: 13px;
+    font-size: 0.9375rem;
     font-weight: 600;
 }
 
@@ -552,7 +552,7 @@
 .profile-message {
     margin-top: 13px;
     color: var(--color-success);
-    font-size: 12px;
+    font-size: 0.875rem;
 }
 
 
@@ -571,7 +571,7 @@
     }
 
     .profile-heading .eyebrow {
-        font-size: 11px;
+        font-size: 0.8125rem;
     }
 
     .profile-heading h1 {
@@ -579,7 +579,7 @@
     }
 
     .profile-heading p {
-        font-size: 14px;
+        font-size: 1rem;
     }
 
 
@@ -632,27 +632,27 @@
     }
 
     .profile-section h2 {
-        font-size: 17px;
+        font-size: 1.1875rem;
     }
 
     .profile-section > p {
-        font-size: 13px;
+        font-size: 0.9375rem;
     }
 
 
     /* VIAGGI */
 
-    .empty-trips {
+    .profile-page .empty-trips {
         min-height: 205px;
         padding: 25px;
     }
 
-    .empty-trips h3 {
-        font-size: 15px;
+    .profile-page .empty-trips h3 {
+        font-size: 1.0625rem;
     }
 
-    .empty-trips p {
-        font-size: 12px;
+    .profile-page .empty-trips p {
+        font-size: 0.875rem;
     }
 
 
@@ -687,4 +687,151 @@
         gap: 38px;
     }
 
+}
+
+/* =========================================
+   ASPETTO DEL PROFILO
+   Terracotta e sabbia al posto del verde, solo in questa pagina.
+   ========================================= */
+.profile-page {
+    --color-primary: #8F4933;
+    --color-primary-hover: #743A27;
+    --color-primary-light: #F7E9E1;
+    --color-success: #29312E;
+}
+
+.profile-heading .eyebrow {
+    color: var(--color-primary);
+    font-weight: 700;
+}
+
+.profile-heading h1 {
+    font-size: 2rem;
+}
+
+/* SCHEDA PERSONALE */
+.profile-card {
+    text-align: center;
+    box-shadow: var(--shadow-light);
+}
+
+.profile-page .profile-cover {
+    height: 110px;
+    background: linear-gradient(135deg, #F7E9E1, #F3D9B4);
+}
+
+.profile-page .profile-avatar {
+    width: 128px;
+    height: 128px;
+    margin: -64px auto 14px;
+    background-color: var(--color-primary);
+    border-width: 5px;
+}
+
+.profile-page .profile-avatar span {
+    color: var(--color-white);
+    font-size: 2rem;
+    font-weight: 800;
+}
+
+.profile-page .profile-card-content h2 {
+    font-size: 1.4375rem;
+}
+
+.profile-email {
+    align-items: center;
+}
+
+.profile-page .profile-edit-button {
+    border-color: var(--color-primary);
+    background-color: var(--color-primary);
+}
+
+.profile-page .profile-edit-button:hover,
+.profile-page .profile-save-button:hover {
+    border-color: var(--color-primary-hover);
+    background-color: var(--color-primary-hover);
+}
+
+.profile-page .profile-save-button {
+    border-color: var(--color-primary);
+    background-color: var(--color-primary);
+}
+
+.profile-logout-button,
+.profile-cancel-button {
+    border-color: var(--color-border-field);
+}
+
+.profile-form {
+    text-align: left;
+}
+
+/* SEZIONI A DESTRA: un unico riquadro bianco */
+.profile-information {
+    align-self: start;
+    padding: 28px 22px;
+    border: 1px solid var(--color-light-gray);
+    border-radius: var(--radius-large);
+    background-color: var(--color-white);
+    box-shadow: var(--shadow-light);
+}
+
+.profile-section h2::after {
+    content: '';
+    display: block;
+    width: 44px;
+    height: 4px;
+    margin-top: 8px;
+    border-radius: 4px;
+    background-color: var(--color-accent);
+}
+
+.profile-section.completed-trips-section h2 {
+    margin-bottom: 0;
+}
+
+.profile-section > p:not(.profile-placeholder) {
+    font-size: 1.125rem;
+    color: var(--color-dark);
+}
+
+.interest-tag {
+    padding: 10px 20px;
+    border: 1px solid var(--color-primary);
+    color: var(--color-primary);
+    font-weight: 700;
+}
+
+@media (min-width: 768px) {
+    .profile-layout {
+        grid-template-columns: minmax(280px, 340px) minmax(0, 1fr);
+    }
+
+    .profile-information {
+        padding: 32px 34px;
+    }
+
+    .profile-heading h1 {
+        font-size: 2.1875rem;
+    }
+
+    .profile-page .profile-card-content h2 {
+        font-size: 1.4375rem;
+    }
+
+    .profile-section h2 {
+        font-size: 1.1875rem;
+    }
+}
+
+@media (min-width: 1200px) {
+    .profile-layout {
+        grid-template-columns: 360px minmax(0, 1fr);
+    }
+}
+
+.profile-page .completed-trips-section {
+    margin-bottom: 0;
+    padding-bottom: 0;
 }

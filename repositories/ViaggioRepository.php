@@ -108,7 +108,7 @@ class ViaggioRepository
     {
         $stmt = $this->db->prepare(
             "SELECT v.id, v.titolo, v.destinazione, v.paese, v.data_inizio, v.data_fine,
-                    v.stato, v.motivo_annullamento, i.stato AS stato_iscrizione,
+                    v.stato, v.motivo_annullamento, v.foto_copertina, i.stato AS stato_iscrizione,
                     " . $this->categorieSql() . "
              FROM iscrizione i, viaggio v
              WHERE i.id_viaggio = v.id
@@ -128,7 +128,10 @@ class ViaggioRepository
     {
         $stmt = $this->db->prepare(
             "SELECT v.id, v.titolo, v.destinazione, v.paese, v.data_inizio, v.data_fine,
-                    v.stato, v.motivo_annullamento,
+                    v.stato, v.motivo_annullamento, v.foto_copertina,
+                    (SELECT COUNT(*) FROM iscrizione p
+                      WHERE p.id_viaggio = v.id AND p.stato = 'confermata'
+                        AND p.id_utente <> v.id_organizzatore) AS partecipanti,
                     (SELECT COUNT(*) FROM iscrizione r
                       WHERE r.id_viaggio = v.id AND r.stato = 'in_attesa') AS richieste_in_attesa,
                     " . $this->categorieSql() . "
