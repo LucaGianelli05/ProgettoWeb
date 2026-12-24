@@ -9,7 +9,9 @@ export default {
             caricamento: true,
             occupato: false,
             errore: '',
-            messaggio: ''
+            messaggio: '',
+            utenteDaBloccare: null,
+            mostraConfermaBlocco: false
         };
     },
 
@@ -20,6 +22,18 @@ export default {
 
         utentiBloccati() {
             return this.utenti.filter(utente => utente.stato === 'bloccato').length;
+        }
+    },
+
+    watch: {
+        mostraConfermaBlocco(aperta) {
+            if (aperta) {
+                this.$nextTick(() => {
+                    this.$refs.dialogConfermaBlocco?.showModal();
+                });
+            } else if (this.$refs.dialogConfermaBlocco?.open) {
+                this.$refs.dialogConfermaBlocco.close();
+            }
         }
     },
 
@@ -43,31 +57,55 @@ export default {
             }
         },
 
-        // Blocca un account attivo oppure riattiva un account bloccato
-        async cambiaStato(utente) {
-            let nuovoStato = 'attivo';
-            let domanda = 'Vuoi riattivare l\'account di ';
-            if (utente.stato === 'attivo') {
-                nuovoStato = 'bloccato';
-                domanda = 'Vuoi bloccare l\'account di ';
-            }
+        // Apre il popup di conferma per bloccare un account
+        apriConfermaBlocco(utente) {
+            this.utenteDaBloccare = utente;
+            this.mostraConfermaBlocco = true;
+        },
 
-            if (!confirm(domanda + utente.nome + ' ' + utente.cognome + '?')) {
+        // Blocca o riattiva un account
+        async cambiaStato(utente) {
+            // Se l'utente è attivo, apriamo il popup personalizzato
+            if (utente.stato === 'attivo') {
+                this.apriConfermaBlocco(utente);
                 return;
             }
 
+            // Se è bloccato, lo riattiviamo direttamente
+            await this.aggiornaStato(utente, 'attivo');
+        },
+
+        // Esegue l'aggiornamento dello stato
+        async aggiornaStato(utente, nuovoStato) {
             this.occupato = true;
             this.errore = '';
             this.messaggio = '';
+
             try {
                 await aggiornaStatoUtenteAdmin(utente.id, nuovoStato);
-                utente.stato = nuovoStato;   // aggiorna la riga senza ricaricare la tabella
-                this.messaggio = 'Stato account aggiornato.';
+
+                utente.stato = nuovoStato;
+                this.messaggio = nuovoStato === 'bloccato'
+                    ? 'Account bloccato correttamente.'
+                    : 'Account riattivato correttamente.';
+
+                this.mostraConfermaBlocco = false;
+                this.utenteDaBloccare = null;
+
             } catch (errore) {
                 this.errore = errore.message;
             } finally {
                 this.occupato = false;
             }
+        },
+
+        // Conferma il blocco dell'account
+        async confermaBlocco() {
+            if (!this.utenteDaBloccare) {
+                return;
+            }
+
+            await this.aggiornaStato(this.utenteDaBloccare, 'bloccato');
         }
     },
 
@@ -261,6 +299,54 @@ export default {
 
             </section>
 
+            <!-- POPUP CONFERMA BLOCCO UTENTE -->
+            <dialog
+                ref="dialogConfermaBlocco"
+                class="admin-danger-dialog"
+                aria-labelledby="titoloConfermaBlocco"
+                @cancel.prevent="mostraConfermaBlocco = false"
+            >
+                <div class="admin-danger-dialog-content">
+
+                    <div class="admin-danger-icon" aria-hidden="true">
+                        !
+                    </div>
+
+                    <h2 id="titoloConfermaBlocco">
+                        Bloccare l'account?
+                    </h2>
+
+                    <p>
+                        Sei sicuro di voler bloccare l'account di
+                        <strong v-if="utenteDaBloccare">
+                            {{ utenteDaBloccare.nome }} {{ utenteDaBloccare.cognome }}
+                        </strong>?
+                    </p>
+
+                    <div class="admin-danger-dialog-actions">
+
+                        <button
+                            type="button"
+                            class="admin-danger-cancel"
+                            :disabled="occupato"
+                            @click="mostraConfermaBlocco = false"
+                        >
+                            Torna indietro
+                        </button>
+
+                        <button
+                            type="button"
+                            class="admin-danger-confirm"
+                            :disabled="occupato"
+                            @click="confermaBlocco"
+                        >
+                            Conferma blocco
+                        </button>
+
+                    </div>
+
+                </div>
+            </dialog>
         </section>
     `
 };
