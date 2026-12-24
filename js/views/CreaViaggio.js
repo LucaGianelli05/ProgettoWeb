@@ -36,7 +36,9 @@ export default {
             viaggioCreato: false,
             occupato: false,
             errore: '',
-            nuovoViaggio: null
+            nuovoViaggio: null,
+            confermaAperta: false,
+            datiViaggio: null
         };
     },
 
@@ -55,6 +57,16 @@ export default {
         },
         viaggioCreato(creato) {
             if (creato) this.$nextTick(() => this.$refs.titoloConferma.focus());
+        },
+        confermaAperta(aperta) {
+            if (aperta) {
+                this.$nextTick(() => {
+                    this.$refs.dialogConferma?.showModal();
+                    this.$refs.pulsanteTorna?.focus();
+                });
+            } else if (this.$refs.dialogConferma?.open) {
+                this.$refs.dialogConferma.close();
+            }
         }
     },
 
@@ -151,20 +163,8 @@ export default {
                 programma: this.viaggio.programma.trim()
             };
 
-            this.occupato = true;
-            try {
-                this.nuovoViaggio = adattaViaggio(await creaViaggio(dati));
-                this.viaggioCreato = true;
-            } catch (e) {
-                // se il server ha segnalato errori sui singoli campi li mostriamo tutti
-                if (e.campi) {
-                    this.errore = Object.values(e.campi).join(' ');
-                } else {
-                    this.errore = e.message;
-                }
-            } finally {
-                this.occupato = false;
-            }
+            this.datiViaggio = dati;
+            this.confermaAperta = true;
         },
 
         // Torna alla pagina Esplora
@@ -182,7 +182,68 @@ export default {
             this.nuovoViaggio = null;
             this.viaggioCreato = false;
             this.errore = '';
-        }
+        },
+
+        // Chiude il popup e torna al modulo
+        chiudiConferma() {
+        this.confermaAperta = false;
+
+        this.$nextTick(() => {
+            this.$refs.pulsanteSalva?.focus();
+        });
+    },
+
+        // Conferma effettivamente la creazione del viaggio
+        async confermaCreazione() {
+            this.confermaAperta = false;
+            this.occupato = true;
+            this.errore = '';
+
+            try {
+                this.nuovoViaggio = adattaViaggio(
+                    await creaViaggio(this.datiViaggio)
+                );
+
+                this.viaggioCreato = true;
+                this.datiViaggio = null;
+
+            } catch (e) {
+                if (e.campi) {
+                    this.errore = Object.values(e.campi).join(' ');
+                } else {
+                    this.errore = e.message;
+                }
+
+            } finally {
+                this.occupato = false;
+            }
+        },
+
+        // Conferma effettivamente la creazione del viaggio
+        async confermaCreazione() {
+            this.confermaAperta = false;
+            this.occupato = true;
+            this.errore = '';
+
+            try {
+                this.nuovoViaggio = adattaViaggio(
+                    await creaViaggio(this.datiViaggio)
+                );
+
+                this.viaggioCreato = true;
+                this.datiViaggio = null;
+
+            } catch (e) {
+                if (e.campi) {
+                    this.errore = Object.values(e.campi).join(' ');
+                } else {
+                    this.errore = e.message;
+                }
+
+            } finally {
+                this.occupato = false;
+            }
+        },
     },
 
     template: `
@@ -629,6 +690,7 @@ export default {
                     </button>
 
                     <button
+                        ref="pulsanteSalva"
                         type="submit"
                         class="create-publish-button"
                         :disabled="occupato"
@@ -695,6 +757,73 @@ export default {
                 </div>
 
             </div>
+
+            <!-- POPUP CONFERMA PUBBLICAZIONE -->
+
+            <dialog
+                ref="dialogConferma"
+                class="publish-dialog"
+                aria-labelledby="dialog-titolo"
+                aria-describedby="dialog-descrizione"
+                @cancel.prevent="chiudiConferma"
+            >
+                <div class="publish-dialog-content">
+
+                    <span class="publish-dialog-eyebrow">
+                        ULTIMO CONTROLLO
+                    </span>
+
+                    <h2 id="dialog-titolo">
+                        Pubblicare questo viaggio?
+                    </h2>
+
+                    <p id="dialog-descrizione">
+                        Stai per rendere disponibile il tuo viaggio agli altri studenti.
+                        Controlla che i dati siano corretti prima di procedere.
+                    </p>
+
+                    <div class="publish-dialog-summary">
+                        <strong>
+                            {{ viaggio.destinazione }}
+                        </strong>
+
+                        <span>
+                            {{ viaggio.paese }}
+                        </span>
+
+                        <span>
+                            {{ viaggio.dataPartenza }} – {{ viaggio.dataRitorno }}
+                        </span>
+
+                        <span>
+                            Budget: {{ viaggio.prezzo }} € a persona
+                        </span>
+                    </div>
+
+                    <div class="publish-dialog-actions">
+
+                        <button
+                            ref="pulsanteTorna"
+                            type="button"
+                            class="create-cancel-button"
+                            @click="chiudiConferma"
+                        >
+                            Torna al modulo
+                        </button>
+
+                        <button
+                            type="button"
+                            class="create-publish-button"
+                            :disabled="occupato"
+                            @click="confermaCreazione"
+                        >
+                            {{ occupato ? 'Pubblicazione...' : 'Conferma e pubblica' }}
+                        </button>
+
+                    </div>
+
+                </div>
+            </dialog>
 
         </section>
     `

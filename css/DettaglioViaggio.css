@@ -759,3 +759,135 @@
         padding-top: 30px;
     }
 }
+
+/* POPUP CONFERMA PARTECIPAZIONE */
+
+.join-confirmation-dialog {
+    width: calc(100% - 32px);
+    max-width: 430px;
+    padding: 0;
+    border: none;
+    border-radius: var(--radius-large);
+    background-color: var(--color-white);
+    box-shadow: var(--shadow-light);
+}
+
+.join-confirmation-dialog::backdrop {
+    background-color: rgba(0, 0, 0, 0.5);
+}
+
+.join-dialog-content {
+    padding: 28px 24px 22px;
+}
+
+.join-dialog-content h2 {
+    margin-bottom: 12px;
+    color: var(--color-primary);
+    font-size: 1.375rem;
+}
+
+.join-dialog-content p {
+    margin-bottom: 24px;
+    color: var(--color-gray);
+    font-size: 1rem;
+    line-height: 1.6;
+}
+
+.join-dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 10px;
+}
+
+.join-dialog-actions button {
+    width: auto;
+    min-height: 44px;
+    padding: 10px 16px;
+    border-radius: var(--radius-medium);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.join-dialog-cancel {
+    border: 1px solid var(--color-light-gray);
+    background-color: var(--color-white);
+    color: var(--color-gray);
+}
+
+.join-dialog-confirm {
+    border: none;
+    background-color: var(--color-primary);
+    color: var(--color-white);
+}
+
+.join-dialog-confirm:hover {
+    background-color: var(--color-primary-hover);
+}
+
+.join-dialog-confirm:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+@media (max-width: 380px) {
+    .join-dialog-content {
+        padding: 24px 18px 20px;
+    }
+
+    .join-dialog-actions {
+        gap: 6px;
+    }
+
+    .join-dialog-actions button {
+        padding: 9px 12px;
+        font-size: 0.85rem;
+    }
+}
+
+.join-confirmation-dialog {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    margin: 0;
+}
+
+/* POPUP PER AZIONI IRREVERSIBILI */
+
+.danger-confirmation-dialog {
+    border: 1px solid #e7b5b5;
+}
+
+.danger-confirmation-dialog .join-dialog-content h2 {
+    color: var(--color-error);
+}
+
+.danger-confirmation-dialog::backdrop {
+    background-color: rgba(0, 0, 0, 0.45);
+}
+
+.danger-dialog-confirm {
+    padding: 10px 16px;
+    min-height: 44px;
+
+    border: none;
+    border-radius: var(--radius-medium);
+
+    background-color: var(--color-error);
+    color: var(--color-white);
+
+    font-size: 0.9375rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.danger-dialog-confirm:hover {
+    filter: brightness(0.9);
+}
+
+.danger-dialog-confirm:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}

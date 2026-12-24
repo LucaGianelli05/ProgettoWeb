@@ -11,7 +11,10 @@ export default {
             occupato: false,
             auth: auth,
             mostraAnnulla: false,   // form per annullare il viaggio (solo organizzatore)
-            motivo: ''
+            motivo: '',
+            mostraConfermaPartecipazione: false,
+            mostraConfermaUscita: false,
+            mostraConfermaAnnullamento: false
         };
     },
 
@@ -20,6 +23,37 @@ export default {
         '$route.params.id': {
             immediate: true,
             handler: 'carica'
+        },
+
+        'mostraConfermaPartecipazione'(aperta) {
+            if (aperta) {
+                this.$nextTick(() => {
+                    this.$refs.dialogConfermaPartecipazione?.showModal();
+                    this.$refs.pulsanteAnnullaPartecipazione?.focus();
+                });
+            } else if (this.$refs.dialogConfermaPartecipazione?.open) {
+                this.$refs.dialogConfermaPartecipazione.close();
+            }
+        },
+
+        'mostraConfermaUscita'(aperta) {
+            if (aperta) {
+                this.$nextTick(() => {
+                    this.$refs.dialogConfermaUscita?.showModal();
+                });
+            } else if (this.$refs.dialogConfermaUscita?.open) {
+                this.$refs.dialogConfermaUscita.close();
+            }
+        },
+
+        'mostraConfermaAnnullamento'(aperta) {
+            if (aperta) {
+                this.$nextTick(() => {
+                    this.$refs.dialogConfermaAnnullamento?.showModal();
+                });
+            } else if (this.$refs.dialogConfermaAnnullamento?.open) {
+                this.$refs.dialogConfermaAnnullamento.close();
+            }
         }
     },
 
@@ -64,15 +98,30 @@ export default {
             }
         },
 
-        // Iscrizione al viaggio (chi non ha fatto il login va prima alla pagina di accesso)
-        async partecipa() {
+        // Apre la conferma prima di iscriversi al viaggio
+        partecipa() {
             if (!this.auth.utente) {
-                this.$router.push({ name: 'login', query: { redirect: this.$route.fullPath } });
+                this.$router.push({
+                    name: 'login',
+                    query: { redirect: this.$route.fullPath }
+                });
                 return;
             }
 
+            this.mostraConfermaPartecipazione = true;
+        },
+
+        // Chiude il popup senza effettuare l'iscrizione
+        chiudiConfermaPartecipazione() {
+            this.mostraConfermaPartecipazione = false;
+        },
+
+        // Esegue l'iscrizione solo dopo la conferma
+        async confermaPartecipazione() {
+            this.mostraConfermaPartecipazione = false;
             this.occupato = true;
             this.erroreAzione = '';
+
             try {
                 await iscrivitiViaggio(this.viaggio.id);
                 this.viaggio = await caricaViaggio(this.viaggio.id);
@@ -83,16 +132,17 @@ export default {
             }
         },
 
-        // Lascia il viaggio oppure ritira la richiesta
-        async esci() {
-            let messaggio = 'Vuoi davvero lasciare questo viaggio?';
-            if (this.viaggio.miaIscrizione === 'in_attesa') {
-                messaggio = 'Vuoi ritirare la richiesta di partecipazione?';
-            }
-            if (!confirm(messaggio)) return;
+        // Apre il popup prima di lasciare il viaggio
+        esci() {
+            this.mostraConfermaUscita = true;
+        },
 
+        // Lascia effettivamente il viaggio dopo la conferma
+        async confermaUscita() {
+            this.mostraConfermaUscita = false;
             this.occupato = true;
             this.erroreAzione = '';
+
             try {
                 await esciViaggio(this.viaggio.id);
                 this.viaggio = await caricaViaggio(this.viaggio.id);
@@ -117,16 +167,23 @@ export default {
             }
         },
 
-        // L'organizzatore annulla il viaggio: gli iscritti ricevono una notifica.
-        // Non si puo' modificare un viaggio: si annulla e se ne crea uno nuovo.
-        async annulla() {
+        // Apre il popup finale dopo aver inserito il motivo
+        apriConfermaAnnullamento() {
             if (!this.motivo.trim()) {
                 this.erroreAzione = "Scrivi il motivo dell'annullamento.";
                 return;
             }
 
+            this.erroreAzione = '';
+            this.mostraConfermaAnnullamento = true;
+        },
+
+        // Annulla effettivamente il viaggio dopo la conferma
+        async annulla() {
+            this.mostraConfermaAnnullamento = false;
             this.occupato = true;
             this.erroreAzione = '';
+
             try {
                 await annullaViaggio(this.viaggio.id, this.motivo.trim());
                 this.mostraAnnulla = false;
@@ -430,7 +487,7 @@ export default {
                                     <button type="button" class="request-reject" :disabled="occupato" @click="mostraAnnulla = false">
                                         Indietro
                                     </button>
-                                    <button type="button" class="request-accept cancel-trip-confirm" :disabled="occupato" @click="annulla">
+                                    <button type="button" class="request-accept cancel-trip-confirm" :disabled="occupato" @click="apriConfermaAnnullamento">
                                         Conferma annullamento
                                     </button>
                                 </div>
@@ -508,6 +565,132 @@ export default {
                         </p>
 
                     </div>
+
+                    <!-- POPUP CONFERMA PARTECIPAZIONE -->
+                    <dialog
+                        ref="dialogConfermaPartecipazione"
+                        class="join-confirmation-dialog"
+                        aria-labelledby="join-dialog-title"
+                        @cancel.prevent="chiudiConfermaPartecipazione">
+
+                        <div class="join-dialog-content">
+
+                            <h2 id="join-dialog-title">
+                                Confermi la partecipazione?
+                            </h2>
+
+                            <p v-if="viaggio.tipoIscrizione === 'libera'">
+                                Vuoi davvero partecipare a questo viaggio?
+                                Il tuo posto verrà confermato subito.
+                            </p>
+
+                            <p v-else>
+                                Vuoi inviare la richiesta di partecipazione?
+                                L'organizzatore dovrà approvarla.
+                            </p>
+
+                            <div class="join-dialog-actions">
+
+                                <button
+                                    ref="pulsanteAnnullaPartecipazione"
+                                    type="button"
+                                    class="join-dialog-cancel"
+                                    @click="chiudiConfermaPartecipazione">
+                                    Annulla
+                                </button>
+
+                                <button
+                                    type="button"
+                                    class="join-dialog-confirm"
+                                    :disabled="occupato"
+                                    @click="confermaPartecipazione">
+                                    Conferma
+                                </button>
+
+                            </div>
+
+                        </div>
+                    </dialog>
+
+                    <!-- POPUP CONFERMA USCITA DAL VIAGGIO -->
+                    <dialog
+                        ref="dialogConfermaUscita"
+                        class="join-confirmation-dialog danger-confirmation-dialog"
+                        aria-labelledby="leave-dialog-title"
+                        @cancel.prevent="mostraConfermaUscita = false">
+
+                        <div class="join-dialog-content">
+
+                            <h2 id="leave-dialog-title">
+                                Vuoi abbandonare il viaggio?
+                            </h2>
+
+                            <p>
+                                Sei sicuro di voler abbandonare questo viaggio?
+                            </p>
+
+                            <div class="join-dialog-actions">
+
+                                <button
+                                    type="button"
+                                    class="join-dialog-cancel"
+                                    @click="mostraConfermaUscita = false">
+                                    Torna indietro
+                                </button>
+
+                                <button
+                                    type="button"
+                                    class="danger-dialog-confirm"
+                                    :disabled="occupato"
+                                    @click="confermaUscita">
+                                    Sì, abbandona
+                                </button>
+
+                            </div>
+
+                        </div>
+                    </dialog>
+
+
+                    <!-- POPUP CONFERMA ANNULLAMENTO VIAGGIO -->
+                    <dialog
+                        ref="dialogConfermaAnnullamento"
+                        class="join-confirmation-dialog danger-confirmation-dialog"
+                        aria-labelledby="cancel-dialog-title"
+                        @cancel.prevent="mostraConfermaAnnullamento = false">
+
+                        <div class="join-dialog-content">
+
+                            <h2 id="cancel-dialog-title">
+                                Annullare il viaggio?
+                            </h2>
+
+                            <p>
+                                Sei sicuro di voler annullare il viaggio?
+                                Tutti i partecipanti riceveranno una notifica.
+                            </p>
+
+                            <div class="join-dialog-actions">
+
+                                <button
+                                    type="button"
+                                    class="join-dialog-cancel"
+                                    @click="mostraConfermaAnnullamento = false">
+                                    Torna indietro
+                                </button>
+
+                                <button
+                                    type="button"
+                                    class="danger-dialog-confirm"
+                                    :disabled="occupato"
+                                    @click="annulla">
+                                    Sì, annulla il viaggio
+                                </button>
+
+                            </div>
+
+                        </div>
+                    </dialog>
 
                 </div>
 

@@ -572,3 +572,120 @@
     opacity: 0.6;
     cursor: not-allowed;
 }
+
+/* =========================================
+   POPUP CONFERMA PUBBLICAZIONE
+   ========================================= */
+
+.publish-dialog {
+    width: calc(100% - 32px);
+    max-width: 480px;
+    max-height: calc(100% - 40px);
+    margin: auto;
+    padding: 0;
+
+    border: 1px solid var(--color-light-gray);
+    border-radius: var(--radius-large);
+
+    background-color: var(--color-white);
+    color: var(--color-dark);
+
+    box-shadow: var(--shadow-light);
+}
+
+.publish-dialog::backdrop {
+    background-color: rgba(0, 0, 0, 0.55);
+}
+
+.publish-dialog-content {
+    padding: 28px 22px;
+}
+
+.publish-dialog-eyebrow {
+    display: block;
+    margin-bottom: 12px;
+
+    color: var(--color-accent-text);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+}
+
+.publish-dialog h2 {
+    margin-bottom: 12px;
+    color: var(--color-primary);
+    font-size: 24px;
+}
+
+.publish-dialog-content > p {
+    margin-bottom: 20px;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+}
+
+.publish-dialog-summary {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    margin-bottom: 24px;
+    padding: 16px;
+
+    border-radius: var(--radius-medium);
+    background-color: var(--color-surface-soft);
+}
+
+.publish-dialog-summary strong {
+    color: var(--color-primary);
+    font-size: 1.125rem;
+}
+
+.publish-dialog-summary span {
+    font-size: 0.9375rem;
+    color: var(--color-dark);
+}
+
+/* Pulsanti piccoli e affiancati */
+
+.publish-dialog-actions {
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 10px;
+}
+
+.publish-dialog-actions button {
+    width: auto;
+    padding: 10px 14px;
+    font-size: 0.875rem;
+    white-space: nowrap;
+}
+
+/* Focus visibile da tastiera */
+
+.publish-dialog button:focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 3px;
+}
+
+/* Adattamento per schermi molto piccoli */
+
+@media (max-width: 380px) {
+    .publish-dialog-actions {
+        gap: 6px;
+    }
+
+    .publish-dialog-actions button {
+        padding: 9px 10px;
+        font-size: 0.8rem;
+    }
+}
+
+/* Tablet e desktop */
+
+@media (min-width: 600px) {
+    .publish-dialog-content {
+        padding: 34px;
+    }
+}
