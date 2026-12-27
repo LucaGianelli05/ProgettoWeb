@@ -505,7 +505,10 @@ export default {
                         questo viaggio.
                     </p>
 
+                    <label for="admin-motivo" class="testo-nascosto">Motivo dell'annullamento</label>
                     <textarea
+                        id="admin-motivo"
+                        autocomplete="off"
                         v-model="motivoAnnullamento"
                         class="admin-danger-textarea"
                         placeholder="Scrivi il motivo dell'annullamento..."
