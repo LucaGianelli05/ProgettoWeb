@@ -265,27 +265,27 @@ export default {
 
                         <ul class="trip-facts" role="list">
                             <li>
-                                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7V12L15 14"/></svg>
+                                <svg role="presentation" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7V12L15 14"/></svg>
                                 <span>Durata</span>
                                 <strong>{{ viaggio.durata }}</strong>
                             </li>
                             <li>
-                                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12L21 4L14 21L11 13Z"/></svg>
+                                <svg role="presentation" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12L21 4L14 21L11 13Z"/></svg>
                                 <span>Mezzo</span>
                                 <strong>{{ viaggio.mezzo }}</strong>
                             </li>
                             <li>
-                                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11L12 4L21 11M5 10V20H19V10"/></svg>
+                                <svg role="presentation" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11L12 4L21 11M5 10V20H19V10"/></svg>
                                 <span>Alloggio</span>
                                 <strong>{{ viaggio.alloggio }}</strong>
                             </li>
                             <li>
-                                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20C3 16 6 14 9 14S15 16 15 20M16 5A3 3 0 0 1 16 11M18 14C20 15 21 17 21 20"/></svg>
+                                <svg role="presentation" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20C3 16 6 14 9 14S15 16 15 20M16 5A3 3 0 0 1 16 11M18 14C20 15 21 17 21 20"/></svg>
                                 <span>Minimo partecipanti</span>
                                 <strong>{{ viaggio.minPartecipanti }}</strong>
                             </li>
                             <li>
-                                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3V7M16 3V7M3 10H21"/></svg>
+                                <svg role="presentation" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3V7M16 3V7M3 10H21"/></svg>
                                 <span>Iscrizioni entro il</span>
                                 <strong>{{ formattaData(viaggio.scadenzaIscrizioni) }}</strong>
                             </li>
