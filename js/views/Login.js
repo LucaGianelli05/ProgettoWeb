@@ -143,10 +143,11 @@ export default {
 
                 <form @submit.prevent="inviaForm" novalidate>
                     <template v-if="!isLogin">
-                        <div class="form-group">
+                        <div class="form-group" style="display:flex; flex-direction:column; width:100%; max-width:100%">
                             <label for="nome">Nome</label>
                             <input
                                 id="nome"
+                            style="width:100%; max-width:100%; box-sizing:border-box"
                                 type="text"
                                 v-model="nome"
                                 placeholder="Inserisci il tuo nome"
@@ -157,10 +158,11 @@ export default {
                             <p id="nome-errore" class="errore" role="alert" v-if="errori.nome">{{ errori.nome }}</p>
                         </div>
 
-                        <div class="form-group">
+                        <div class="form-group" style="display:flex; flex-direction:column; width:100%; max-width:100%">
                             <label for="cognome">Cognome</label>
                             <input
                                 id="cognome"
+                            style="width:100%; max-width:100%; box-sizing:border-box"
                                 type="text"
                                 v-model="cognome"
                                 placeholder="Inserisci il tuo cognome"
@@ -172,10 +174,11 @@ export default {
                         </div>
                     </template>
 
-                    <div class="form-group">
+                    <div class="form-group" style="display:flex; flex-direction:column; width:100%; max-width:100%">
                         <label for="email">Email universitaria</label>
                         <input
                             id="email"
+                            style="width:100%; max-width:100%; box-sizing:border-box"
                             type="email"
                             v-model="email"
                             placeholder="nome.cognome@studio.unibo.it"
@@ -187,11 +190,12 @@ export default {
                         <p id="email-errore" class="errore" role="alert" v-if="errori.email">{{ errori.email }}</p>
                     </div>
 
-                    <div class="form-group">
+                    <div class="form-group" style="display:flex; flex-direction:column; width:100%; max-width:100%">
                         <label for="password">Password</label>
-                        <div class="password-container">
+                        <div class="password-container" style="width:100%; max-width:100%">
                             <input
                                 id="password"
+                                style="width:100%; max-width:100%; box-sizing:border-box"
                                 :type="mostraPassword ? 'text' : 'password'"
                                 v-model="password"
                                 :placeholder="isLogin ? 'Inserisci la tua password' : 'Crea una password'"
@@ -230,8 +234,12 @@ export default {
                         <p id="regole-errore" class="errore" role="alert" v-if="errori.regole">{{ errori.regole }}</p>
                     </div>
 
-                    <p class="successo form-group" role="status" v-if="successo">{{ successo }}</p>
-                    <p class="errore form-group" role="alert" v-if="errori.generale">{{ errori.generale }}</p>
+                    <div role="status" style="display:flex; flex-direction:column; width:100%; max-width:100%">
+                        <p class="successo form-group" v-if="successo">{{ successo }}</p>
+                    </div>
+                    <div role="alert" style="display:flex; flex-direction:column; width:100%; max-width:100%">
+                        <p class="errore form-group" v-if="errori.generale">{{ errori.generale }}</p>
+                    </div>
 
                     <button type="submit" class="auth-submit" :disabled="occupato">
                         {{ isLogin ? 'Accedi' : 'Registrati' }}
