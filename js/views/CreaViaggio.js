@@ -282,7 +282,7 @@ export default {
 
                 <!-- COLONNA PRINCIPALE -->
 
-                <div class="create-trip-main">
+                <section class="create-trip-main">
 
                     <!-- SEZIONE 1: INFORMAZIONI GENERALI -->
 
@@ -618,11 +618,11 @@ export default {
 
                     </div>
 
-                </div>
+                </section>
 
                 <!-- COLONNA LATERALE: RIEPILOGO -->
 
-                <div class="create-trip-sidebar">
+                <aside class="create-trip-sidebar">
 
                     <div class="create-trip-summary">
 
@@ -663,7 +663,7 @@ export default {
 
                     </div>
 
-                </div>
+                </aside>
 
                 <!-- MESSAGGIO DI ERRORE -->
 
@@ -679,7 +679,7 @@ export default {
 
                 <!-- PULSANTI -->
 
-                <div class="create-form-actions">
+                <footer class="create-form-actions">
 
                     <button
                         type="button"
@@ -699,7 +699,7 @@ export default {
                         <span aria-hidden="true">→</span>
                     </button>
 
-                </div>
+                </footer>
 
             </form>
 
