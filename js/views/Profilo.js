@@ -199,7 +199,7 @@ export default {
 
                         <template v-if="!modalitaModifica">
 
-                            <h2>{{ nomeCompleto }}</h2>
+                            <h2>{{ caricamento ? 'Caricamento...' : nomeCompleto }}</h2>
 
                             <p class="profile-course">
                                 {{ profilo.corso }}

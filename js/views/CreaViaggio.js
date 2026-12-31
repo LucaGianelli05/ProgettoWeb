@@ -186,37 +186,11 @@ export default {
 
         // Chiude il popup e torna al modulo
         chiudiConferma() {
-        this.confermaAperta = false;
-
-        this.$nextTick(() => {
-            this.$refs.pulsanteSalva?.focus();
-        });
-    },
-
-        // Conferma effettivamente la creazione del viaggio
-        async confermaCreazione() {
             this.confermaAperta = false;
-            this.occupato = true;
-            this.errore = '';
 
-            try {
-                this.nuovoViaggio = adattaViaggio(
-                    await creaViaggio(this.datiViaggio)
-                );
-
-                this.viaggioCreato = true;
-                this.datiViaggio = null;
-
-            } catch (e) {
-                if (e.campi) {
-                    this.errore = Object.values(e.campi).join(' ');
-                } else {
-                    this.errore = e.message;
-                }
-
-            } finally {
-                this.occupato = false;
-            }
+            this.$nextTick(() => {
+                this.$refs.pulsanteSalva?.focus();
+            });
         },
 
         // Conferma effettivamente la creazione del viaggio
@@ -243,7 +217,7 @@ export default {
             } finally {
                 this.occupato = false;
             }
-        },
+        }
     },
 
     template: `
@@ -622,7 +596,7 @@ export default {
 
                 <!-- COLONNA LATERALE: RIEPILOGO -->
 
-                <aside class="create-trip-sidebar">
+                <div class="create-trip-sidebar">
 
                     <div class="create-trip-summary">
 
@@ -663,7 +637,7 @@ export default {
 
                     </div>
 
-                </aside>
+                </div>
 
                 <!-- MESSAGGIO DI ERRORE -->
 

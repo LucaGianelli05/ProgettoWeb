@@ -93,7 +93,7 @@
     margin-bottom: 9px;
 
     color: var(--color-primary);
-    font-size: 27px;
+    font-size: 1.6875rem;
     font-weight: 700;
     letter-spacing: -0.8px;
 }
@@ -121,7 +121,7 @@
 .trip-organizer-section h2 {
     margin-bottom: 12px;
 
-    font-size: 18px;
+    font-size: 1.125rem;
     color: var(--color-black);
 }
 
@@ -168,8 +168,8 @@
 }
 
 .organizer-avatar {
-    width: 43px;
-    height: 43px;
+    width: 2.6875rem;
+    height: 2.6875rem;
 
     display: flex;
     align-items: center;
@@ -237,7 +237,7 @@
 .booking-price strong {
     color: var(--color-black);
     font-family: var(--font-heading);
-    font-size: 21px;
+    font-size: 1.3125rem;
     font-weight: 700;
 }
 
@@ -454,7 +454,7 @@
 
 .trip-not-found h1 {
     margin-bottom: 10px;
-    font-size: 23px;
+    font-size: 1.4375rem;
 }
 
 .trip-not-found p {
@@ -493,7 +493,7 @@
     }
 
     .trip-detail-heading h1 {
-        font-size: 32px;
+        font-size: 2rem;
     }
 
 }
@@ -540,7 +540,7 @@
     }
 
     .trip-detail-heading h1 {
-        font-size: 36px;
+        font-size: 2.25rem;
     }
 
     .trip-description-section,
@@ -586,7 +586,7 @@
     }
 
     .booking-price strong {
-        font-size: 30px;
+        font-size: 1.875rem;
     }
 
     .booking-price span {
@@ -652,7 +652,7 @@
     position: relative;
     width: 100%;
     padding: 90px 20px 22px;
-    background: linear-gradient(transparent, rgba(0, 0, 0, 0.65) 80px, rgba(0, 0, 0, 0.82));
+    background-image: linear-gradient(transparent, rgba(0, 0, 0, 0.65) 80px, rgba(0, 0, 0, 0.82));
 }
 
 .trip-hero .trip-detail-heading h1,
@@ -733,8 +733,8 @@
     flex-shrink: 0;
     align-items: center;
     justify-content: center;
-    width: 36px;
-    height: 36px;
+    width: 2.25rem;
+    height: 2.25rem;
     border-radius: 50%;
     background-color: var(--color-primary-light);
     color: var(--color-primary);
@@ -795,6 +795,7 @@
 
 .join-dialog-actions {
     display: flex;
+    flex-wrap: wrap;
     justify-content: flex-end;
     align-items: center;
     gap: 10px;

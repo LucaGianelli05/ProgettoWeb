@@ -28,8 +28,8 @@
 }
 
 .auth-logo-icon {
-    width: 30px;
-    height: 30px;
+    width: 1.875rem;
+    height: 1.875rem;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -45,7 +45,7 @@
 
 .auth-logo-text {
     font-family: var(--font-heading);
-    font-size: 17px;
+    font-size: 1.0625rem;
     font-weight: 800;
     letter-spacing: -0.8px;
 }
@@ -92,7 +92,7 @@
 .auth-heading h1 {
     margin-bottom: 12px;
     color: var(--color-primary);
-    font-size: 29px;
+    font-size: 1.8125rem;
     font-weight: 800;
     line-height: 1.15;
     letter-spacing: -1.1px;
@@ -101,7 +101,7 @@
 .auth-heading p {
     max-width: 410px;
     color: var(--color-gray);
-    font-size: 13px;
+    font-size: 0.8125rem;
     line-height: 1.65;
 }
 
@@ -125,7 +125,7 @@
     border-radius: 10px;
     background-color: transparent;
     color: var(--color-gray);
-    font-size: 13px;
+    font-size: 0.8125rem;
     font-weight: 600;
     transition: var(--transition);
 }
@@ -154,7 +154,7 @@
 
 .form-group label {
     color: var(--color-dark);
-    font-size: 13px;
+    font-size: 0.8125rem;
     font-weight: 600;
 }
 
@@ -168,7 +168,7 @@
     border-radius: 10px;
     background-color: var(--color-white);
     color: var(--color-black);
-    font-size: 13px;
+    font-size: 0.8125rem;
     transition: var(--transition);
 }
 
@@ -201,7 +201,7 @@
     align-items: center;
     gap: 8px;
     color: var(--color-dark);
-    font-size: 13px;
+    font-size: 0.8125rem;
     font-weight: 500;
     cursor: pointer;
 }
@@ -219,13 +219,13 @@
 
 .errore {
     color: var(--color-error);
-    font-size: 12px;
+    font-size: 0.75rem;
     font-weight: 500;
 }
 
 .successo {
     color: var(--color-success);
-    font-size: 12px;
+    font-size: 0.75rem;
     font-weight: 500;
 }
 
@@ -277,7 +277,7 @@
     border-radius: 10px;
     background-color: var(--color-primary);
     color: var(--color-white);
-    font-size: 13px;
+    font-size: 0.8125rem;
     font-weight: 700;
     transition: var(--transition);
 }
@@ -304,12 +304,12 @@
     }
 
     .auth-logo-icon {
-        width: 34px;
-        height: 34px;
+        width: 2.125rem;
+        height: 2.125rem;
     }
 
     .auth-logo-text {
-        font-size: 19px;
+        font-size: 1.1875rem;
     }
 
     .auth-container {
@@ -321,12 +321,12 @@
     }
 
     .auth-heading h1 {
-        font-size: 38px;
+        font-size: 2.375rem;
         letter-spacing: -1.6px;
     }
 
     .auth-heading p {
-        font-size: 14px;
+        font-size: 0.875rem;
     }
 
     .auth-tabs button {

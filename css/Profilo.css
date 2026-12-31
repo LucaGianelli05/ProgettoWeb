@@ -23,7 +23,7 @@
     margin-bottom: 8px;
 
     color: var(--color-black);
-    font-size: 26px;
+    font-size: 1.625rem;
     letter-spacing: -0.8px;
 }
 
@@ -91,7 +91,7 @@
 .profile-avatar span {
     color: var(--color-dark);
     font-family: var(--font-heading);
-    font-size: 23px;
+    font-size: 1.4375rem;
     font-weight: 600;
 }
 
@@ -106,7 +106,7 @@
     margin-bottom: 5px;
 
     color: var(--color-black);
-    font-size: 21px;
+    font-size: 1.3125rem;
     letter-spacing: -0.5px;
 }
 
@@ -381,8 +381,8 @@
 }
 
 .trips-counter {
-    width: 27px;
-    height: 27px;
+    width: 1.6875rem;
+    height: 1.6875rem;
 
     display: flex;
     align-items: center;
@@ -415,8 +415,8 @@
 }
 
 .profile-page .empty-trips-icon {
-    width: 43px;
-    height: 43px;
+    width: 2.6875rem;
+    height: 2.6875rem;
     margin-bottom: 13px;
 
     display: flex;
@@ -427,7 +427,7 @@
     background-color: var(--color-surface-soft);
 
     color: var(--color-dark);
-    font-size: 20px;
+    font-size: 1.25rem;
 }
 
 .profile-page .empty-trips h3 {
@@ -575,7 +575,7 @@
     }
 
     .profile-heading h1 {
-        font-size: 28px;
+        font-size: 1.75rem;
     }
 
     .profile-heading p {
@@ -615,7 +615,7 @@
     }
 
     .profile-card-content h2 {
-        font-size: 21px;
+        font-size: 1.3125rem;
     }
 
 

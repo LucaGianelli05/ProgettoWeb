@@ -24,7 +24,7 @@
     margin-bottom: 12px;
 
     color: var(--color-primary);
-    font-size: 34px;
+    font-size: 2.125rem;
     letter-spacing: -1.3px;
 }
 
@@ -78,8 +78,8 @@
     justify-content: center;
 
     flex-shrink: 0;
-    width: 34px;
-    height: 34px;
+    width: 2.125rem;
+    height: 2.125rem;
 
     border-radius: 50%;
     background-color: var(--color-primary-light);
@@ -231,7 +231,7 @@
     margin-bottom: 5px;
 
     color: var(--color-white);
-    font-size: 22px;
+    font-size: 1.375rem;
 }
 
 .create-trip-summary > p {
@@ -340,7 +340,7 @@
 }
 
 .create-publish-button span {
-    font-size: 18px;
+    font-size: 1.125rem;
 }
 
 .create-another-button {
@@ -373,15 +373,15 @@
     align-items: center;
     justify-content: center;
 
-    width: 58px;
-    height: 58px;
+    width: 3.625rem;
+    height: 3.625rem;
     margin: 0 auto 22px;
 
     border-radius: 50%;
     background-color: var(--color-primary-light);
 
     color: var(--color-primary);
-    font-size: 27px;
+    font-size: 1.6875rem;
     font-weight: 700;
 }
 
@@ -395,7 +395,7 @@
 .trip-created-confirmation h2 {
     margin: 13px 0;
 
-    font-size: 27px;
+    font-size: 1.6875rem;
 }
 
 .trip-created-confirmation > p {
@@ -426,7 +426,7 @@
 
 .created-trip-summary strong {
     color: var(--color-black);
-    font-size: 20px;
+    font-size: 1.25rem;
 }
 
 .created-confirmation-actions {
@@ -447,7 +447,7 @@
     }
 
     .create-trip-heading h1 {
-        font-size: 40px;
+        font-size: 2.5rem;
     }
 
     .create-form-grid {
@@ -490,7 +490,7 @@
     }
 
     .create-trip-heading h1 {
-        font-size: 46px;
+        font-size: 2.875rem;
     }
 
     .create-trip-heading p {
@@ -521,7 +521,7 @@
     }
 
     .create-section-heading h2 {
-        font-size: 18px;
+        font-size: 1.125rem;
     }
 
     .create-form-grid {
@@ -543,7 +543,7 @@
     }
 
     .trip-created-confirmation h2 {
-        font-size: 32px;
+        font-size: 2rem;
     }
 }
 
@@ -614,7 +614,7 @@
 .publish-dialog h2 {
     margin-bottom: 12px;
     color: var(--color-primary);
-    font-size: 24px;
+    font-size: 1.5rem;
 }
 
 .publish-dialog-content > p {
@@ -649,7 +649,7 @@
 
 .publish-dialog-actions {
     display: flex;
-    flex-direction: row;
+    flex-wrap: wrap;
     justify-content: flex-end;
     align-items: center;
     gap: 10px;
@@ -665,7 +665,7 @@
 /* Focus visibile da tastiera */
 
 .publish-dialog button:focus-visible {
-    outline: 3px solid var(--color-accent);
+    outline: 3px solid var(--color-primary);
     outline-offset: 3px;
 }
 

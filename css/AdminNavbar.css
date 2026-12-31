@@ -16,7 +16,7 @@
     align-items: center;
     gap: 10px;
     color: #172b4d;
-    font-size: 25px;
+    font-size: 1.5625rem;
     font-weight: 750;
     letter-spacing: -1px;
     text-decoration: none;
@@ -24,12 +24,12 @@
 
 .admin-logo-symbol {
     color: #5576d9;
-    font-size: 29px;
+    font-size: 1.8125rem;
 }
 
 .admin-area-label {
     color: #5c6778;
-    font-size: 10px;
+    font-size: 0.75rem;
     font-weight: 700;
     letter-spacing: 1.5px;
 }
@@ -45,7 +45,7 @@
     padding: 0 12px;
     margin-bottom: 13px;
     color: #5c6778;
-    font-size: 10px;
+    font-size: 0.75rem;
     font-weight: 700;
     letter-spacing: 1px;
 }
@@ -64,7 +64,7 @@
     padding: 0 13px;
     border-radius: 9px;
     color: #667387;
-    font-size: 14px;
+    font-size: 0.875rem;
     font-weight: 500;
     text-decoration: none;
     transition: background 0.2s ease, color 0.2s ease;
@@ -84,7 +84,7 @@
 .admin-menu-icon {
     width: 22px;
     text-align: center;
-    font-size: 19px;
+    font-size: 1.1875rem;
 }
 
 /* FOOTER */
@@ -102,8 +102,8 @@
 }
 
 .admin-avatar {
-    width: 39px;
-    height: 39px;
+    width: 2.4375rem;
+    height: 2.4375rem;
     flex-shrink: 0;
     display: flex;
     align-items: center;
@@ -111,7 +111,7 @@
     border-radius: 50%;
     background: #e9eefc;
     color: #4567c5;
-    font-size: 13px;
+    font-size: 0.8125rem;
     font-weight: 700;
 }
 
@@ -125,7 +125,7 @@
 .admin-profile-name {
     overflow: hidden;
     color: #263449;
-    font-size: 12px;
+    font-size: 0.75rem;
     font-weight: 650;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -133,7 +133,7 @@
 
 .admin-profile-role {
     color: #5c6778;
-    font-size: 11px;
+    font-size: 0.75rem;
 }
 
 .admin-logout {
@@ -147,7 +147,7 @@
     background-color: var(--color-white);
     color: #5c6778;
     font-family: inherit;
-    font-size: 13px;
+    font-size: 0.8125rem;
     text-align: left;
     cursor: pointer;
     transition: background 0.2s ease, color 0.2s ease;
@@ -159,7 +159,7 @@
 }
 
 .admin-logout-icon {
-    font-size: 18px;
+    font-size: 1.125rem;
 }
 
 /* ========================================
@@ -195,12 +195,12 @@
 @media (max-width: 768px) {
 
     .admin-mobile-header .admin-logo {
-        font-size: 19px;
+        font-size: 1.1875rem;
         letter-spacing: -0.5px;
     }
 
     .admin-mobile-header .admin-logo-symbol {
-        font-size: 23px;
+        font-size: 1.4375rem;
     }
 
     .admin-mobile-badge {
@@ -208,7 +208,7 @@
         border-radius: 6px;
         background: #f0f1f4;
         color: #596273;
-        font-size: 11px;
+        font-size: 0.75rem;
         font-weight: 600;
     }
 
@@ -219,7 +219,7 @@
         border-radius: 8px;
         background: #ffffff;
         color: #4567c5;
-        font-size: 12px;
+        font-size: 0.75rem;
         font-weight: 600;
     }
 

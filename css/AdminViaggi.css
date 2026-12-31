@@ -16,14 +16,14 @@
     display: block;
     margin-bottom: 9px;
     color: #6b5846;
-    font-size: 11px;
+    font-size: 0.75rem;
     font-weight: 700;
     letter-spacing: 1.7px;
 }
 
 .admin-viaggi .admin-page-header h1 {
     margin: 0;
-    font-size: 26px;
+    font-size: 1.625rem;
     font-weight: 650;
     letter-spacing: -0.8px;
 }
@@ -31,7 +31,7 @@
 .admin-viaggi .admin-page-header p {
     margin: 9px 0 0;
     color: #5f5f5f;
-    font-size: 14px;
+    font-size: 0.875rem;
 }
 
 /* ================================
@@ -62,12 +62,12 @@
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    width: 36px;
-    height: 36px;
+    width: 2.25rem;
+    height: 2.25rem;
     border-radius: 17px;
     background: #f4f1ed;
     color: #6b5846;
-    font-size: 21px;
+    font-size: 1.3125rem;
 }
 
 .admin-viaggi .admin-stat-card div:last-child {
@@ -78,12 +78,12 @@
 
 .admin-viaggi .admin-stat-card span {
     color: #5f5f5f;
-    font-size: 11px;
+    font-size: 0.75rem;
 }
 
 .admin-viaggi .admin-stat-card strong {
     color: #252525;
-    font-size: 21px;
+    font-size: 1.3125rem;
     font-weight: 650;
 }
 
@@ -95,7 +95,7 @@
     padding: 13px 16px;
     margin-bottom: 20px;
     border-radius: 9px;
-    font-size: 13px;
+    font-size: 0.8125rem;
 }
 
 .admin-viaggi .admin-alert-error {
@@ -132,14 +132,14 @@
 
 .admin-viaggi .admin-section-heading h2 {
     margin: 0;
-    font-size: 19px;
+    font-size: 1.1875rem;
     font-weight: 650;
 }
 
 .admin-viaggi .admin-section-heading p {
     margin: 6px 0 0;
     color: #5f5f5f;
-    font-size: 12px;
+    font-size: 0.75rem;
 }
 
 /* ================================
@@ -169,7 +169,7 @@
     border-radius: 8px;
     color: #333;
     font-family: inherit;
-    font-size: 12px;
+    font-size: 0.75rem;
     transition: border-color 0.2s;
 }
 
@@ -201,7 +201,7 @@
     border-radius: 8px;
     color: #6b5846;
     font-family: inherit;
-    font-size: 12px;
+    font-size: 0.75rem;
     font-weight: 600;
     cursor: pointer;
     transition: background 0.2s;
@@ -231,7 +231,7 @@
     padding: 14px 13px;
     background: #f8f7f5;
     color: #5f5f5f;
-    font-size: 10px;
+    font-size: 0.75rem;
     font-weight: 700;
     letter-spacing: 0.6px;
     text-transform: uppercase;
@@ -250,7 +250,7 @@
     padding: 17px 13px;
     border-bottom: 1px solid #f0f0f0;
     color: #555;
-    font-size: 12px;
+    font-size: 0.75rem;
     vertical-align: middle;
 }
 
@@ -273,7 +273,7 @@
 
 .admin-viaggi .admin-trip-info strong {
     color: #292929;
-    font-size: 13px;
+    font-size: 0.8125rem;
     font-weight: 650;
 }
 
@@ -283,7 +283,7 @@
 
 .admin-viaggi .admin-trip-info small {
     color: #6b5846;
-    font-size: 10px;
+    font-size: 0.75rem;
 }
 
 /* Date */
@@ -304,7 +304,7 @@
     align-items: center;
     padding: 6px 10px;
     border-radius: 20px;
-    font-size: 10px;
+    font-size: 0.75rem;
     font-weight: 650;
     white-space: nowrap;
 }
@@ -338,7 +338,7 @@
     border-radius: 6px;
     color: #6b5846;
     font-family: inherit;
-    font-size: 10px;
+    font-size: 0.75rem;
     font-weight: 600;
     cursor: pointer;
     transition: background 0.2s;
@@ -360,7 +360,7 @@
 
 .admin-viaggi .admin-no-actions {
     color: #5f5f5f;
-    font-size: 11px;
+    font-size: 0.75rem;
 }
 
 /* ================================
@@ -372,18 +372,18 @@
     padding: 45px 20px;
     color: #5f5f5f;
     text-align: center;
-    font-size: 13px;
+    font-size: 0.8125rem;
 }
 
 .admin-viaggi .admin-empty h3 {
     margin: 0 0 8px;
     color: #333;
-    font-size: 16px;
+    font-size: 1rem;
 }
 
 .admin-viaggi .admin-empty p {
     margin: 0;
-    font-size: 12px;
+    font-size: 0.75rem;
 }
 
 /* =========================================
@@ -397,7 +397,7 @@
     }
 
     .admin-viaggi .admin-page-header h1 {
-        font-size: 29px;
+        font-size: 1.8125rem;
     }
 
     .admin-viaggi .admin-stats-grid {
@@ -411,13 +411,13 @@
     }
 
     .admin-viaggi .admin-stat-icon {
-        width: 40px;
-        height: 40px;
-        font-size: 19px;
+        width: 2.5rem;
+        height: 2.5rem;
+        font-size: 1.1875rem;
     }
 
     .admin-viaggi .admin-stat-card strong {
-        font-size: 23px;
+        font-size: 1.4375rem;
     }
 
     .admin-viaggi .admin-content-section {
@@ -458,7 +458,7 @@
     }
 
     .admin-viaggi .admin-page-header h1 {
-        font-size: 32px;
+        font-size: 2rem;
     }
 
     .admin-viaggi .admin-stats-grid {
@@ -473,17 +473,17 @@
     }
 
     .admin-viaggi .admin-stat-icon {
-        width: 43px;
-        height: 43px;
-        font-size: 21px;
+        width: 2.6875rem;
+        height: 2.6875rem;
+        font-size: 1.3125rem;
     }
 
     .admin-viaggi .admin-stat-card strong {
-        font-size: 25px;
+        font-size: 1.5625rem;
     }
 
     .admin-viaggi .admin-stat-card span {
-        font-size: 12px;
+        font-size: 0.75rem;
     }
 
     .admin-viaggi .admin-content-section {
@@ -542,27 +542,27 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 43px;
-    height: 43px;
+    width: 2.6875rem;
+    height: 2.6875rem;
     margin: 0 auto 17px;
     border-radius: 50%;
     background: #fff0ef;
     color: #a33b35;
-    font-size: 23px;
+    font-size: 1.4375rem;
     font-weight: 700;
 }
 
 .admin-danger-dialog-content h2 {
     margin: 0 0 10px;
     color: #a33b35;
-    font-size: 19px;
+    font-size: 1.1875rem;
     font-weight: 650;
 }
 
 .admin-danger-dialog-content p {
     margin: 0;
     color: #5f5f5f;
-    font-size: 14px;
+    font-size: 0.875rem;
     line-height: 1.5;
 }
 
@@ -579,7 +579,7 @@
     padding: 10px 16px;
     border-radius: 8px;
     font-family: inherit;
-    font-size: 13px;
+    font-size: 0.8125rem;
     font-weight: 600;
     cursor: pointer;
 }
@@ -627,13 +627,12 @@
     background: #fff;
     color: #252525;
     font-family: inherit;
-    font-size: 13px;
+    font-size: 0.8125rem;
     line-height: 1.5;
     box-sizing: border-box;
 }
 
 .admin-danger-textarea:focus {
-    outline: none;
     border-color: #a33b35;
     box-shadow: 0 0 0 3px rgba(163, 59, 53, 0.08);
 }

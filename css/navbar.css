@@ -23,7 +23,7 @@
     align-items: center;
     gap: 7px;
     font-family: var(--font-heading);
-    font-size: 19px;
+    font-size: 1.1875rem;
     font-weight: 800;
     letter-spacing: -0.8px;
     color: var(--color-primary);
@@ -33,7 +33,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 25px;
+    font-size: 1.5625rem;
 }
 
 /* COLLEGAMENTI DESKTOP (nascosti su mobile) */
@@ -80,8 +80,8 @@
 
 .notifiche-button {
     position: relative;
-    width: 44px;
-    height: 44px;
+    width: 2.75rem;
+    height: 2.75rem;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -151,7 +151,7 @@
     padding: 9px 10px;
     border-radius: 6px;
     font-size: 0.9375rem;
-    line-height: 1.4;
+    line-height: 1.5;
     color: var(--color-dark);
 }
 
@@ -185,8 +185,8 @@
 }
 
 .profile-link {
-    width: 44px;
-    height: 44px;
+    width: 2.75rem;
+    height: 2.75rem;
     flex-shrink: 0;
     display: flex;
     align-items: center;
@@ -251,7 +251,7 @@
     }
 
     .logo {
-        font-size: 23px;
+        font-size: 1.4375rem;
         gap: 10px;
     }
 

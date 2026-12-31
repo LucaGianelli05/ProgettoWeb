@@ -513,7 +513,7 @@ export default {
                         class="admin-danger-textarea"
                         placeholder="Scrivi il motivo dell'annullamento..."
                         rows="4"
-                        maxlength="500"
+                        maxlength="200"
                     ></textarea>
 
                         <div class="admin-danger-dialog-actions">
