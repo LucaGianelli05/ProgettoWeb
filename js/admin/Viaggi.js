@@ -42,9 +42,9 @@ export default {
         mostraConfermaAnnullamento(aperta) {
             if (aperta) {
                 this.$nextTick(() => {
-                    this.$refs.dialogConfermaAnnullamento?.showModal();
+                    this.$refs.dialogConfermaAnnullamento.showModal();
                 });
-            } else if (this.$refs.dialogConfermaAnnullamento?.open) {
+            } else {
                 this.$refs.dialogConfermaAnnullamento.close();
             }
         },
@@ -52,9 +52,9 @@ export default {
         mostraMotivoAnnullamento(aperta) {
             if (aperta) {
                 this.$nextTick(() => {
-                    this.$refs.dialogMotivoAnnullamento?.showModal();
+                    this.$refs.dialogMotivoAnnullamento.showModal();
                 });
-            } else if (this.$refs.dialogMotivoAnnullamento?.open) {
+            } else {
                 this.$refs.dialogMotivoAnnullamento.close();
             }
         }

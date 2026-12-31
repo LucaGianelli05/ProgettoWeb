@@ -92,16 +92,22 @@ export default {
     async mounted() {
         try {
             const dati = await caricaMieiViaggi();
-            // un viaggio annullato senza altri partecipanti non viene mostrato
-            this.viaggiOrganizzati = dati.organizzo
-                .map(adattaOrganizzato)
-                .filter(v => !v.annullato || v.partecipanti > 0);
 
-            // "Partecipo" contiene tutto: anche i viaggi che organizzo
-            this.viaggiPartecipazione = dati.partecipo
-                .filter(v => v.stato_iscrizione !== 'annullata')
-                .map(adattaPartecipazione)
-                .concat(this.viaggiOrganizzati);
+            for (const v of dati.partecipo) {
+                if (v.stato_iscrizione !== 'annullata') {
+                    this.viaggiPartecipazione.push(adattaPartecipazione(v));
+                }
+            }
+
+            for (const v of dati.organizzo) {
+                const viaggio = adattaOrganizzato(v);
+                // un viaggio annullato senza altri partecipanti non viene mostrato
+                if (!viaggio.annullato || viaggio.partecipanti > 0) {
+                    this.viaggiOrganizzati.push(viaggio);
+                    // "Partecipo" contiene tutto: anche i viaggi che organizzo
+                    this.viaggiPartecipazione.push(viaggio);
+                }
+            }
         } catch (e) {
             this.errore = e.message;
         } finally {
@@ -143,19 +149,29 @@ export default {
 
         // Prima i viaggi ancora da fare, poi quelli conclusi o annullati
         gruppi() {
-            const passato = v => v.concluso || v.annullato;
-            const perData = (a, b) => a.dataInizio.localeCompare(b.dataInizio);
+            const inProgramma = [];
+            const passati = [];
 
-            return [
-                {
-                    titolo: 'In programma',
-                    viaggi: this.viaggiVisualizzati.filter(v => !passato(v)).sort(perData)
-                },
-                {
-                    titolo: 'Conclusi e annullati',
-                    viaggi: this.viaggiVisualizzati.filter(passato).sort((a, b) => perData(b, a))
+            for (const viaggio of this.viaggiVisualizzati) {
+                if (viaggio.concluso || viaggio.annullato) {
+                    passati.push(viaggio);
+                } else {
+                    inProgramma.push(viaggio);
                 }
-            ].filter(g => g.viaggi.length > 0);
+            }
+
+            // in programma: dal piu' vicino; passati: dal piu' recente
+            inProgramma.sort((a, b) => a.dataInizio.localeCompare(b.dataInizio));
+            passati.sort((a, b) => b.dataInizio.localeCompare(a.dataInizio));
+
+            const gruppi = [];
+            if (inProgramma.length > 0) {
+                gruppi.push({ titolo: 'In programma', viaggi: inProgramma });
+            }
+            if (passati.length > 0) {
+                gruppi.push({ titolo: 'Conclusi e annullati', viaggi: passati });
+            }
+            return gruppi;
         },
 
         titoloSezione() {

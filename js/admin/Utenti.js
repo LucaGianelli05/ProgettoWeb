@@ -29,9 +29,9 @@ export default {
         mostraConfermaBlocco(aperta) {
             if (aperta) {
                 this.$nextTick(() => {
-                    this.$refs.dialogConfermaBlocco?.showModal();
+                    this.$refs.dialogConfermaBlocco.showModal();
                 });
-            } else if (this.$refs.dialogConfermaBlocco?.open) {
+            } else {
                 this.$refs.dialogConfermaBlocco.close();
             }
         }

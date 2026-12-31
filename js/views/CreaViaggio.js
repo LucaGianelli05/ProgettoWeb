@@ -53,7 +53,7 @@ export default {
     // porta il focus sul messaggio, così lo vede (e lo sente) chiunque
     watch: {
         errore(testo) {
-            if (testo) this.$nextTick(() => this.$refs.messaggioErrore?.focus());
+            if (testo) this.$nextTick(() => this.$refs.messaggioErrore.focus());
         },
         viaggioCreato(creato) {
             if (creato) this.$nextTick(() => this.$refs.titoloConferma.focus());
@@ -61,10 +61,10 @@ export default {
         confermaAperta(aperta) {
             if (aperta) {
                 this.$nextTick(() => {
-                    this.$refs.dialogConferma?.showModal();
-                    this.$refs.pulsanteTorna?.focus();
+                    this.$refs.dialogConferma.showModal();
+                    this.$refs.pulsanteTorna.focus();
                 });
-            } else if (this.$refs.dialogConferma?.open) {
+            } else {
                 this.$refs.dialogConferma.close();
             }
         }
@@ -189,7 +189,7 @@ export default {
             this.confermaAperta = false;
 
             this.$nextTick(() => {
-                this.$refs.pulsanteSalva?.focus();
+                this.$refs.pulsanteSalva.focus();
             });
         },
 

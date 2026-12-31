@@ -23,7 +23,7 @@
     background-color: var(--color-background);
 
     color: var(--color-dark);
-    font-size: 1.0625rem;
+    font-size: 1.05rem;
     font-weight: 600;
     min-height: 44px;
 }
@@ -85,7 +85,7 @@
     background-color: var(--color-primary-light);
 
     color: var(--color-primary);
-    font-size: 0.9375rem;
+    font-size: 0.95rem;
     font-weight: 600;
 }
 
@@ -93,13 +93,13 @@
     margin-bottom: 9px;
 
     color: var(--color-primary);
-    font-size: 1.6875rem;
+    font-size: 1.7rem;
     font-weight: 700;
     letter-spacing: -0.8px;
 }
 
 .trip-detail-heading p {
-    font-size: 1.0625rem;
+    font-size: 1.05rem;
     color: var(--color-gray);
 }
 
@@ -126,7 +126,7 @@
 }
 
 .trip-description-section p {
-    font-size: 1.0625rem;
+    font-size: 1.05rem;
     line-height: 1.8;
 }
 
@@ -147,7 +147,7 @@
     padding-left: 4px;
 
     color: var(--color-gray);
-    font-size: 1.0625rem;
+    font-size: 1.05rem;
     line-height: 1.6;
 }
 
@@ -168,8 +168,8 @@
 }
 
 .organizer-avatar {
-    width: 2.6875rem;
-    height: 2.6875rem;
+    width: 2.7rem;
+    height: 2.7rem;
 
     display: flex;
     align-items: center;
@@ -179,7 +179,7 @@
     background-color: var(--color-primary-light);
 
     color: var(--color-primary);
-    font-size: 1.1875rem;
+    font-size: 1.2rem;
     font-weight: 700;
     flex-shrink: 0;
 }
@@ -188,12 +188,12 @@
     display: block;
 
     color: var(--color-black);
-    font-size: 1.0625rem;
+    font-size: 1.05rem;
 }
 
 .organizer-info p {
     margin-top: 2px;
-    font-size: 0.9375rem;
+    font-size: 0.95rem;
 }
 
 
@@ -237,7 +237,7 @@
 .booking-price strong {
     color: var(--color-black);
     font-family: var(--font-heading);
-    font-size: 1.3125rem;
+    font-size: 1.3rem;
     font-weight: 700;
 }
 
@@ -267,7 +267,7 @@
     background-color: var(--color-primary);
     color: var(--color-white);
 
-    font-size: 1.0625rem;
+    font-size: 1.05rem;
     font-weight: 600;
 }
 
@@ -373,7 +373,7 @@
 
 .trip-min-note {
     margin-top: 6px;
-    font-size: 0.9375rem;
+    font-size: 0.95rem;
 }
 
 /* messaggio di errore sotto i pulsanti */
@@ -399,7 +399,7 @@
     padding: 8px 14px;
 
     border-radius: var(--radius-medium);
-    font-size: 0.9375rem;
+    font-size: 0.95rem;
     font-weight: 600;
     border: 1px solid var(--color-border-field);
     min-height: 44px;
@@ -432,7 +432,7 @@
     grid-column: 1 / -1;
 
     text-align: center;
-    font-size: 0.8125rem;
+    font-size: 0.8rem;
 }
 
 
@@ -454,12 +454,12 @@
 
 .trip-not-found h1 {
     margin-bottom: 10px;
-    font-size: 1.4375rem;
+    font-size: 1.4rem;
 }
 
 .trip-not-found p {
     margin-bottom: 20px;
-    font-size: 1.0625rem;
+    font-size: 1.05rem;
 }
 
 .trip-not-found button {
@@ -586,7 +586,7 @@
     }
 
     .booking-price strong {
-        font-size: 1.875rem;
+        font-size: 1.9rem;
     }
 
     .booking-price span {
@@ -610,13 +610,13 @@
     .booking-dates span,
     .booking-participants span {
         color: var(--color-gray);
-        font-size: 0.9375rem;
+        font-size: 0.95rem;
     }
 
     .booking-dates strong,
     .booking-participants strong {
         color: var(--color-black);
-        font-size: 1.0625rem;
+        font-size: 1.05rem;
     }
 
     .join-trip-button {
@@ -661,7 +661,7 @@
 }
 
 .trip-hero .trip-detail-heading p {
-    font-size: 1.0625rem;
+    font-size: 1.05rem;
 }
 
 /* INFORMAZIONI PRINCIPALI */
@@ -702,11 +702,11 @@
 .trip-description-section h2,
 .trip-program-section h2,
 .trip-organizer-section h2 {
-    font-size: 1.375rem;
+    font-size: 1.4rem;
 }
 
 .trip-description-section p {
-    font-size: 1.0625rem;
+    font-size: 1.05rem;
 }
 
 /* PROGRAMMA NUMERATO */
@@ -723,7 +723,7 @@
     align-items: center;
     gap: 14px;
     padding: 0;
-    font-size: 1.0625rem;
+    font-size: 1.05rem;
     counter-increment: passo;
 }
 
@@ -783,7 +783,7 @@
 .join-dialog-content h2 {
     margin-bottom: 12px;
     color: var(--color-primary);
-    font-size: 1.375rem;
+    font-size: 1.4rem;
 }
 
 .join-dialog-content p {
@@ -806,7 +806,7 @@
     min-height: 44px;
     padding: 10px 16px;
     border-radius: var(--radius-medium);
-    font-size: 0.9375rem;
+    font-size: 0.95rem;
     font-weight: 600;
     white-space: nowrap;
 }
@@ -879,7 +879,7 @@
     background-color: var(--color-error);
     color: var(--color-white);
 
-    font-size: 0.9375rem;
+    font-size: 0.95rem;
     font-weight: 600;
     cursor: pointer;
 }

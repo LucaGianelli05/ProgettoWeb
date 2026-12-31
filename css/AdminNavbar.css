@@ -16,7 +16,7 @@
     align-items: center;
     gap: 10px;
     color: #172b4d;
-    font-size: 1.5625rem;
+    font-size: 1.6rem;
     font-weight: 750;
     letter-spacing: -1px;
     text-decoration: none;
@@ -24,7 +24,7 @@
 
 .admin-logo-symbol {
     color: #5576d9;
-    font-size: 1.8125rem;
+    font-size: 1.8rem;
 }
 
 .admin-area-label {
@@ -84,7 +84,7 @@
 .admin-menu-icon {
     width: 22px;
     text-align: center;
-    font-size: 1.1875rem;
+    font-size: 1.2rem;
 }
 
 /* FOOTER */
@@ -102,8 +102,8 @@
 }
 
 .admin-avatar {
-    width: 2.4375rem;
-    height: 2.4375rem;
+    width: 2.4rem;
+    height: 2.4rem;
     flex-shrink: 0;
     display: flex;
     align-items: center;
@@ -111,7 +111,7 @@
     border-radius: 50%;
     background: #e9eefc;
     color: #4567c5;
-    font-size: 0.8125rem;
+    font-size: 0.8rem;
     font-weight: 700;
 }
 
@@ -147,7 +147,7 @@
     background-color: var(--color-white);
     color: #5c6778;
     font-family: inherit;
-    font-size: 0.8125rem;
+    font-size: 0.8rem;
     text-align: left;
     cursor: pointer;
     transition: background 0.2s ease, color 0.2s ease;
@@ -195,12 +195,12 @@
 @media (max-width: 768px) {
 
     .admin-mobile-header .admin-logo {
-        font-size: 1.1875rem;
+        font-size: 1.2rem;
         letter-spacing: -0.5px;
     }
 
     .admin-mobile-header .admin-logo-symbol {
-        font-size: 1.4375rem;
+        font-size: 1.4rem;
     }
 
     .admin-mobile-badge {

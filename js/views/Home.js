@@ -114,7 +114,11 @@ export default {
     methods: {
         alternaVideo() {
             const video = this.$refs.video;
-            video.paused ? video.play() : video.pause();
+            if (video.paused) {
+                video.play();
+            } else {
+                video.pause();
+            }
         }
     }
 };

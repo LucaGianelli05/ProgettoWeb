@@ -68,8 +68,8 @@ sequenceDiagram
 
 In parole:
 
-1. Il pulsante chiama `partecipa()`, che apre il pop-up. Solo "Conferma" chiama `confermaPartecipazione()` (`js/views/DettaglioViaggio.js:120-133`).
-2. `iscrivitiViaggio(id)` in `js/data.js:181-183` esegue la `fetch`. Il browser aggiunge da solo il cookie di sessione.
+1. Il pulsante chiama `partecipa()`, che apre il pop-up. Solo "Conferma" chiama `confermaPartecipazione()` (`js/views/DettaglioViaggio.js:130-143`).
+2. `iscrivitiViaggio(id)` in `js/data.js:188-190` esegue la `fetch`. Il browser aggiunge da solo il cookie di sessione.
 3. `api/.htaccess` manda la richiesta a `api/index.php`, che legge metodo e percorso e chiama `iscriviti(4)`.
 4. Il controller prende l'utente **dalla sessione**, fa i controlli e chiama il repository.
 5. Il trigger nel database fa l'ultimo controllo: se i posti sono finiti blocca l'inserimento.
@@ -556,7 +556,7 @@ Dopo il salvataggio si aggiornano sia la sessione (`controllers/UtenteController
 
 ### 7.10 I miei viaggi
 
-`GET /me/viaggi` restituisce due liste: `partecipo` e `organizzo`. La vista le unisce, divide i viaggi in "In programma" e "Conclusi e annullati" e mostra quanti giorni mancano alla prossima partenza (`js/views/ImieiViaggi.js:122-142`).
+`GET /me/viaggi` restituisce due liste: `partecipo` e `organizzo`. La vista le unisce, divide i viaggi in "In programma" e "Conclusi e annullati" e mostra quanti giorni mancano alla prossima partenza (`js/views/ImieiViaggi.js:128-148`).
 
 ### 7.11 Area amministratore
 
@@ -653,20 +653,29 @@ if (!auth.utente) {
 
 ### 8.4 `data.js`: un solo punto per le API
 
-`js/data.js:15-20`
+`js/data.js:15-27`
 
 ```js
 if (!risposta.ok) {
-    const errore = new Error((dati && dati.errore) || 'Errore HTTP: ' + risposta.status);
+    let messaggio = 'Errore HTTP: ' + risposta.status;
+    let campi = null;
+    if (dati !== null) {
+        if (dati.errore) messaggio = dati.errore;
+        if (dati.campi) campi = dati.campi;
+    }
+
+    const errore = new Error(messaggio);
     errore.status = risposta.status;
-    errore.campi = (dati && dati.campi) || null;
+    errore.campi = campi;
     throw errore;
 }
 ```
 
+Si parte da un messaggio generico. Se PHP ha mandato un messaggio suo (`errore`) o gli errori dei singoli campi (`campi`), si usano quelli.
+
 **Perché serve:** `fetch` non considera un errore una risposta 404 o 500. Fallisce solo se manca la rete. Qui trasformiamo le risposte negative in eccezioni, così le viste usano un normale `try/catch`.
 
-**`adattaViaggio()`** (`js/data.js:106-159`) converte i nomi delle colonne (`budget_indicativo`) nei nomi usati dalle viste (`prezzo`) e prepara etichette e date. Se cambia una colonna si modifica solo qui.
+**`adattaViaggio()`** (`js/data.js:113-166`) converte i nomi delle colonne (`budget_indicativo`) nei nomi usati dalle viste (`prezzo`) e prepara etichette e date. Se cambia una colonna si modifica solo qui.
 
 **Perché tanti `Number(...)`:** con `query()` MySQLi restituisce i numeri come testo (`"2"`), con i prepared statement come numeri (`2`). Convertendoli sempre, i confronti con `===` funzionano in entrambi i casi.
 
@@ -706,7 +715,7 @@ watch: {
 
 **Perché non `mounted()`:** passando da un viaggio all'altro (per esempio da una notifica) Vue riusa lo stesso componente e `mounted()` non riparte. Osservando l'id, il caricamento parte ogni volta. `immediate: true` lo fa partire anche la prima.
 
-**La catena di `v-if`** (`js/views/DettaglioViaggio.js:457-555`) mostra un solo blocco alla volta, in quest'ordine: annullato, organizzatore, confermato, in attesa, rifiutato, rimosso, admin, può iscriversi, altrimenti "Nessun posto" o "Iscrizioni chiuse". L'ordine conta: vince la prima condizione vera.
+**La catena di `v-if`** (`js/views/DettaglioViaggio.js:467-563`) mostra un solo blocco alla volta, in quest'ordine: annullato, organizzatore, confermato, in attesa, rifiutato, rimosso, admin, può iscriversi, altrimenti "Nessun posto" o "Iscrizioni chiuse". L'ordine conta: vince la prima condizione vera.
 
 ### 8.8 I pop-up
 
@@ -716,10 +725,10 @@ watch: {
 'mostraConfermaPartecipazione'(aperta) {
     if (aperta) {
         this.$nextTick(() => {
-            this.$refs.dialogConfermaPartecipazione?.showModal();
-            this.$refs.pulsanteAnnullaPartecipazione?.focus();
+            this.$refs.dialogConfermaPartecipazione.showModal();
+            this.$refs.pulsanteAnnullaPartecipazione.focus();
         });
-    } else if (this.$refs.dialogConfermaPartecipazione?.open) {
+    } else {
         this.$refs.dialogConfermaPartecipazione.close();
     }
 },
@@ -729,7 +738,6 @@ watch: {
 
 - **`$refs`**: dà accesso all'elemento HTML vero, perché `showModal()` è un metodo del browser e non di Vue.
 - **`$nextTick`**: aspetta che Vue abbia finito di aggiornare la pagina.
-- **`?.`** (optional chaining): se l'elemento non esiste l'istruzione viene saltata invece di dare errore. Può succedere se si cambia pagina proprio in quel momento.
 - **`@cancel.prevent`**: `cancel` è l'evento del tasto Esc. Lo blocchiamo e chiudiamo cambiando la variabile, così variabile e pop-up restano sempre d'accordo.
 
 **Perché `<dialog>` e non un `div`:** `showModal()` fa da solo ciò che un `div` richiederebbe a mano. Tiene il focus dentro il pop-up, rende inattiva la pagina sotto, chiude con Esc e riporta il focus sul pulsante di partenza.
@@ -1112,9 +1120,9 @@ In `api/index.php`, prima del ramo di `annulla` (riga 111):
 | 4 | `controllers/ViaggioController.php:161` | `$difficolta = RequestHelper::testo($body, 'difficolta');` |
 | 5 | `controllers/ViaggioController.php:209` | Controllo con `in_array`, come per `$tipo` |
 | 6 | `controllers/ViaggioController.php:238-256` | `'difficolta' => $difficolta` nell'array |
-| 7 | `js/data.js:143` | `difficolta: v.difficolta,` |
+| 7 | `js/data.js:150` | `difficolta: v.difficolta,` |
 | 8 | `js/views/CreaViaggio.js` | Campo in `viaggioVuoto()`, in `dati`, e un `<select>` copiato da quello di riga 379 |
-| 9 | `js/views/DettaglioViaggio.js:266-292` | Un `<li>` in più |
+| 9 | `js/views/DettaglioViaggio.js:276-302` | Un `<li>` in più |
 
 **Errore tipico:** dimenticare la lettera in `bind_param`. Il numero di lettere, di `?` e di variabili deve essere uguale.
 
@@ -1125,7 +1133,7 @@ In `api/index.php`, prima del ramo di `annulla` (riga 111):
 | Iscrizioni chiuse 10 giorni prima invece di 7 | `controllers/ViaggioController.php:172` e messaggio alla 189, `js/views/CreaViaggio.js:116-117`, testo alla 536 |
 | Password di almeno 10 caratteri | `controllers/AuthController.php:41-42`, `js/views/Login.js:58-59`, testo alla 225 |
 | Massimo 30 partecipanti | `controllers/ViaggioController.php:197-198`, `js/views/CreaViaggio.js:128-129`, attributo `max` del campo |
-| Nuova categoria | Una riga in `categoria`. Compare da sola nei filtri e nel form. Per l'illustrazione: `js/data.js:40-49` |
+| Nuova categoria | Una riga in `categoria`. Compare da sola nei filtri e nel form. Per l'illustrazione: `js/data.js:47-56` |
 | Esplora ordinata per prezzo | `repositories/ViaggioRepository.php:52`: `ORDER BY v.budget_indicativo` |
 | Mostrare anche i viaggi pieni | Togliere `haPostiDisponibili` in `js/views/Esplora.js:47-49` |
 | Cambiare il verde del sito | `css/style.css:19` (ricontrollare il contrasto) |
@@ -1175,18 +1183,18 @@ La stella ★ segna i più utili all'orale.
 
 | # | File e riga | Commento |
 |---|---|---|
-| 21 ★ | `js/data.js:106` | `// Unico punto in cui le colonne del database diventano i nomi usati nelle viste.` |
-| 22 | `js/data.js:114` | `// Number(): alcune query restituiscono i numeri come testo.` |
+| 21 ★ | `js/data.js:113` | `// Unico punto in cui le colonne del database diventano i nomi usati nelle viste.` |
+| 22 | `js/data.js:121` | `// Number(): alcune query restituiscono i numeri come testo.` |
 | 23 ★ | `js/router.js:131` | `// Serve solo a guidare l'utente: i permessi veri li controlla PHP (401 e 403).` |
 | 24 | `js/router.js:147` | `// Ricordiamo la pagina richiesta: dopo il login si torna li'.` |
-| 25 ★ | `js/views/DettaglioViaggio.js:28` | `// Apre e chiude il pop-up. $nextTick aspetta che Vue abbia aggiornato la pagina,` / `// ?. evita un errore se l'elemento non c'e' piu'.` |
-| 26 | `js/views/DettaglioViaggio.js:88` | `// Uscendo dalla pagina l'id sparisce: non c'e' niente da caricare.` |
-| 27 ★ | `js/views/DettaglioViaggio.js:127` | `// Ricarico dal server: posti e stato devono essere quelli veri.` |
-| 28 | `js/views/DettaglioViaggio.js:570` | `<!-- cancel e' il tasto Esc: chiudiamo cambiando la variabile, come con il pulsante -->` |
+| 25 ★ | `js/views/DettaglioViaggio.js:28` | `// Apre e chiude il pop-up. $nextTick aspetta che Vue abbia aggiornato la pagina.` |
+| 26 | `js/views/DettaglioViaggio.js:98` | `// Uscendo dalla pagina l'id sparisce: non c'e' niente da caricare.` |
+| 27 ★ | `js/views/DettaglioViaggio.js:137` | `// Ricarico dal server: posti e stato devono essere quelli veri.` |
+| 28 | `js/views/DettaglioViaggio.js:578` | `<!-- cancel e' il tasto Esc: chiudiamo cambiando la variabile, come con il pulsante -->` |
 | 29 | `js/views/CreaViaggio.js:3` | `// E' una funzione, cosi' ogni volta si ottiene un modulo nuovo e vuoto.` |
 | 30 | `js/views/CreaViaggio.js:211` | `// e.campi contiene gli errori dei singoli campi trovati da PHP.` |
 | 31 | `js/views/Esplora.js:47` | `// I viaggi pieni arrivano dal server ma qui non si mostrano.` |
-| 32 | `js/views/ImieiViaggi.js:146` | `// Due funzioni di appoggio: la prima divide i viaggi, la seconda li ordina per data.` |
+| 32 | `js/views/ImieiViaggi.js:164` | `// localeCompare confronta due testi: con date AAAA-MM-GG l'ordine e' quello giusto.` |
 | 33 ★ | `js/views/Profilo.js:82` | `// Copia completa del profilo: se l'utente annulla, si torna a questa.` |
 | 34 | `js/components/Navbar.js:55` | `// letta vale 0 o 1.` |
 | 35 | `js/admin/Utenti.js:87` | `// Aggiorno solo questa riga, senza ricaricare tutto l'elenco.` |

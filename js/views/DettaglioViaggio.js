@@ -28,10 +28,10 @@ export default {
         'mostraConfermaPartecipazione'(aperta) {
             if (aperta) {
                 this.$nextTick(() => {
-                    this.$refs.dialogConfermaPartecipazione?.showModal();
-                    this.$refs.pulsanteAnnullaPartecipazione?.focus();
+                    this.$refs.dialogConfermaPartecipazione.showModal();
+                    this.$refs.pulsanteAnnullaPartecipazione.focus();
                 });
-            } else if (this.$refs.dialogConfermaPartecipazione?.open) {
+            } else {
                 this.$refs.dialogConfermaPartecipazione.close();
             }
         },
@@ -39,9 +39,9 @@ export default {
         'mostraConfermaUscita'(aperta) {
             if (aperta) {
                 this.$nextTick(() => {
-                    this.$refs.dialogConfermaUscita?.showModal();
+                    this.$refs.dialogConfermaUscita.showModal();
                 });
-            } else if (this.$refs.dialogConfermaUscita?.open) {
+            } else {
                 this.$refs.dialogConfermaUscita.close();
             }
         },
@@ -49,9 +49,9 @@ export default {
         'mostraConfermaAnnullamento'(aperta) {
             if (aperta) {
                 this.$nextTick(() => {
-                    this.$refs.dialogConfermaAnnullamento?.showModal();
+                    this.$refs.dialogConfermaAnnullamento.showModal();
                 });
-            } else if (this.$refs.dialogConfermaAnnullamento?.open) {
+            } else {
                 this.$refs.dialogConfermaAnnullamento.close();
             }
         }
@@ -80,6 +80,16 @@ export default {
             const stato = this.viaggio.miaIscrizione;
             return this.iscrizioniAperte && this.viaggio.postiLiberi > 0 &&
                 (stato === null || stato === 'annullata');
+        },
+
+        testoPulsante() {
+            if (!this.auth.utente) {
+                return 'Accedi per partecipare';
+            }
+            if (this.viaggio.tipoIscrizione === 'libera') {
+                return 'Partecipa';
+            }
+            return 'Richiedi di partecipare';
         }
     },
 
@@ -540,9 +550,7 @@ export default {
                             :disabled="occupato"
                             @click="partecipa">
 
-                            {{ !auth.utente
-                                ? 'Accedi per partecipare'
-                                : (viaggio.tipoIscrizione === 'libera' ? 'Partecipa' : 'Richiedi di partecipare') }}
+                            {{ testoPulsante }}
 
                         </button>
 

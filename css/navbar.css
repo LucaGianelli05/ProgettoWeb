@@ -23,7 +23,7 @@
     align-items: center;
     gap: 7px;
     font-family: var(--font-heading);
-    font-size: 1.1875rem;
+    font-size: 1.2rem;
     font-weight: 800;
     letter-spacing: -0.8px;
     color: var(--color-primary);
@@ -33,7 +33,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.5625rem;
+    font-size: 1.6rem;
 }
 
 /* COLLEGAMENTI DESKTOP (nascosti su mobile) */
@@ -136,11 +136,11 @@
 .notifiche-titolo {
     display: block;
     margin-bottom: 8px;
-    font-size: 0.9375rem;
+    font-size: 0.95rem;
 }
 
 .notifiche-vuote {
-    font-size: 0.9375rem;
+    font-size: 0.95rem;
 }
 
 .notifiche-dropdown ul {
@@ -150,7 +150,7 @@
 .notifiche-dropdown li {
     padding: 9px 10px;
     border-radius: 6px;
-    font-size: 0.9375rem;
+    font-size: 0.95rem;
     line-height: 1.5;
     color: var(--color-dark);
 }
@@ -175,7 +175,7 @@
     display: block;
     margin-top: 3px;
     color: var(--color-dark);
-    font-size: 0.8125rem;
+    font-size: 0.8rem;
 }
 
 /* PROFILO UTENTE */
@@ -228,7 +228,7 @@
     border-radius: 6px;
     background-color: var(--color-white);
     text-align: left;
-    font-size: 0.9375rem;
+    font-size: 0.95rem;
     font-weight: 600;
     color: var(--color-dark);
 }
@@ -251,7 +251,7 @@
     }
 
     .logo {
-        font-size: 1.4375rem;
+        font-size: 1.4rem;
         gap: 10px;
     }
 
@@ -292,10 +292,10 @@
 
     .login-link {
         padding: 11px 22px;
-        font-size: 0.9375rem;
+        font-size: 0.95rem;
     }
 
     .profile-link {
-        font-size: 0.9375rem;
+        font-size: 0.95rem;
     }
 }

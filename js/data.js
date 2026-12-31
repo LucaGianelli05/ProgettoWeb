@@ -13,9 +13,16 @@ export async function richiestaAPI(path, options = {}) {
     }
 
     if (!risposta.ok) {                                  // fetch NON lancia errori per 4xx/5xx
-        const errore = new Error((dati && dati.errore) || 'Errore HTTP: ' + risposta.status);
+        let messaggio = 'Errore HTTP: ' + risposta.status;
+        let campi = null;                                // errori per campo, es. { email: '...' }
+        if (dati !== null) {
+            if (dati.errore) messaggio = dati.errore;
+            if (dati.campi) campi = dati.campi;
+        }
+
+        const errore = new Error(messaggio);
         errore.status = risposta.status;
-        errore.campi = (dati && dati.campi) || null;     // errori per campo, es. { email: '...' }
+        errore.campi = campi;
         throw errore;
     }
     return dati;
